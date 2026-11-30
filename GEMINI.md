@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 30 de Noviembre 2026 (PWA v1.9.14 · Conciliador v1.9.15)  
+> **Última Actualización:** 30 de Noviembre 2026 (PWA v1.9.14 · Conciliador v1.9.16)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -889,6 +889,17 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **Pasada 5 (Sobrantes):** Desglosa automáticamente cada sucursal en su propia fila independiente (`Puerto Tejada Centro: 93,00`, `Puerto Tejada Punto 2: 92,60`, `Villa Rica Caribe: 160,00`), garantizando que *Eliminar* / *Reclasificar* operen exclusivamente sobre los IDs de esa sede.
   - **Pasada 2 (Cruce Mismo Día):** Cuando existen varias sedes en la misma fecha, prioriza coincidencia por nombre de sucursal o peso individual antes de consolidar; si el cruce es parcial sobre una sede, libera las demás sedes para que aparezcan desglosadas individualmente como sobrantes. Si realmente corresponde a la suma consolidada, etiqueta explícitamente todas las sedes (`Sede A + Sede B`).
   - **Orden y Búsqueda en Matriz:** `obtenerEstructuraMatrizConciliacion` ordena secundariamente por `sucursal` y `filtrarTablaResultados` permite filtrar también por nombre de sucursal (`puntoDoc`).
+
+### 53. Modo de Conciliación por Número de Factura para Caribe (Excel + PDF — `CONCILIADOR.html v1.9.16`)
+- **Diagnóstico y Causa Raíz:** La relación de cobro de **Caribe** no incluye columna de `Punto/Sucursal` ni `Kilos`, únicamente `Fecha | Número de factura | Descripción | Valor (COP)`, agrupando varias materias en una sola factura (ej. `16FD21121`: `HUESO BLANCO, DESPERDICIO` = `$109.690`). El motor anterior intentaba inventar kilos dividiendo `Valor / 120` e ignoraba `NUMERO_FACTURA` de Google Sheets.
+- **Solución Implementada (`CONCILIADOR.html v1.9.16`):**
+  - **Soporte Dual Excel + PDF:** En `procesarArchivoPDF` se añadió el bloque `B2` para tablas PDF de 4 columnas (`Fecha | Número de factura | Descripción | Valor COP`); en `ejecutarConciliacionUniversal` se corrigió el regex con tilde (`DESCRIPCI[OÓ]N`) y se activó automáticamente `esRelacionFacturasSinKg` al detectar `Factura + Valor` sin columna `Kg` (suprimiendo la división falsa por `120`).
+  - **Motor Forense por Factura en 4 Pasadas (Tolerancia `±$500 COP` / `±1%`):**
+    1. *Pasada F1 (Cruce Directo por `NUMERO_FACTURA`):* Agrupa todas las materias de Sheets que comparten el mismo `NUMERO_FACTURA`, suma su `VALOR` total, resuelve automáticamente la **Sucursal** y el enlace a **`Foto_Factura`** desde Sheets, y valida dentro de tolerancia (`±$500` / `±1%`).
+    2. *Pasada F2 (Rescate Inteligente Fecha + Valor + Materia):* Rescata recolecciones de Sheets donde el conductor omitió digitar el N° de factura (`🟢 Conciliada 🔗 Sin N° Factura`) o cometió un error tipográfico en el mismo día y valor (`🟡 Revisar N° Factura`).
+    3. *Pasada F3 (Facturas Pendientes — 🟠):* Facturas cobradas por Caribe sin coincidencia en Sheets.
+    4. *Pasada F4 (Sobrantes en Plataforma — 🔵):* Recolecciones en Sheets no cobradas, separadas por factura o por `(Fecha, Sucursal)`.
+  - **UI, Portapapeles y Exportación `.xlsx`:** KPIs en `$ COP`, tabla dedicada con columna `N° FACTURA`, `SUCURSAL (SHEETS)`, desglose de materias/kilos, botón `📷 Ver Factura`, buscador por factura/sucursal y acta `.xlsx` con 3 pestañas (`Conciliación Facturas`, `Novedades y Pendientes`, `Detalle Kilos Sheets`).
 
 ---
 

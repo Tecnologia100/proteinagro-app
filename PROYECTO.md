@@ -1,6 +1,6 @@
 # 🌿 Sistema Digital de Recolección Materia Prima - ProteinAgro
 > **Documento Integral del Proyecto en Markdown**  
-> **Versión Actual:** `v=1.9.14` (PWA) · `v=1.9.15` (Conciliador)  
+> **Versión Actual:** `v=1.9.14` (PWA) · `v=1.9.16` (Conciliador)  
 > **Última Actualización:** 30 de Noviembre 2026  
 > **Despliegue de Producción:** [https://proteinagro-app.vercel.app](https://proteinagro-app.vercel.app)  
 > **Repositorio GitHub:** [https://github.com/Tecnologia100/proteinagro-app](https://github.com/Tecnologia100/proteinagro-app)  
@@ -1207,3 +1207,12 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - Desglose por sucursal (`agruparFilasPorSucursal`) en Pasada 5 (Sobrantes) y matching inteligente por sede en Pasada 2 (Cruce Mismo Día), liberando las sedes no consumidas como filas independientes.
   - Preservación de `id`, `ruta`, `conductor` y `precio` por sede para que *Eliminar* / *Reclasificar* nunca afecte sedes ajenas.
   - Ordenamiento determinístico por fecha + sucursal y soporte de búsqueda por sucursal en el filtro de la tabla.
+
+---
+
+### 53. Modo de Conciliación por Número de Factura para Caribe (Excel + PDF — `CONCILIADOR.html v1.9.16` - 30/11/2026)
+- **Diagnóstico:** Los estados de cuenta de **Caribe** traen `Fecha | Número de factura | Descripción | Valor (COP)` sin columna de `Sucursal` ni `Kilos`. El motor previo fabricaba kilos con `Valor / 120` y no cruzaba contra la columna `Numero_Factura` de Sheets.
+- **Solución Aplicada (`v1.9.16`):**
+  - Detección automática de relación de facturas en **Excel y PDF** (incluyendo encabezado con tilde `Descripción`) sin inventar kilos.
+  - Motor en 4 pasadas con tolerancia `±$500 COP / ±1%`: F1 cruce directo por `NUMERO_FACTURA` (sumando todas las materias de la factura y resolviendo la sucursal y `Foto_Factura` desde Sheets), F2 rescate por `Fecha + Valor + Materia` (y detección de error tipográfico en factura), F3 pendientes y F4 sobrantes.
+  - Vista tabular en `$ COP`, botón directo `📷 Ver Factura`, copiado al portapapeles y exportación `.xlsx` en 3 hojas (`Conciliación Facturas`, `Novedades y Pendientes`, `Detalle Kilos Sheets`).
