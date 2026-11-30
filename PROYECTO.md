@@ -1,7 +1,7 @@
 # 🌿 Sistema Digital de Recolección Materia Prima - ProteinAgro
 > **Documento Integral del Proyecto en Markdown**  
-> **Versión Actual:** `v=1.9.13`  
-> **Última Actualización:** 25 de Noviembre 2026  
+> **Versión Actual:** `v=1.9.14` (PWA) · `v=1.9.15` (Conciliador)  
+> **Última Actualización:** 30 de Noviembre 2026  
 > **Despliegue de Producción:** [https://proteinagro-app.vercel.app](https://proteinagro-app.vercel.app)  
 > **Repositorio GitHub:** [https://github.com/Tecnologia100/proteinagro-app](https://github.com/Tecnologia100/proteinagro-app)  
 
@@ -1198,3 +1198,12 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - Optimización de memoria en `comprimirImagenDesdeArchivo` (`URL.createObjectURL`, `URL.revokeObjectURL`, liberación `0x0` de canvas) en factura, evidencia y novedades.
   - Protección `isCameraCaptureInProgress` en `tieneCapturaActivaSinGuardar()` y bloqueo de `reg.update()` al regresar de cámara. Caché PWA `proteinagro-v1.9.14`.
 - **QA:** Suite automatizada `7/7 PASS` validando muerte simulada del navegador con `sessionStorage` vacío.
+
+---
+
+### 52. Separación Estricta por Sucursal/Punto en Conciliación Multi-Sede (`CONCILIADOR.html v1.9.15` - 30/11/2026)
+- **Diagnóstico:** En proveedores con múltiples sedes (ej. **Caribe** el `05/11/2026`: *Puerto Tejada Punto 2* `92,6 Kg` + *Puerto Tejada Centro* `93,0 Kg` + *Villa Rica Caribe* `160,0 Kg`), la clave `fecha||producto` sumaba todas las sedes (`345,60 Kg`) bajo el nombre de la última sede leída (`Villa Rica Caribe`).
+- **Solución Aplicada (`v1.9.15`):**
+  - Desglose por sucursal (`agruparFilasPorSucursal`) en Pasada 5 (Sobrantes) y matching inteligente por sede en Pasada 2 (Cruce Mismo Día), liberando las sedes no consumidas como filas independientes.
+  - Preservación de `id`, `ruta`, `conductor` y `precio` por sede para que *Eliminar* / *Reclasificar* nunca afecte sedes ajenas.
+  - Ordenamiento determinístico por fecha + sucursal y soporte de búsqueda por sucursal en el filtro de la tabla.

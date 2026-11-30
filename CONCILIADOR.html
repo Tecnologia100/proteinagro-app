@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Materias y Proveedores - v1.9.14</title>
+    <title>Dashboard de Materias y Proveedores - v1.9.15</title>
     <!-- Librerías para exportación avanzada con estilos (ExcelJS y FileSaver) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -479,7 +479,7 @@
         <div class="header-top">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h1>Resumen de Materias y Proveedores</h1>
-                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.14 · Modo Anti-Filtros</span>
+                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.15 · Modo Anti-Filtros</span>
             </div>
             <a href="https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit" target="_blank" class="btn-sheet-link" title="Abrir la base de datos en Google Sheets">
                 📊 Abrir Hoja en Sheets ↗
@@ -602,7 +602,7 @@
     <div class="modal-overlay" id="modalConciliacion">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.14 · Modo Anti-Filtros</span></h2>
+                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.15 · Modo Anti-Filtros</span></h2>
                 <button class="modal-close-btn" onclick="cerrarModalConciliacion()" title="Cerrar ventana">✕</button>
             </div>
             <div class="modal-body">
@@ -1684,12 +1684,12 @@
             isLoading = false;
             if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualizar'; }
             const now = new Date();
-            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.14): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
+            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.15): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
         }
 
         async function fetchDataDirecto(btn) {
             if (cargaDatosCompletada && rawData && rawData.length > 500) return;
-            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.14)...', 'normal');
+            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.15)...', 'normal');
 
             const sheetId = '1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU';
             const exportTsvUrl = 'https:' + '/' + '/docs.google.com/spreadsheets/d/' + sheetId + '/export?format=tsv&sheet=Recolecciones&_t=' + Date.now();
@@ -1848,7 +1848,7 @@
                 btn.innerHTML = '⏳ Cargando...';
             }
             
-            updateStatus('Conectando directamente con Google Sheets (v1.9.14 · Modo Anti-Filtros)...', 'normal');
+            updateStatus('Conectando directamente con Google Sheets (v1.9.15 · Modo Anti-Filtros)...', 'normal');
 
             // 0. Sincronizar en paralelo el catálogo maestro desde Puntos_Rutas y pestaña Productos
             cargarCatalogoMaestroPuntosRutas();
@@ -6795,8 +6795,9 @@
                 }
 
                 const key = `${dInfo.fechaStr}||${prodHom}`;
+                const filaIdx = recIndividuales.length;
                 recAgrupado[key] = (recAgrupado[key] || 0) + kg;
-                recIndividuales.push({ key, kg, fecha: dInfo.fechaStr, prod: prodHom, mes: dInfo.mes, sortKey: dInfo.sortKey, id: r.ID || '', PUNTO: r.PUNTO || '', ruta: r.RUTA || '', conductor: r.CONDUCTOR || '', proveedor: r.PROVEEDOR || '' });
+                recIndividuales.push({ key, kg, fecha: dInfo.fechaStr, prod: prodHom, mes: dInfo.mes, sortKey: dInfo.sortKey, id: r.ID || '', PUNTO: r.PUNTO || '', ruta: r.RUTA || '', conductor: r.CONDUCTOR || '', proveedor: r.PROVEEDOR || '', _filaIdx: filaIdx });
                 let pDia = Number(r.PRECIO) || 0;
                 if (pDia > 0 && pDia < 20) pDia = Math.round(pDia * 1000);
                 if (pDia > 0) recPreciosDia[key] = pDia;
@@ -6810,12 +6811,16 @@
                     if (r.PROVEEDOR) recMeta[key].proveedor = r.PROVEEDOR;
                 }
                 recMeta[key].filas.push({
+                    _filaIdx: filaIdx,
                     id: r.ID || '',
                     kg: kg,
                     materia: r.MATERIA || prodHom,
                     punto: r.PUNTO || '',
+                    ruta: r.RUTA || '',
+                    conductor: r.CONDUCTOR || '',
                     proveedor: r.PROVEEDOR || '',
-                    fecha: r.FECHA || dInfo.fechaStr
+                    fecha: r.FECHA || dInfo.fechaStr,
+                    precio: pDia || 0
                 });
             });
 
@@ -7096,15 +7101,106 @@
                 }
             }
 
-            // PASADA 2: Cruce directo en la misma fecha (Fecha + Producto)
+            // Helper v1.9.15: Agrupa las filas pendientes de una misma fecha+producto separando cada sucursal/punto
+            const agruparFilasPorSucursal = (filasArr) => {
+                const porSuc = new Map();
+                (filasArr || []).forEach(f => {
+                    if (f._filaIdx !== undefined && recIndUsadas.has(f._filaIdx)) return;
+                    const suc = (f.punto || '').trim() || sucursalActivaLabel || autoInfo.docPunto || '';
+                    const sucKey = suc.toLowerCase();
+                    if (!porSuc.has(sucKey)) {
+                        porSuc.set(sucKey, {
+                            punto: suc,
+                            kg: 0,
+                            filas: [],
+                            id: f.id || '',
+                            ruta: f.ruta || '',
+                            conductor: f.conductor || '',
+                            proveedor: f.proveedor || '',
+                            precio: f.precio || 0
+                        });
+                    }
+                    const g = porSuc.get(sucKey);
+                    g.kg += (Number(f.kg) || 0);
+                    g.filas.push(f);
+                    if (f.id) g.id = f.id;
+                    if (f.ruta) g.ruta = f.ruta;
+                    if (f.conductor) g.conductor = f.conductor;
+                    if (f.proveedor) g.proveedor = f.proveedor;
+                    if (f.precio > 0) g.precio = f.precio;
+                });
+                return [...porSuc.values()];
+            };
+
+            // PASADA 2: Cruce directo en la misma fecha (Fecha + Producto, respetando separación por Sucursal v1.9.15)
             despachosProv.forEach(item => {
                 const key = `${item.fecha}||${item.producto}`;
                 if (despKeysConsumidas.has(key)) return;
 
                 if (recAgrupado[key] !== undefined && !recKeysConsumidas.has(key)) {
-                    const kgRec = recAgrupado[key];
+                    const gruposSuc = (recMeta[key] && Array.isArray(recMeta[key].filas))
+                        ? agruparFilasPorSucursal(recMeta[key].filas)
+                        : [];
+
+                    let kgRec = recAgrupado[key];
+                    let puntoElegido = item.puntoDoc || (recMeta[key] ? recMeta[key].punto : '') || sucursalActivaLabel || autoInfo.docPunto || '';
+                    let filasElegidas = (recMeta[key] && Array.isArray(recMeta[key].filas)) ? recMeta[key].filas.filter(f => f._filaIdx === undefined || !recIndUsadas.has(f._filaIdx)) : [];
+                    let idElegido = (recMeta[key] ? recMeta[key].id : '') || '';
+                    let rutaElegida = (recMeta[key] ? recMeta[key].ruta : '') || '';
+                    let conductorElegido = (recMeta[key] ? recMeta[key].conductor : '') || '';
+                    let precioElegido = recPreciosDia[key] || 0;
+                    let grupoSucursalParcial = null;
+
+                    if (gruposSuc.length > 1) {
+                        const normSuc = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+                        const itemSucNorm = normSuc(item.puntoDoc);
+                        const matchPorNombre = itemSucNorm ? gruposSuc.find(g => {
+                            const gNorm = normSuc(g.punto);
+                            return gNorm && (gNorm === itemSucNorm || gNorm.includes(itemSucNorm) || itemSucNorm.includes(gNorm));
+                        }) : null;
+
+                        if (matchPorNombre) {
+                            grupoSucursalParcial = matchPorNombre;
+                        } else if (!esDentroTolerancia(kgRec - item.kg_proveedor, item.kg_proveedor)) {
+                            const matchExactoSuc = gruposSuc.find(g => esDentroTolerancia(g.kg - item.kg_proveedor, item.kg_proveedor));
+                            if (matchExactoSuc) {
+                                grupoSucursalParcial = matchExactoSuc;
+                            } else {
+                                let mejorG = gruposSuc[0];
+                                let mejorDiff = Math.abs(mejorG.kg - item.kg_proveedor);
+                                gruposSuc.forEach(g => {
+                                    const d = Math.abs(g.kg - item.kg_proveedor);
+                                    if (d < mejorDiff) { mejorDiff = d; mejorG = g; }
+                                });
+                                if (mejorDiff < Math.abs(kgRec - item.kg_proveedor)) {
+                                    grupoSucursalParcial = mejorG;
+                                } else {
+                                    const sedesUnicas = gruposSuc.map(g => g.punto).filter(Boolean);
+                                    if (sedesUnicas.length > 1 && !item.puntoDoc) {
+                                        puntoElegido = sedesUnicas.join(' + ');
+                                    }
+                                }
+                            }
+                        } else {
+                            const sedesUnicas = gruposSuc.map(g => g.punto).filter(Boolean);
+                            if (sedesUnicas.length > 1 && !item.puntoDoc) {
+                                puntoElegido = sedesUnicas.join(' + ');
+                            }
+                        }
+
+                        if (grupoSucursalParcial) {
+                            kgRec = grupoSucursalParcial.kg;
+                            puntoElegido = grupoSucursalParcial.punto || puntoElegido;
+                            filasElegidas = grupoSucursalParcial.filas;
+                            idElegido = grupoSucursalParcial.id || idElegido;
+                            rutaElegida = grupoSucursalParcial.ruta || rutaElegida;
+                            conductorElegido = grupoSucursalParcial.conductor || conductorElegido;
+                            if (grupoSucursalParcial.precio > 0) precioElegido = grupoSucursalParcial.precio;
+                        }
+                    }
+
                     const deltaKg = kgRec - item.kg_proveedor;
-                    const precio = item.precio_unit || recPreciosDia[key] || preciosPlataforma[item.producto] || 0;
+                    const precio = item.precio_unit || precioElegido || preciosPlataforma[item.producto] || 0;
                     const valProv = item.valor_proveedor > 0 ? item.valor_proveedor : (item.kg_proveedor * precio);
                     const deltaVal = deltaKg * precio;
 
@@ -7115,7 +7211,7 @@
                             delta_kg: deltaKg, precio_unit: precio,
                             valor_proveedor: valProv, valor_recoleccion: kgRec * precio,
                             delta_valor: deltaVal,
-                            puntoDoc: item.puntoDoc || (recMeta[key] ? recMeta[key].punto : '') || sucursalActivaLabel || autoInfo.docPunto || '',
+                            puntoDoc: puntoElegido,
                             facturaDoc: item.facturaDoc || '',
                             estado: '🟢 Conciliado Exacto',
                             obs: 'Cuadre exacto dentro de la tolerancia de báscula.'
@@ -7127,21 +7223,29 @@
                             delta_kg: deltaKg, precio_unit: precio,
                             valor_proveedor: valProv, valor_recoleccion: kgRec * precio,
                             delta_valor: deltaVal,
-                            puntoDoc: item.puntoDoc || (recMeta[key] ? recMeta[key].punto : '') || sucursalActivaLabel || autoInfo.docPunto || '',
+                            puntoDoc: puntoElegido,
                             facturaDoc: item.facturaDoc || '',
                             estado: '🟡 Desviación de Peso',
                             obs: `Diferencia de ${deltaKg > 0 ? '+' : ''}${deltaKg.toFixed(1)} Kg entre factura proveedor y recolección.`,
-                            id: (recMeta[key] ? recMeta[key].id : '') || '',
-                            filasSistema: (recMeta[key] && Array.isArray(recMeta[key].filas)) ? recMeta[key].filas : [],
+                            id: idElegido,
+                            filasSistema: filasElegidas,
                             rKey: key,
-                            ruta: (recMeta[key] ? recMeta[key].ruta : '') || '',
-                            conductor: (recMeta[key] ? recMeta[key].conductor : '') || '',
+                            ruta: rutaElegida,
+                            conductor: conductorElegido,
                             proveedor: nombreProveedorDisplay
                         });
                         desviaciones.push(nov);
                     }
                     despKeysConsumidas.add(key);
-                    recKeysConsumidas.add(key);
+                    if (grupoSucursalParcial) {
+                        grupoSucursalParcial.filas.forEach(f => {
+                            if (f._filaIdx !== undefined) recIndUsadas.add(f._filaIdx);
+                        });
+                        recAgrupado[key] = Math.max(0, (recAgrupado[key] || 0) - grupoSucursalParcial.kg);
+                        if (recAgrupado[key] <= 0.01) recKeysConsumidas.add(key);
+                    } else {
+                        recKeysConsumidas.add(key);
+                    }
                 }
             });
 
@@ -7291,30 +7395,59 @@
             });
 
             // PASADA 5: Sobrantes en Plataforma (Recolecciones registradas que no están en el Excel del proveedor)
+            // v1.9.15: Desglose estricto por sucursal/punto para nunca sumar sedes distintas en una sola fila
             for (const rKey in recAgrupado) {
                 if (recKeysConsumidas.has(rKey)) continue;
                 const [rFecha, rProd] = rKey.split('||');
-                const kgRec = recAgrupado[rKey];
                 const dInfo = recMeta[rKey] || { dia: Number(rFecha.split('/')[0]) || 1, sortKey: 0 };
-                const precio = recPreciosDia[rKey] || preciosExcelGlobal[rProd] || preciosPlataforma[rProd] || 0;
+                const gruposSucSob = (recMeta[rKey] && Array.isArray(recMeta[rKey].filas))
+                    ? agruparFilasPorSucursal(recMeta[rKey].filas)
+                    : [];
 
-                const novSob = crearObjetoNovedad('SOBRANTE', {
-                    dia: dInfo.dia, sortKey: dInfo.sortKey, fecha: rFecha, producto: rProd,
-                    kg_proveedor: 0, kg_recoleccion: kgRec,
-                    delta_kg: kgRec, precio_unit: precio,
-                    valor_proveedor: 0, valor_recoleccion: kgRec * precio,
-                    delta_valor: kgRec * precio, estado: '🔵 Sobrante en Plataforma',
-                    puntoDoc: (recMeta[rKey] ? recMeta[rKey].punto : '') || sucursalActivaLabel || autoInfo.docPunto || '',
-                    facturaDoc: '',
-                    obs: 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
-                    id: (recMeta[rKey] ? recMeta[rKey].id : '') || '',
-                    filasSistema: (recMeta[rKey] && Array.isArray(recMeta[rKey].filas)) ? recMeta[rKey].filas : [],
-                    rKey: rKey,
-                    ruta: (recMeta[rKey] ? recMeta[rKey].ruta : '') || '',
-                    conductor: (recMeta[rKey] ? recMeta[rKey].conductor : '') || '',
-                    proveedor: (recMeta[rKey] ? recMeta[rKey].proveedor : '') || nombreProveedorDisplay
-                });
-                sobrantes.push(novSob);
+                if (gruposSucSob.length > 0) {
+                    gruposSucSob.forEach(g => {
+                        if (g.kg <= 0.01) return;
+                        const precio = g.precio || recPreciosDia[rKey] || preciosExcelGlobal[rProd] || preciosPlataforma[rProd] || 0;
+                        const novSob = crearObjetoNovedad('SOBRANTE', {
+                            dia: dInfo.dia, sortKey: dInfo.sortKey, fecha: rFecha, producto: rProd,
+                            kg_proveedor: 0, kg_recoleccion: g.kg,
+                            delta_kg: g.kg, precio_unit: precio,
+                            valor_proveedor: 0, valor_recoleccion: g.kg * precio,
+                            delta_valor: g.kg * precio, estado: '🔵 Sobrante en Plataforma',
+                            puntoDoc: g.punto || sucursalActivaLabel || autoInfo.docPunto || '',
+                            facturaDoc: '',
+                            obs: 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
+                            id: g.id || '',
+                            filasSistema: g.filas,
+                            rKey: rKey,
+                            ruta: g.ruta || '',
+                            conductor: g.conductor || '',
+                            proveedor: g.proveedor || nombreProveedorDisplay
+                        });
+                        sobrantes.push(novSob);
+                    });
+                } else {
+                    const kgRec = recAgrupado[rKey];
+                    if (kgRec <= 0.01) continue;
+                    const precio = recPreciosDia[rKey] || preciosExcelGlobal[rProd] || preciosPlataforma[rProd] || 0;
+                    const novSob = crearObjetoNovedad('SOBRANTE', {
+                        dia: dInfo.dia, sortKey: dInfo.sortKey, fecha: rFecha, producto: rProd,
+                        kg_proveedor: 0, kg_recoleccion: kgRec,
+                        delta_kg: kgRec, precio_unit: precio,
+                        valor_proveedor: 0, valor_recoleccion: kgRec * precio,
+                        delta_valor: kgRec * precio, estado: '🔵 Sobrante en Plataforma',
+                        puntoDoc: (recMeta[rKey] ? recMeta[rKey].punto : '') || sucursalActivaLabel || autoInfo.docPunto || '',
+                        facturaDoc: '',
+                        obs: 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
+                        id: (recMeta[rKey] ? recMeta[rKey].id : '') || '',
+                        filasSistema: (recMeta[rKey] && Array.isArray(recMeta[rKey].filas)) ? recMeta[rKey].filas : [],
+                        rKey: rKey,
+                        ruta: (recMeta[rKey] ? recMeta[rKey].ruta : '') || '',
+                        conductor: (recMeta[rKey] ? recMeta[rKey].conductor : '') || '',
+                        proveedor: (recMeta[rKey] ? recMeta[rKey].proveedor : '') || nombreProveedorDisplay
+                    });
+                    sobrantes.push(novSob);
+                }
             }
 
             const mesLabel = mesObjetivo ? `${MESES_NOMBRES_CONC[mesObjetivo]} ${anioObjetivo}` : `Año ${anioObjetivo}`;
@@ -7485,7 +7618,7 @@
                 }
             });
 
-            const dateRows = Object.values(mapPorFecha).sort((a, b) => a.sortKey - b.sortKey);
+            const dateRows = Object.values(mapPorFecha).sort((a, b) => (a.sortKey - b.sortKey) || (a.sucursal || '').localeCompare(b.sucursal || '', 'es'));
             return { products, unitPrices, dateRows };
         }
 
@@ -7513,6 +7646,7 @@
                 return item.fecha.toLowerCase().includes(q) ||
                        item.producto.toLowerCase().includes(q) ||
                        item.estado.toLowerCase().includes(q) ||
+                       (item.puntoDoc || '').toLowerCase().includes(q) ||
                        (item.obs || '').toLowerCase().includes(q);
             });
 

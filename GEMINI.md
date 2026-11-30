@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 26 de Noviembre 2026 (PWA v1.9.14 · Conciliador v1.9.14)  
+> **Última Actualización:** 30 de Noviembre 2026 (PWA v1.9.14 · Conciliador v1.9.15)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -881,6 +881,14 @@ i.fecha), consolidándose directamente en la fila de ese día.
   3. **Compresión de Foto Ligera en RAM (`comprimirImagenDesdeArchivo`):** Reemplazo de `FileReader.readAsDataURL` en los 3 capturadores (`#factura-foto-input`, `#evidencia-foto-input`, `#novedad-foto-input`) por `URL.createObjectURL(file)` + `URL.revokeObjectURL()` inmediato y liberación explícita del canvas temporal (`canvas.width = 0; canvas.height = 0`).
   4. **Bloqueo de Recarga del Service Worker Durante Cámara:** Bandera `isCameraCaptureInProgress` + `lastCameraOpenTimestamp` y ampliación de `tieneCapturaActivaSinGuardar()` (incluyendo proveedor/punto seleccionado, campos de factura y `#modal-novedad`), evitando `reg.update()` y recargas durante captura activa. Bumping global a `v1.9.14`.
 - **Verificación:** `node -c app.js`, `node -c sw.js` y suite E2E `7/7 PASS` simulando muerte del proceso Android con destrucción total de `sessionStorage` + RAM, sincronización asíncrona posterior y manejo de cuota.
+
+### 52. Separación Estricta por Sucursal/Punto en Conciliación Multi-Sede (`CONCILIADOR.html v1.9.15`)
+- **Diagnóstico y Causa Raíz:** Al conciliar proveedores multi-sede en modo consolidado (ej. **Caribe** el `05/11/2026` en `DESPERDICIO`: *Puerto Tejada Punto 2* `92,6 Kg` + *Puerto Tejada Centro* `93,0 Kg` + *Villa Rica Caribe* `160,0 Kg`), el motor agrupaba por `fecha||producto` sin distinguir `PUNTO/SUCURSAL`, sumando los 3 puntos (`345,60 Kg`) y sobrescribiendo la sucursal con la última fila leída (`Villa Rica Caribe`). Además, pulsar *Eliminar* sobre ese sobrante podía afectar las 3 sedes a la vez.
+- **Solución Implementada (`CONCILIADOR.html v1.9.15`):**
+  - Se agregó `_filaIdx` a cada registro en `recIndividuales` y `recMeta[key].filas` (preservando `ruta`, `conductor`, `precio`, `punto` e `id` individuales) y el helper `agruparFilasPorSucursal()`.
+  - **Pasada 5 (Sobrantes):** Desglosa automáticamente cada sucursal en su propia fila independiente (`Puerto Tejada Centro: 93,00`, `Puerto Tejada Punto 2: 92,60`, `Villa Rica Caribe: 160,00`), garantizando que *Eliminar* / *Reclasificar* operen exclusivamente sobre los IDs de esa sede.
+  - **Pasada 2 (Cruce Mismo Día):** Cuando existen varias sedes en la misma fecha, prioriza coincidencia por nombre de sucursal o peso individual antes de consolidar; si el cruce es parcial sobre una sede, libera las demás sedes para que aparezcan desglosadas individualmente como sobrantes. Si realmente corresponde a la suma consolidada, etiqueta explícitamente todas las sedes (`Sede A + Sede B`).
+  - **Orden y Búsqueda en Matriz:** `obtenerEstructuraMatrizConciliacion` ordena secundariamente por `sucursal` y `filtrarTablaResultados` permite filtrar también por nombre de sucursal (`puntoDoc`).
 
 ---
 
