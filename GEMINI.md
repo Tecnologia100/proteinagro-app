@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.18)  
+> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.19)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -927,6 +927,16 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - Tras cualquier mutación (`origenTexto !== 'Manual'`), consulta **primero** `action=getRecolecciones` en el Webhook de Apps Script (lectura directa `SpreadsheetApp` sin el retraso de caché de 2–5s de GViz) y preserva la pestaña activa (`mostrarResultadosConciliacion(!esCargaInicialArchivo)`).
   - En `Code.gs`, se añadió `SpreadsheetApp.flush()` y soporte de `forzarFactura` / `valorFactura` en `aplicarNovedadesConciliacionSheet`.
 - **QA:** Suite E2E `test_caribe_interactive_v1918.js` (`9/9 PASS`, salida `0`) validando todas las mutaciones contra simulador de `Code.gs` y verificación en vivo post-cambio.
+
+### 56. Paridad Total de Corrección Interactiva para Todos los Proveedores (Modo Matriz — `CONCILIADOR.html v1.9.19` - 01/12/2026)
+- **Objetivo:** Extender al 100% de proveedores en Modo Matriz las capacidades interactivas de corrección directa y sincronización verificada en vivo de `v1.9.18`, sin necesidad de abrir Google Sheets.
+- **Mejoras Implementadas (`CONCILIADOR.html v1.9.19`):**
+  - **Editor por Línea en `🔄 Reclasificar` (`DESVIACION` y `SOBRANTE`):** Sustituye el selector simple por un panel completo sobre las filas reales (`obtenerFilasEditablesMatriz`): permite cambiar **Materia Prima**, editar **Kilos** con botón rápido **`⚖️ Cuadrar`** (en desviaciones), guardar (`✓ Guardar`), recalcular tarifa oficial desde `Tarifas` (`💲 Tarifa`), eliminar una fila específica (`🗑️`), y reasignar **Fecha y Sucursal** (`💾 Mover Fecha/Sede` vía `enviarUpdateRecoleccionASheets`), con totalizador en vivo (`actualizarPreviewEdicionMatriz`).
+  - **Seguridad Multi-Fila y Lotes:** `reclasificarNovedadInmediata` separa ahora por fila individual cuando `filasSistema.length > 1` (evitando sobrescribir un registro con la suma de dos viajes); `PASADA 0C` (lotes) y `recIndividuales` preservan `filasSistema`, `ruta`, `conductor` y `precio`.
+  - **Editor en Faltantes (`🟠`):** Se mantiene `➕ Registrar en Sheets` (1-clic) y se añade `✏️ Editar` (`togglePanelEditFaltanteMatriz` / `ejecutarRegistroFaltanteEditadoMatriz`) para personalizar Fecha, Sucursal, Materia, Kilos y N° de Factura antes de insertar.
+  - **Autodetección de Nombres con Guion Bajo:** `autodetectarProveedorYPeriodo` normaliza `_` y `-` a espacios antes de limpiar nombres de meses (ej. `Alejandro_Garay_Octubre.xlsx` ➔ `ALEJANDRO GARAY`).
+  - **Sincronización Inmediata:** Todas las mutaciones actualizan `applyFilters()` en memoria y re-verifican vía Webhook `action=getRecolecciones` (`sincronizarSheetsYReconciliarEnVivo`).
+- **QA:** Suites E2E `test_matriz_otros_proveedores_v1919.js` (`6/6 flujos PASS`) + `test_caribe_interactive_v1918.js` (`9/9 PASS`), ambas con salida `0`.
 
 ---
 

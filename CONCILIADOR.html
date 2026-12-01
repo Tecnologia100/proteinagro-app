@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Materias y Proveedores - v1.9.18</title>
+    <title>Dashboard de Materias y Proveedores - v1.9.19</title>
     <!-- Librerías para exportación avanzada con estilos (ExcelJS y FileSaver) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -465,7 +465,7 @@
         <div style="display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 1.25em;">⚖️</span>
             <span style="color: #38bdf8; font-weight: 800; letter-spacing: 0.5px; font-size: 1.05em;">CONCILIADOR UNIVERSAL PROTEINAGRO</span>
-            <span style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9em; box-shadow: 0 1px 4px rgba(16,185,129,0.4); border: 1px solid rgba(255,255,255,0.3);">VERSIÓN 1.9.18</span>
+            <span style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9em; box-shadow: 0 1px 4px rgba(16,185,129,0.4); border: 1px solid rgba(255,255,255,0.3);">VERSIÓN 1.9.19</span>
         </div>
         <div style="font-size: 0.88em; color: #94a3b8; display: flex; align-items: center; gap: 14px;">
             <span>🛡️ Modo Anti-Filtros (Bypass SQL)</span>
@@ -479,7 +479,7 @@
         <div class="header-top">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h1>Resumen de Materias y Proveedores</h1>
-                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.18 · Modo Anti-Filtros</span>
+                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.19 · Modo Anti-Filtros</span>
             </div>
             <a href="https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit" target="_blank" class="btn-sheet-link" title="Abrir la base de datos en Google Sheets">
                 📊 Abrir Hoja en Sheets ↗
@@ -592,7 +592,7 @@
             <footer style="text-align: center; padding: 20px 10px; color: #64748b; font-size: 0.85em; font-weight: 500; border-top: 1px solid #e2e8f0; margin-top: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>🌿 ProteinAgro &copy; 2026 · Sistema Matriz de Conciliación y Auditoría Universal</div>
                 <div style="display: inline-flex; align-items: center; gap: 8px;">
-                    <span style="background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.9em;">Versión 1.9.18</span>
+                    <span style="background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.9em;">Versión 1.9.19</span>
                     <span style="color: #10b981; font-weight: 700;">● Modo Anti-Filtros Activo</span>
                 </div>
             </footer>
@@ -602,7 +602,7 @@
     <div class="modal-overlay" id="modalConciliacion">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.18 · Modo Anti-Filtros</span></h2>
+                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.19 · Modo Anti-Filtros</span></h2>
                 <button class="modal-close-btn" onclick="cerrarModalConciliacion()" title="Cerrar ventana">✕</button>
             </div>
             <div class="modal-body">
@@ -1684,12 +1684,12 @@
             isLoading = false;
             if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualizar'; }
             const now = new Date();
-            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.18): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
+            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.19): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
         }
 
         async function fetchDataDirecto(btn) {
             if (cargaDatosCompletada && rawData && rawData.length > 500) return;
-            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.18)...', 'normal');
+            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.19)...', 'normal');
 
             const sheetId = '1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU';
             const exportTsvUrl = 'https:' + '/' + '/docs.google.com/spreadsheets/d/' + sheetId + '/export?format=tsv&sheet=Recolecciones&_t=' + Date.now();
@@ -1848,7 +1848,7 @@
                 btn.innerHTML = '⏳ Cargando...';
             }
             
-            updateStatus('Conectando directamente con Google Sheets (v1.9.18 · Modo Anti-Filtros)...', 'normal');
+            updateStatus('Conectando directamente con Google Sheets (v1.9.19 · Modo Anti-Filtros)...', 'normal');
 
             // 0. Sincronizar en paralelo el catálogo maestro desde Puntos_Rutas y pestaña Productos
             cargarCatalogoMaestroPuntosRutas();
@@ -5270,7 +5270,7 @@
                     filtroStr = matchesUnicos.map(m => m.original).join(', ');
                 } else {
                     // Intentar por palabras significativas del nombre de archivo o cabecera
-                    const limpio = fileName.replace(/\.(xlsx?|pdf)$/i, '').replace(/202\d/g, '').replace(/\(\d+\)/g, '').replace(/\b(?:PLANTILLA|CONCILIACION|PROVEEDORES?|MATERIAL|DESPACHADO|DESDE|CUENTA|INFORME|RELACION|FACTURAS?|LISTADO|REPORTE|CARTERA|LIBRO|ESTADO|SEPTIEMBRE|SEPT|OCTUBRE|OCT|NOVIEMBRE|NOV|DICIEMBRE|DIC|ENERO|ENE|FEBRERO|FEB|MARZO|MAR|ABRIL|ABR|MAYO|MAY|JUNIO|JUN|JULIO|JUL|AGOSTO|AGO|PROTEINAGRO|PROTEINA|AGRO)\b/gi, '').replace(/^[_-\s()0-9]+|[_-\s()0-9]+$/g, '').trim();
+                    const limpio = fileName.replace(/\.(xlsx?|pdf)$/i, '').replace(/[_-]+/g, ' ').replace(/202\d/g, '').replace(/\(\d+\)/g, '').replace(/\b(?:PLANTILLA|CONCILIACION|PROVEEDORES?|MATERIAL|DESPACHADO|DESDE|CUENTA|INFORME|RELACION|FACTURAS?|LISTADO|REPORTE|CARTERA|LIBRO|ESTADO|SEPTIEMBRE|SEPT|OCTUBRE|OCT|NOVIEMBRE|NOV|DICIEMBRE|DIC|ENERO|ENE|FEBRERO|FEB|MARZO|MAR|ABRIL|ABR|MAYO|MAY|JUNIO|JUN|JULIO|JUL|AGOSTO|AGO|PROTEINAGRO|PROTEINA|AGRO)\b/gi, '').replace(/\s+/g, ' ').trim();
                     if (limpio.length >= 3) {
                         provNombre = limpio.toUpperCase();
                         filtroStr = limpio.toUpperCase();
@@ -5526,7 +5526,317 @@
             const el = document.getElementById('selectorReclasificar_' + uid);
             if (!el) return;
             const isOpen = el.style.display !== 'none';
-            el.style.display = isOpen ? 'none' : 'flex';
+            el.style.display = isOpen ? 'none' : 'block';
+            if (!isOpen && typeof actualizarPreviewEdicionMatriz === 'function') {
+                actualizarPreviewEdicionMatriz(uid);
+            }
+        }
+
+        function togglePanelEditFaltanteMatriz(uid) {
+            const el = document.getElementById('panelEditFaltMat_' + uid);
+            if (!el) return;
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function obtenerFilasEditablesMatriz(nov) {
+            if (nov && Array.isArray(nov.filasSistema) && nov.filasSistema.length > 0) {
+                return nov.filasSistema;
+            }
+            if (!nov) return [];
+            return [{
+                id: nov.id || '',
+                kg: Number(nov.kilosSistema || nov.kg || 0),
+                materia: nov.producto || '',
+                punto: nov.puntoDoc || nov.sucursal || '',
+                fecha: nov.fecha || '',
+                proveedor: nov.proveedor || currentProveedorDisplayName || '',
+                precio: Number(nov.precio_unit || nov.precio || 0)
+            }];
+        }
+
+        function actualizarPreviewEdicionMatriz(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const filas = obtenerFilasEditablesMatriz(nov);
+            let sumKg = 0;
+            let sumVal = 0;
+            filas.forEach((det, idx) => {
+                const selM = document.getElementById(`selMatRow_${uid}_${idx}`);
+                const inpK = document.getElementById(`inpKgRow_${uid}_${idx}`);
+                const matE = selM ? selM.value : (det.materia || nov.producto);
+                const kgE = inpK ? (parseFloat(inpK.value) || 0) : (Number(det.kg) || 0);
+                const matDetNorm = homologarProductoUniversal(det.materia || nov.producto, '__BASE__') || String(det.materia || nov.producto || '').toUpperCase().trim();
+                const matENorm = homologarProductoUniversal(matE, '__BASE__') || String(matE || '').toUpperCase().trim();
+                const pr = (matENorm === matDetNorm && Number(det.precio) > 0)
+                    ? Number(det.precio)
+                    : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matE);
+                sumKg += kgE;
+                sumVal += Math.round(kgE * pr);
+            });
+            const lbl = document.getElementById(`lblResumenMat_${uid}`);
+            if (lbl) {
+                const kgProv = Number(nov.kilosProveedor || nov.kg_proveedor || 0);
+                if (nov.tipoNovedad === 'DESVIACION' && kgProv > 0) {
+                    const diff = sumKg - kgProv;
+                    const ok = Math.abs(diff) <= 0.15;
+                    lbl.style.color = ok ? '#15803d' : '#b45309';
+                    lbl.innerHTML = `Total en edición: <strong>${sumKg.toLocaleString('es-CO', { maximumFractionDigits: 2 })} Kg</strong> ($${sumVal.toLocaleString('es-CO')}) &nbsp;|&nbsp; Proveedor: <strong>${kgProv.toLocaleString('es-CO', { maximumFractionDigits: 2 })} Kg</strong> &nbsp;|&nbsp; Δ: <strong>${diff > 0 ? '+' : ''}${diff.toFixed(2)} Kg</strong> ${ok ? '✅' : ''}`;
+                } else {
+                    lbl.style.color = '#1e3a8a';
+                    lbl.innerHTML = `Total en edición: <strong>${sumKg.toLocaleString('es-CO', { maximumFractionDigits: 2 })} Kg</strong> (Estimado: $${sumVal.toLocaleString('es-CO')} COP)`;
+                }
+            }
+        }
+
+        function cuadrarKgEnLineaMatriz(uid, targetIdx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const kgTarget = Number(nov.kilosProveedor || nov.kg_proveedor || 0);
+            if (kgTarget <= 0) return;
+            const filas = obtenerFilasEditablesMatriz(nov);
+            let sumOtros = 0;
+            filas.forEach((det, idx) => {
+                if (idx === targetIdx) return;
+                const inp = document.getElementById(`inpKgRow_${uid}_${idx}`);
+                sumOtros += inp ? (parseFloat(inp.value) || 0) : (Number(det.kg) || 0);
+            });
+            const restante = Math.max(0, kgTarget - sumOtros);
+            const inpT = document.getElementById(`inpKgRow_${uid}_${targetIdx}`);
+            if (inpT) inpT.value = (Math.round((restante + Number.EPSILON) * 100) / 100).toFixed(2).replace(/\.00$/, '');
+            actualizarPreviewEdicionMatriz(uid);
+        }
+
+        async function guardarEdicionLineaMatriz(uid, idx, forzarTarifa = false) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const filas = obtenerFilasEditablesMatriz(nov);
+            const det = filas[idx];
+            if (!det) return;
+
+            const selM = document.getElementById(`selMatRow_${uid}_${idx}`);
+            const inpK = document.getElementById(`inpKgRow_${uid}_${idx}`);
+            const prodOrig = String(det.materia || nov.producto || '').trim();
+            const prodNuevo = selM ? selM.value.trim() : prodOrig;
+            const kgOrig = Number(det.kg) || 0;
+            const kgNuevo = inpK ? (Math.round(((parseFloat(inpK.value) || 0) + Number.EPSILON) * 100) / 100) : kgOrig;
+
+            if (kgNuevo <= 0) {
+                alert('Ingresa una cantidad de Kilos mayor a 0 (o usa 🗑️ para eliminar esta fila).');
+                if (inpK) inpK.focus();
+                return;
+            }
+
+            const cambioProd = prodNuevo.toUpperCase() !== prodOrig.toUpperCase();
+            const cambioKg = Math.abs(kgNuevo - kgOrig) >= 0.01;
+            if (!cambioProd && !cambioKg && !forzarTarifa) {
+                alert('No has realizado cambios en materia o kilos para esta fila.');
+                return;
+            }
+
+            const usarReclasificar = cambioProd || forzarTarifa;
+            const msg = usarReclasificar
+                ? `¿Guardar ajuste en Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: "${prodOrig}" ➔ "${prodNuevo}"\n• Kilos: ${kgOrig} Kg ➔ ${kgNuevo} Kg\n• Se recalculará precio y total desde la hoja Tarifas.`
+                : `¿Actualizar Kilos en Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: ${prodOrig}\n• Kilos: ${kgOrig} Kg ➔ ${kgNuevo} Kg`;
+
+            if (!confirm(msg)) return;
+
+            const op = usarReclasificar
+                ? {
+                    ...nov,
+                    _uid: `${uid}_mline_${idx}`,
+                    tipoNovedad: 'RECLASIFICAR',
+                    id: det.id || nov.id || '',
+                    fecha: det.fecha || nov.fecha,
+                    proveedor: det.proveedor || nov.proveedor || currentProveedorDisplayName,
+                    sucursal: det.punto || nov.sucursal || '',
+                    producto: prodOrig,
+                    productoAnterior: prodOrig,
+                    productoNuevo: prodNuevo,
+                    kilos: kgNuevo,
+                    kilosSistema: kgOrig
+                }
+                : {
+                    ...nov,
+                    _uid: `${uid}_mline_${idx}`,
+                    tipoNovedad: 'DESVIACION',
+                    id: det.id || nov.id || '',
+                    fecha: det.fecha || nov.fecha,
+                    proveedor: det.proveedor || nov.proveedor || currentProveedorDisplayName,
+                    sucursal: det.punto || nov.sucursal || '',
+                    producto: prodOrig,
+                    kilos: kgNuevo,
+                    kilosProveedor: kgNuevo,
+                    kilosSistema: kgOrig,
+                    diffKilos: kgOrig - kgNuevo
+                };
+
+            mostrarToastNotificacion(`⏳ Guardando ajuste en Google Sheets (${prodNuevo} · ${kgNuevo} Kg)...`, 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets([op]);
+                if (!resp || resp.result !== 'success') {
+                    throw new Error((resp && resp.error) || 'Respuesta inesperada del servidor');
+                }
+                const noEnc = (resp.detalles || []).filter(d => String(d.accion || '').startsWith('NO_ENCONTRADO'));
+                if (noEnc.length > 0) {
+                    mostrarToastNotificacion(`⚠️ Sheets no encontró la fila exacta de "${prodOrig}". Sincronizando base actual...`, 'warning');
+                } else {
+                    actualizarEstadoLocalTrasSincronizacion([op], resp);
+                    applyFilters();
+                    mostrarToastNotificacion(`✅ Ajustado en Sheets: ${prodNuevo} (${kgNuevo} Kg). Verificando en vivo...`, 'success');
+                }
+                await new Promise(r => setTimeout(r, 400));
+                await sincronizarSheetsYReconciliarEnVivo('Ajuste de Línea');
+            } catch (err) {
+                alert(`Error al guardar ajuste en Google Sheets: ${err.message || err}`);
+            }
+        }
+
+        async function eliminarLineaIndividualMatriz(uid, idx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const filas = obtenerFilasEditablesMatriz(nov);
+            const det = filas[idx];
+            if (!det) return;
+
+            const prodOrig = String(det.materia || nov.producto || '').trim();
+            const kgOrig = Number(det.kg) || 0;
+            if (!confirm(`⚠️ ¿Eliminar esta fila específica de Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: ${prodOrig}\n• Kilos: ${kgOrig.toLocaleString('es-CO')} Kg\n• ID: ${det.id || 's/ID'}\n\nLas demás filas del día se conservarán intactas.`)) {
+                return;
+            }
+
+            const opElim = {
+                ...nov,
+                _uid: `${uid}_mdel_${idx}`,
+                tipoNovedad: 'ELIMINAR',
+                id: det.id || nov.id || '',
+                fecha: det.fecha || nov.fecha,
+                proveedor: det.proveedor || nov.proveedor || currentProveedorDisplayName,
+                sucursal: det.punto || nov.sucursal || '',
+                producto: prodOrig,
+                kilosSistema: kgOrig,
+                kilos: kgOrig
+            };
+
+            mostrarToastNotificacion(`⏳ Eliminando ${prodOrig} (${kgOrig} Kg) en Google Sheets...`, 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets([opElim]);
+                if (!resp || resp.result !== 'success') {
+                    throw new Error((resp && resp.error) || 'Error al eliminar en Sheets');
+                }
+                actualizarEstadoLocalTrasSincronizacion([opElim], resp);
+                applyFilters();
+                mostrarToastNotificacion(`✅ Fila eliminada en Sheets. Verificando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 400));
+                await sincronizarSheetsYReconciliarEnVivo('Eliminación de Línea');
+            } catch (err) {
+                alert(`Error al eliminar fila: ${err.message || err}`);
+            }
+        }
+
+        async function guardarFechaYSucursalGrupoMatriz(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const filas = obtenerFilasEditablesMatriz(nov);
+            const uniqueIds = [...new Set(filas.map(f => String(f.id || '').trim()).filter(Boolean))];
+            if (uniqueIds.length === 0) {
+                alert('Estas filas no tienen ID único en Google Sheets para reasignar fecha/sucursal automáticamente.');
+                return;
+            }
+
+            const inpFecha = document.getElementById(`inpFechaMat_${uid}`);
+            const selSuc = document.getElementById(`selSucMat_${uid}`);
+            const fechaInputVal = inpFecha ? inpFecha.value.trim() : (nov.fecha || '');
+            const sucNueva = selSuc ? selSuc.value.trim() : (nov.sucursal || nov.puntoDoc || '');
+
+            const dParsed = parsearFechaCeldaUniversal(fechaInputVal);
+            if (!dParsed) {
+                alert('Formato de fecha inválido. Usa DD/MM/YYYY (ej: 19/10/2026).');
+                if (inpFecha) inpFecha.focus();
+                return;
+            }
+            const fechaFmt = `${String(dParsed.dia).padStart(2, '0')}/${String(dParsed.mes).padStart(2, '0')}/${dParsed.anio} 12:00:00`;
+
+            if (!confirm(`¿Actualizar Fecha y/o Sucursal en ${uniqueIds.length} registro(s) de Google Sheets?\n\n• Nueva Fecha: ${dParsed.fechaStr}\n• Nueva Sucursal: ${sucNueva || '(sin cambio)'}`)) {
+                return;
+            }
+
+            mostrarToastNotificacion(`⏳ Actualizando fecha/sucursal en Google Sheets...`, 'info');
+            try {
+                for (const idT of uniqueIds) {
+                    await enviarUpdateRecoleccionASheets(idT, {
+                        fecha: fechaFmt,
+                        sucursal: sucNueva
+                    });
+                }
+                applyFilters();
+                mostrarToastNotificacion(`✅ Fecha y sucursal actualizadas en Sheets. Verificando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 400));
+                await sincronizarSheetsYReconciliarEnVivo('Cambio Fecha/Sucursal');
+            } catch (err) {
+                alert(`Error al actualizar fecha/sucursal: ${err.message || err}`);
+            }
+        }
+
+        async function ejecutarRegistroFaltanteEditadoMatriz(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const selSuc = document.getElementById(`selSucFaltMat_${uid}`);
+            const selMat = document.getElementById(`selMatFaltMat_${uid}`);
+            const inpKg = document.getElementById(`inpKgFaltMat_${uid}`);
+            const inpFecha = document.getElementById(`inpFechaFaltMat_${uid}`);
+            const inpFac = document.getElementById(`inpFacFaltMat_${uid}`);
+
+            const suc = selSuc ? selSuc.value.trim() : (nov.sucursal || '');
+            const mat = selMat ? selMat.value.trim() : (nov.producto || '');
+            const kg = inpKg ? (Math.round(((parseFloat(inpKg.value) || 0) + Number.EPSILON) * 100) / 100) : Number(nov.kilosProveedor || 0);
+            const fechaRaw = inpFecha ? inpFecha.value.trim() : (nov.fecha || '');
+            const facVal = inpFac ? inpFac.value.trim() : (nov.facturaDoc || '');
+
+            if (!mat || kg <= 0) {
+                alert('Selecciona una materia válida e ingresa Kilos mayores a 0.');
+                if (inpKg) inpKg.focus();
+                return;
+            }
+            const dParsed = parsearFechaCeldaUniversal(fechaRaw || nov.fecha);
+            if (!dParsed) {
+                alert('Fecha inválida. Usa formato DD/MM/YYYY.');
+                if (inpFecha) inpFecha.focus();
+                return;
+            }
+
+            const hab = obtenerRutaYConductorHabitual(nov.proveedor || currentProveedorDisplayName, suc);
+            const opIns = {
+                ...nov,
+                _uid: `${uid}_fedit`,
+                tipoNovedad: 'FALTANTE',
+                fecha: dParsed.fechaStr,
+                sucursal: suc,
+                producto: mat,
+                kilos: kg,
+                kilosProveedor: kg,
+                factura: facVal,
+                ruta: nov.ruta || hab.ruta || '',
+                conductor: nov.conductor || hab.conductor || ''
+            };
+
+            if (!confirm(`¿Registrar faltante en Google Sheets?\n\n• Fecha: ${dParsed.fechaStr}\n• Sucursal: ${suc || 'General'}\n• Materia: ${mat}\n• Kilos: ${kg.toLocaleString('es-CO')} Kg${facVal ? `\n• Factura: ${facVal}` : ''}`)) {
+                return;
+            }
+
+            mostrarToastNotificacion(`⏳ Registrando ${mat} (${kg} Kg) en Google Sheets...`, 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets([opIns]);
+                if (!resp || resp.result !== 'success') {
+                    throw new Error((resp && resp.error) || 'Error al registrar faltante en Sheets');
+                }
+                actualizarEstadoLocalTrasSincronizacion([opIns], resp);
+                applyFilters();
+                mostrarToastNotificacion(`✅ Faltante registrado en Sheets (${mat} · ${kg} Kg). Verificando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 400));
+                await sincronizarSheetsYReconciliarEnVivo('Registro Faltante');
+            } catch (err) {
+                alert(`Error al registrar faltante: ${err.message || err}`);
+            }
         }
 
         function generarOpcionesProductosReclasificar(productoActual, products) {
@@ -5566,24 +5876,39 @@
 
             if (!confirm(confirmMsg)) return;
 
-            const novReclasif = {
-                ...nov,
-                tipoNovedad: 'RECLASIFICAR',
-                productoAnterior: prodOrig,
-                productoNuevo: nuevoProducto,
-                kilos: nov.kilosSistema || nov.kg || nov.kilosProveedor || 0
-            };
+            const filas = (Array.isArray(nov.filasSistema) && nov.filasSistema.length > 1) ? nov.filasSistema : null;
+            const opsReclasif = filas
+                ? filas.map((f, idx) => ({
+                    ...nov,
+                    _uid: `${nov._uid}_rec_${idx}`,
+                    tipoNovedad: 'RECLASIFICAR',
+                    id: f.id || '',
+                    fecha: f.fecha || nov.fecha,
+                    sucursal: f.punto || nov.sucursal || '',
+                    productoAnterior: f.materia || prodOrig,
+                    productoNuevo: nuevoProducto,
+                    kilos: Number(f.kg) || 0,
+                    kilosSistema: Number(f.kg) || 0
+                }))
+                : [{
+                    ...nov,
+                    tipoNovedad: 'RECLASIFICAR',
+                    productoAnterior: prodOrig,
+                    productoNuevo: nuevoProducto,
+                    kilos: nov.kilosSistema || nov.kg || nov.kilosProveedor || 0
+                }];
 
             mostrarToastNotificacion(`⏳ Reclasificando "${prodOrig}" ➔ "${nuevoProducto}" en Google Sheets...`, 'info');
 
             try {
-                const respuesta = await enviarNovedadesConciliacionASheets([novReclasif]);
+                const respuesta = await enviarNovedadesConciliacionASheets(opsReclasif);
                 if (respuesta && respuesta.result === 'success') {
                     const noEnc = (respuesta.detalles || []).filter(d => String(d.accion || '').startsWith('NO_ENCONTRADO'));
                     if (noEnc.length > 0) {
-                        mostrarToastNotificacion(`⚠️ Google Sheets no encontró la fila exacta de "${prodOrig}" para reclasificar. Actualizando desde Sheets...`, 'warning');
+                        mostrarToastNotificacion(`⚠️ Google Sheets no encontró todas las filas de "${prodOrig}" para reclasificar. Actualizando desde Sheets...`, 'warning');
                     } else {
-                        actualizarEstadoLocalTrasSincronizacion([novReclasif], respuesta);
+                        actualizarEstadoLocalTrasSincronizacion(opsReclasif, respuesta);
+                        applyFilters();
                         mostrarToastNotificacion(`✅ Reclasificado en Sheets: "${prodOrig}" ➔ "${nuevoProducto}" (${kilosStr} Kg). Sincronizando en vivo...`, 'success');
                     }
                     await new Promise(r => setTimeout(r, 400));
@@ -5699,6 +6024,7 @@
                 if (noEncTotal > 0) {
                     mostrarToastNotificacion(`⚠️ ${noEncTotal} fila(s) de "${prodOrig}" no se encontraron en Sheets. Actualizando desde Sheets...`, 'warning');
                 } else {
+                    applyFilters();
                     mostrarToastNotificacion(`✅ Eliminado en Sheets: "${prodOrig}" (${kilosStr} Kg). Sincronizando en vivo...`, 'success');
                 }
                 await new Promise(r => setTimeout(r, 400));
@@ -5837,7 +6163,7 @@
         }
 
         // =========================================================================
-        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.18)
+        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.19)
         // Permite Igualar a Proveedor, Reclasificar, Editar Kg/N° Factura, Registrar
         // Faltantes y Eliminar sin salir del Conciliador, sincronizando en vivo.
         // =========================================================================
@@ -5855,11 +6181,26 @@
 
         function obtenerPrecioReferenciaModoFactura(prov, punto, materia) {
             const matNorm = homologarProductoUniversal(materia || '', '__BASE__') || String(materia || '').toUpperCase().trim();
-            if (!matNorm) return 100;
+            if (!matNorm) return 0;
             const esCaribe = /caribe/i.test(String(prov || ''));
             if (esCaribe && TARIFAS_REF_FACTURA_CARIBE[matNorm]) {
                 return TARIFAS_REF_FACTURA_CARIBE[matNorm];
             }
+            const puntoNorm = normalizarTextoSucursal(punto || '');
+            // 1. Buscar coincidencia exacta de Proveedor + Sucursal + Materia en rawData
+            if (puntoNorm) {
+                for (let i = (rawData ? rawData.length - 1 : -1); i >= 0; i--) {
+                    const r = rawData[i];
+                    if (!r) continue;
+                    if (prov && !coincideProveedorConFiltro(r.PROVEEDOR, prov)) continue;
+                    const rMat = homologarProductoUniversal(r.MATERIA || '', '__BASE__');
+                    const p = Number(r.PRECIO) || 0;
+                    if (rMat === matNorm && p > 0 && normalizarTextoSucursal(r.PUNTO || '').includes(puntoNorm)) {
+                        return p;
+                    }
+                }
+            }
+            // 2. Fallback: Proveedor + Materia en rawData
             for (let i = (rawData ? rawData.length - 1 : -1); i >= 0; i--) {
                 const r = rawData[i];
                 if (!r) continue;
@@ -5868,7 +6209,7 @@
                 const p = Number(r.PRECIO) || 0;
                 if (rMat === matNorm && p > 0) return p;
             }
-            return TARIFAS_REF_FACTURA_CARIBE[matNorm] || 100;
+            return esCaribe ? (TARIFAS_REF_FACTURA_CARIBE[matNorm] || 100) : 0;
         }
 
         function obtenerSucursalesDisponiblesModoFactura(prov) {
@@ -5902,6 +6243,12 @@
             const nuevoValFac = cambios.valorFactura !== undefined
                 ? Math.round(Number(cambios.valorFactura) || 0)
                 : Math.round(Number(first.VALOR_FACTURA || first.valorFactura) || 0);
+            const nuevaSucursal = cambios.sucursal !== undefined && String(cambios.sucursal).trim()
+                ? String(cambios.sucursal).trim()
+                : (first.PUNTO || first.punto || '');
+            const nuevaFecha = cambios.fecha !== undefined && String(cambios.fecha).trim()
+                ? String(cambios.fecha).trim()
+                : '';
 
             const productosPayload = baseRows.map(r => {
                 const matOrig = r.MATERIA || r.materia || '';
@@ -5912,11 +6259,11 @@
             const bodyObj = {
                 action: 'updateRecoleccion',
                 id: idClean,
-                fecha: '', // Cadena vacía para que Code.gs conserve el timestamp exacto d/M/yyyy HH:mm:ss
+                fecha: nuevaFecha, // Si viene vacía, Code.gs conserva el timestamp exacto d/M/yyyy HH:mm:ss
                 ruta: first.RUTA || first.ruta || '',
                 conductor: first.CONDUCTOR || first.conductor || '',
                 proveedor: first.PROVEEDOR || first.proveedor || currentProveedorDisplayName || 'Caribe',
-                sucursal: first.PUNTO || first.punto || '',
+                sucursal: nuevaSucursal,
                 observaciones: first.OBSERVACIONES || first.observaciones || '',
                 numeroFactura: nuevoNumFac,
                 valorFactura: nuevoValFac > 0 ? nuevoValFac : '',
@@ -5957,6 +6304,8 @@
             filasId.forEach(r => {
                 r.NUMERO_FACTURA = nuevoNumFac;
                 if (nuevoValFac > 0) r.VALOR_FACTURA = nuevoValFac;
+                if (nuevaSucursal) r.PUNTO = nuevaSucursal;
+                if (nuevaFecha) r.FECHA = nuevaFecha.split(' ')[0];
             });
 
             return resJson;
@@ -8347,10 +8696,10 @@
 
                 const key = `${dInfo.fechaStr}||${prodHom}`;
                 const filaIdx = recIndividuales.length;
-                recAgrupado[key] = (recAgrupado[key] || 0) + kg;
-                recIndividuales.push({ key, kg, fecha: dInfo.fechaStr, prod: prodHom, mes: dInfo.mes, sortKey: dInfo.sortKey, id: r.ID || '', PUNTO: r.PUNTO || '', ruta: r.RUTA || '', conductor: r.CONDUCTOR || '', proveedor: r.PROVEEDOR || '', _filaIdx: filaIdx });
                 let pDia = Number(r.PRECIO) || 0;
                 if (pDia > 0 && pDia < 20) pDia = Math.round(pDia * 1000);
+                recAgrupado[key] = (recAgrupado[key] || 0) + kg;
+                recIndividuales.push({ key, kg, fecha: dInfo.fechaStr, prod: prodHom, mes: dInfo.mes, sortKey: dInfo.sortKey, id: r.ID || '', PUNTO: r.PUNTO || '', ruta: r.RUTA || '', conductor: r.CONDUCTOR || '', proveedor: r.PROVEEDOR || '', precio: pDia || 0, _filaIdx: filaIdx });
                 if (pDia > 0) recPreciosDia[key] = pDia;
                 if (!recMeta[key]) {
                     recMeta[key] = { ...dInfo, punto: r.PUNTO || '', id: r.ID || '', ruta: r.RUTA || '', conductor: r.CONDUCTOR || '', proveedor: r.PROVEEDOR || '', filas: [] };
@@ -8566,7 +8915,10 @@
                             estado: '🟡 Desviación (Lote ↔ ' + ri.fecha.slice(0, 5) + ')',
                             obs: `${item.rawEtiqueta || item.fecha}: "${rawLabel}" ${item.kg_proveedor.toLocaleString()} Kg ↔ recolección del ${ri.fecha} (${ri.kg.toLocaleString()} Kg, Δ ${deltaKg > 0 ? '+' : ''}${deltaKg.toFixed(2)} Kg).`,
                             id: ri.id || '',
+                            filasSistema: [{ id: ri.id || '', kg: ri.kg, materia: ri.prod, punto: ri.PUNTO || '', ruta: ri.ruta || '', conductor: ri.conductor || '', proveedor: ri.proveedor || nombreProveedorDisplay, fecha: ri.fecha, precio: ri.precio || precio }],
                             rKey: ri.key,
+                            ruta: ri.ruta || '',
+                            conductor: ri.conductor || '',
                             proveedor: nombreProveedorDisplay
                         });
                         desviaciones.push(nov);
@@ -9297,7 +9649,7 @@
                         ? `<div style="font-size:0.76em; color:#b91c1c; font-weight:700; margin-top:2px;">⚠️ Posible doble captura (${it.cantRegistrosId || 2} registros ID)</div>`
                         : '';
 
-                    // Construir botones interactivos de corrección directa en Sheets (v1.9.18)
+                    // Construir botones interactivos de corrección directa en Sheets (v1.9.19)
                     let accionesFacHtml = '';
                     if (it._uid) {
                         const detalles = Array.isArray(it.detalleSheets) ? it.detalleSheets : [];
@@ -9554,13 +9906,108 @@
                     dRow.novedades.forEach(nov => {
                         const esFaltante = nov.tipoNovedad === 'FALTANTE';
                         const esSobrante = nov.tipoNovedad === 'SOBRANTE';
+                        const construirEditorLineasMatriz = () => {
+                            const filasEd = obtenerFilasEditablesMatriz(nov);
+                            const sedesDisp = obtenerSucursalesDisponiblesModoFactura(nov.proveedor || currentProveedorDisplayName);
+                            const sucActual = (filasEd[0] && filasEd[0].punto) || nov.puntoDoc || nov.sucursal || '';
+                            if (sucActual && !sedesDisp.includes(sucActual)) sedesDisp.unshift(sucActual);
+                            const sedesOpts = sedesDisp.map(s => `<option value="${escapeHtml(s)}" ${s === sucActual ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+                            const tieneAlgunId = filasEd.some(f => Boolean(f.id));
+
+                            const cabeceraFechaSedeHtml = tieneAlgunId
+                                ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+                                       <span style="font-size:0.78em; font-weight:700; color:#334155;">📅 Fecha / Sede:</span>
+                                       <input type="text" id="inpFechaMat_${nov._uid}" value="${escapeHtml(nov.fecha || '')}" placeholder="DD/MM/YYYY" style="width:94px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:700;">
+                                       <select id="selSucMat_${nov._uid}" style="padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">${sedesOpts}</select>
+                                       <button type="button" onclick="guardarFechaYSucursalGrupoMatriz('${nov._uid}')" style="background:#0f766e; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Mover fecha y/o cambiar sucursal en Google Sheets">💾 Mover Fecha/Sede</button>
+                                   </div>`
+                                : '';
+
+                            const prodsLista = [];
+                            (products || []).forEach(p => { if (p && !prodsLista.includes(p)) prodsLista.push(p); });
+                            CATALOGO_PRODUCTOS_OFICIALES.forEach(p => { if (p && !prodsLista.includes(p)) prodsLista.push(p); });
+
+                            const filasHtml = filasEd.map((det, idx) => {
+                                const matRow = String(det.materia || nov.producto || '').trim();
+                                const matNorm = homologarProductoUniversal(matRow, '__BASE__') || matRow.toUpperCase();
+                                const opsRow = [...prodsLista];
+                                if (matNorm && !opsRow.includes(matNorm)) opsRow.unshift(matNorm);
+                                const optsProdHtml = opsRow.map(m => `<option value="${escapeHtml(m)}" ${m === matNorm ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
+                                const prMostrar = Number(det.precio) > 0 ? Number(det.precio) : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matNorm);
+                                const btnCuadrarHtml = (nov.tipoNovedad === 'DESVIACION' && Number(nov.kilosProveedor) > 0)
+                                    ? `<button type="button" onclick="cuadrarKgEnLineaMatriz('${nov._uid}', ${idx})" style="background:#f59e0b; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Ajustar los Kilos de esta fila para igualar al proveedor (${nov.kilosProveedor} Kg)">⚖️ Cuadrar</button>`
+                                    : '';
+
+                                return `
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px;">
+                                        <span style="font-size:0.74em; color:#64748b; font-family:monospace;" title="${escapeHtml(det.id || 'Sin ID')}">${escapeHtml(det.punto || nov.puntoDoc || 'General')} ${det.id ? `[${escapeHtml(String(det.id).slice(-8))}]` : '[s/ID]'}</span>
+                                        <select id="selMatRow_${nov._uid}_${idx}" onchange="actualizarPreviewEdicionMatriz('${nov._uid}')" style="padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; background:#fff; font-weight:600;">
+                                            ${optsProdHtml}
+                                        </select>
+                                        <div style="display:inline-flex; align-items:center; gap:4px;">
+                                            <input type="number" step="0.1" min="0" id="inpKgRow_${nov._uid}_${idx}" value="${det.kg}" oninput="actualizarPreviewEdicionMatriz('${nov._uid}')" style="width:72px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                                            <span style="font-size:0.75em; color:#475569;">Kg${prMostrar > 0 ? ` ($${Math.round(prMostrar).toLocaleString('es-CO')})` : ''}</span>
+                                        </div>
+                                        <div style="display:inline-flex; align-items:center; gap:4px;">
+                                            ${btnCuadrarHtml}
+                                            <button type="button" onclick="guardarEdicionLineaMatriz('${nov._uid}', ${idx}, false)" style="background:#1d4ed8; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Guardar cambio de Materia y/o Kilos en Google Sheets">✓ Guardar</button>
+                                            <button type="button" onclick="guardarEdicionLineaMatriz('${nov._uid}', ${idx}, true)" style="background:#0d9488; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Recalcular precio unitario oficial desde la hoja Tarifas en Sheets">💲 Tarifa</button>
+                                            <button type="button" onclick="eliminarLineaIndividualMatriz('${nov._uid}', ${idx})" style="background:#dc2626; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Eliminar únicamente esta fila en Google Sheets">🗑️</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+
+                            return `
+                                <div id="selectorReclasificar_${nov._uid}" style="display: none; margin-top: 6px; padding: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                    ${cabeceraFechaSedeHtml}
+                                    <div style="display:flex; flex-direction:column; gap:5px;">
+                                        ${filasHtml}
+                                    </div>
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; flex-wrap:wrap;">
+                                        <div id="lblResumenMat_${nov._uid}" style="font-size:0.78em; color:#1e3a8a;"></div>
+                                        <button type="button" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:3px 7px; border-radius:4px; font-size:0.76em; cursor:pointer;">✕ Cerrar</button>
+                                    </div>
+                                </div>
+                            `;
+                        };
+
                         if (esFaltante) {
+                            const sedesDisp = obtenerSucursalesDisponiblesModoFactura(nov.proveedor || currentProveedorDisplayName);
+                            const sucDef = nov.sucursal || nov.puntoDoc || '';
+                            if (sucDef && !sedesDisp.includes(sucDef)) sedesDisp.unshift(sucDef);
+                            const sedesOptsFalt = sedesDisp.map(s => `<option value="${escapeHtml(s)}" ${s === sucDef ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+                            const prodsFalt = [];
+                            (products || []).forEach(p => { if (p && !prodsFalt.includes(p)) prodsFalt.push(p); });
+                            CATALOGO_PRODUCTOS_OFICIALES.forEach(p => { if (p && !prodsFalt.includes(p)) prodsFalt.push(p); });
+                            const matDefF = nov.producto || prodsFalt[0] || 'DESPERDICIO';
+                            if (!prodsFalt.includes(matDefF)) prodsFalt.unshift(matDefF);
+                            const matsOptsFalt = prodsFalt.map(m => `<option value="${escapeHtml(m)}" ${m === matDefF ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
+
                             accionesNovedadesHtml += `
-                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; padding: 4px 8px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px;">
-                                    <span style="color: #c2410c; font-weight: 700; font-size: 0.84em;">🟠 Faltan ${nov.kilosProveedor.toLocaleString('es-CO')} Kg ${nov.producto}</span>
-                                    <button type="button" class="btn-accion-novedad btn-accion-insertar" onclick="confirmarYAplicarNovedadIndividual('${nov._uid}')" style="background: #ea580c; color: #ffffff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.96)'" onmouseup="this.style.transform='none'">
-                                        <span>➕ Registrar en Sheets</span>
-                                    </button>
+                                <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 5px; padding: 6px 8px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px;">
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                        <span style="color: #c2410c; font-weight: 700; font-size: 0.84em;">🟠 Faltan ${nov.kilosProveedor.toLocaleString('es-CO')} Kg ${nov.producto}</span>
+                                        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                            <button type="button" class="btn-accion-novedad btn-accion-insertar" onclick="confirmarYAplicarNovedadIndividual('${nov._uid}')" style="background: #ea580c; color: #ffffff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.96)'" onmouseup="this.style.transform='none'">
+                                                <span>➕ Registrar en Sheets</span>
+                                            </button>
+                                            <button type="button" class="btn-accion-novedad btn-accion-editar-falt" onclick="togglePanelEditFaltanteMatriz('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar sucursal, materia, kilos, fecha o factura antes de guardar en Sheets">
+                                                <span>✏️ Editar</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="panelEditFaltMat_${nov._uid}" style="display: none; padding: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 6px;">
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <input type="text" id="inpFechaFaltMat_${nov._uid}" value="${escapeHtml(nov.fecha || '')}" placeholder="DD/MM/YYYY" style="width:92px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:700;">
+                                            <select id="selSucFaltMat_${nov._uid}" style="padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">${sedesOptsFalt}</select>
+                                            <select id="selMatFaltMat_${nov._uid}" style="padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">${matsOptsFalt}</select>
+                                            <input type="number" step="0.1" min="0.1" id="inpKgFaltMat_${nov._uid}" value="${nov.kilosProveedor}" style="width:74px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                                            <input type="text" id="inpFacFaltMat_${nov._uid}" value="${escapeHtml(nov.facturaDoc || '')}" placeholder="Factura (opc.)" style="width:98px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px;">
+                                            <button type="button" onclick="ejecutarRegistroFaltanteEditadoMatriz('${nov._uid}')" style="background:#16a34a; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:0.78em; font-weight:700; cursor:pointer;">✓ Guardar en Sheets</button>
+                                            <button type="button" onclick="togglePanelEditFaltanteMatriz('${nov._uid}')" style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:4px 6px; border-radius:4px; font-size:0.76em; cursor:pointer;">✕</button>
+                                        </div>
+                                    </div>
                                 </div>
                             `;
                         } else if (esSobrante) {
@@ -9596,7 +10043,7 @@
                                         <span style="color: #1d4ed8; font-weight: 700; font-size: 0.84em;">🔵 Sobrante: ${(nov.kilosSistema || nov.kg || 0).toLocaleString('es-CO')} Kg ${nov.producto} (no cobrado)</span>
                                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                             ${btnSmartMatchHtml}
-                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Cambiar materia prima en Google Sheets">
+                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar materia, kilos, fecha, sede o tarifa en Google Sheets">
                                                 <span>🔄 Reclasificar</span>
                                             </button>
                                             <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarNovedadInmediata('${nov._uid}')" style="background: #dc2626; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Eliminar este registro erróneo de Google Sheets">
@@ -9604,18 +10051,7 @@
                                             </button>
                                         </div>
                                     </div>
-                                    <div id="selectorReclasificar_${nov._uid}" style="display: none; margin-top: 4px; padding: 6px 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <span style="font-size: 0.80em; font-weight: 600; color: #334155;">Reclasificar a:</span>
-                                        <select id="selectNuevoProd_${nov._uid}" style="padding: 3px 6px; font-size: 0.82em; border: 1px solid #94a3b8; border-radius: 4px; background: #fff; font-weight: 600;">
-                                            ${generarOpcionesProductosReclasificar(nov.producto, products)}
-                                        </select>
-                                        <button type="button" onclick="ejecutarReclasificacionDesdeSelector('${nov._uid}')" style="background: #1d4ed8; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.80em; font-weight: 700; cursor: pointer;">
-                                            ✓ Guardar en Sheets
-                                        </button>
-                                        <button type="button" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 4px 6px; border-radius: 4px; font-size: 0.78em; cursor: pointer;">
-                                            ✕ Cancelar
-                                        </button>
-                                    </div>
+                                    ${construirEditorLineasMatriz()}
                                 </div>
                             `;
                         } else {
@@ -9628,7 +10064,7 @@
                                             <button type="button" class="btn-accion-novedad btn-accion-ajustar" onclick="confirmarYAplicarNovedadIndividual('${nov._uid}')" style="background: #d97706; color: #ffffff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.96)'" onmouseup="this.style.transform='none'">
                                                 <span>⚖️ Igualar a Proveedor</span>
                                             </button>
-                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Cambiar materia prima en Google Sheets">
+                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar materia, kilos, fecha, sede o tarifa en Google Sheets">
                                                 <span>🔄 Reclasificar</span>
                                             </button>
                                             <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarNovedadInmediata('${nov._uid}')" style="background: #dc2626; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Eliminar este registro de Google Sheets">
@@ -9636,18 +10072,7 @@
                                             </button>
                                         </div>
                                     </div>
-                                    <div id="selectorReclasificar_${nov._uid}" style="display: none; margin-top: 4px; padding: 6px 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 5px; align-items: center; gap: 8px; flex-wrap: wrap;">
-                                        <span style="font-size: 0.80em; font-weight: 600; color: #334155;">Reclasificar a:</span>
-                                        <select id="selectNuevoProd_${nov._uid}" style="padding: 3px 6px; font-size: 0.82em; border: 1px solid #94a3b8; border-radius: 4px; background: #fff; font-weight: 600;">
-                                            ${generarOpcionesProductosReclasificar(nov.producto, products)}
-                                        </select>
-                                        <button type="button" onclick="ejecutarReclasificacionDesdeSelector('${nov._uid}')" style="background: #1d4ed8; color: #fff; border: none; padding: 4px 8px; border-radius: 4px; font-size: 0.80em; font-weight: 700; cursor: pointer;">
-                                            ✓ Guardar en Sheets
-                                        </button>
-                                        <button type="button" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 4px 6px; border-radius: 4px; font-size: 0.78em; cursor: pointer;">
-                                            ✕ Cancelar
-                                        </button>
-                                    </div>
+                                    ${construirEditorLineasMatriz()}
                                 </div>
                             `;
                         }

@@ -1234,3 +1234,10 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
 - **Verificación en Vivo sin Caché (`sincronizarSheetsYReconciliarEnVivo` + `Code.gs`):**
   - Priorización de `action=getRecolecciones` (lectura directa `SpreadsheetApp`) después de cada cambio para evitar reversiones visuales por caché de GViz, preservación de la pestaña activa y `SpreadsheetApp.flush()` en `Code.gs`.
 - **QA:** Suite E2E `test_caribe_interactive_v1918.js` (`9/9 PASS`, salida `0`) cubriendo todos los botones y verificaciones en vivo.
+
+---
+
+### 56. Paridad Total de Corrección Interactiva para Todos los Proveedores (Modo Matriz — `CONCILIADOR.html v1.9.19` - 01/12/2026)
+- **Editor Completo en Modo Matriz (`DESVIACION` y `SOBRANTE`):** Al pulsar `🔄 Reclasificar` se despliega un editor por cada fila real de Sheets con cambio de **Materia**, edición de **Kilos** y botón **`⚖️ Cuadrar`**, **`✓ Guardar`**, **`💲 Tarifa`**, eliminación selectiva **`🗑️`**, reasignación de **Fecha / Sucursal** (`💾 Mover Fecha/Sede`) y totalizador en tiempo real.
+- **Seguridad Multi-Fila y Faltantes Editables:** `reclasificarNovedadInmediata` procesa cada fila de `filasSistema` por separado; `PASADA 0C` (lotes) incorpora `filasSistema`; los faltantes añaden `✏️ Editar` junto a `➕ Registrar en Sheets`; y `autodetectarProveedorYPeriodo` limpia guiones bajos antes de detectar meses (`Alejandro_Garay_Octubre.xlsx` ➔ `ALEJANDRO GARAY`).
+- **QA:** `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), ambos con salida `0`.
