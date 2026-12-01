@@ -1216,3 +1216,12 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - Detección automática de relación de facturas en **Excel y PDF** (incluyendo encabezado con tilde `Descripción`) sin inventar kilos.
   - Motor en 4 pasadas con tolerancia `±$500 COP / ±1%`: F1 cruce directo por `NUMERO_FACTURA` (sumando todas las materias de la factura y resolviendo la sucursal y `Foto_Factura` desde Sheets), F2 rescate por `Fecha + Valor + Materia` (y detección de error tipográfico en factura), F3 pendientes y F4 sobrantes.
   - Vista tabular en `$ COP`, botón directo `📷 Ver Factura`, copiado al portapapeles y exportación `.xlsx` en 3 hojas (`Conciliación Facturas`, `Novedades y Pendientes`, `Detalle Kilos Sheets`).
+
+---
+
+### 54. Soporte Caribe 3 Columnas Sin Descripción, Opción A Dual y Blindaje de Captura (`CONCILIADOR.html v1.9.17` & PWA `v1.9.15` - 01/12/2026)
+- **Diagnóstico:** Archivos Caribe de 3 columnas (`Fecha | Factura | Valor`, sin `Descripción` ni `Kg`, con o sin encabezado) no activaban `modo: 'FACTURA'`; además, diferencias entre `VALOR_FACTURA` digitado y `SUM(Kg × Precio)` (dobles capturas, tarifas o factura `"5"`) no se rescataban ni desglosaban, y `#factura-valor` (`type="number"` + `parseFloat`) truncaba valores como `"32.270"` a `32`.
+- **Solución Aplicada:**
+  - `CONCILIADOR.html` (`v1.9.17`): Detección 3 columnas en Excel (con/sin cabecera) y PDF (`B2`) con `getExcelCellMoney()`, auto-rescate de proveedor por `NUMERO_FACTURA`, criterio **Opción A** (`🟡 Factura Cuadrada (Revisar Kg/Tarifa)` + detector de doble captura por base `ID`), rescate F2B también por `valorFacturaDigitado` en `D±2`, preservación de metadatos en `crearObjetoNovedad` y columna `VALOR FACT. CONDUCTOR ($)` en acta `.xlsx`.
+  - PWA (`v1.9.15`): `#factura-valor` cambiado a `type="text" inputmode="numeric"` con `parsePrecioMonedaCliente()`, validación `>= 5` chars y confirmación preventiva para montos `< $1.000` o facturas duplicadas en el mismo día.
+- **QA:** Suite Node `test_caribe_v1917.js` verificando sintaxis, `parsePrecioMonedaCliente` y las 9 facturas reales del 12/11/2026 (Excel con/sin encabezado + PDF 3 cols): `4 exactas`, `5 desviaciones` (4 `Factura Cuadrada` + rescate `"5"` ➔ `09FF15413`), `0 faltantes`, `0 sobrantes`.

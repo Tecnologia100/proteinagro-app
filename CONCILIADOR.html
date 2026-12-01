@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Materias y Proveedores - v1.9.16</title>
+    <title>Dashboard de Materias y Proveedores - v1.9.17</title>
     <!-- Librerías para exportación avanzada con estilos (ExcelJS y FileSaver) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -465,7 +465,7 @@
         <div style="display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 1.25em;">⚖️</span>
             <span style="color: #38bdf8; font-weight: 800; letter-spacing: 0.5px; font-size: 1.05em;">CONCILIADOR UNIVERSAL PROTEINAGRO</span>
-            <span style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9em; box-shadow: 0 1px 4px rgba(16,185,129,0.4); border: 1px solid rgba(255,255,255,0.3);">VERSIÓN 1.9.14</span>
+            <span style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9em; box-shadow: 0 1px 4px rgba(16,185,129,0.4); border: 1px solid rgba(255,255,255,0.3);">VERSIÓN 1.9.17</span>
         </div>
         <div style="font-size: 0.88em; color: #94a3b8; display: flex; align-items: center; gap: 14px;">
             <span>🛡️ Modo Anti-Filtros (Bypass SQL)</span>
@@ -479,7 +479,7 @@
         <div class="header-top">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h1>Resumen de Materias y Proveedores</h1>
-                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.16 · Modo Anti-Filtros</span>
+                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.17 · Modo Anti-Filtros</span>
             </div>
             <a href="https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit" target="_blank" class="btn-sheet-link" title="Abrir la base de datos en Google Sheets">
                 📊 Abrir Hoja en Sheets ↗
@@ -592,7 +592,7 @@
             <footer style="text-align: center; padding: 20px 10px; color: #64748b; font-size: 0.85em; font-weight: 500; border-top: 1px solid #e2e8f0; margin-top: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>🌿 ProteinAgro &copy; 2026 · Sistema Matriz de Conciliación y Auditoría Universal</div>
                 <div style="display: inline-flex; align-items: center; gap: 8px;">
-                    <span style="background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.9em;">Versión 1.9.14</span>
+                    <span style="background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.9em;">Versión 1.9.17</span>
                     <span style="color: #10b981; font-weight: 700;">● Modo Anti-Filtros Activo</span>
                 </div>
             </footer>
@@ -602,7 +602,7 @@
     <div class="modal-overlay" id="modalConciliacion">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.16 · Modo Anti-Filtros</span></h2>
+                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.17 · Modo Anti-Filtros</span></h2>
                 <button class="modal-close-btn" onclick="cerrarModalConciliacion()" title="Cerrar ventana">✕</button>
             </div>
             <div class="modal-body">
@@ -1684,12 +1684,12 @@
             isLoading = false;
             if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualizar'; }
             const now = new Date();
-            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.16): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
+            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.17): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
         }
 
         async function fetchDataDirecto(btn) {
             if (cargaDatosCompletada && rawData && rawData.length > 500) return;
-            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.16)...', 'normal');
+            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.17)...', 'normal');
 
             const sheetId = '1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU';
             const exportTsvUrl = 'https:' + '/' + '/docs.google.com/spreadsheets/d/' + sheetId + '/export?format=tsv&sheet=Recolecciones&_t=' + Date.now();
@@ -1848,7 +1848,7 @@
                 btn.innerHTML = '⏳ Cargando...';
             }
             
-            updateStatus('Conectando directamente con Google Sheets (v1.9.16 · Modo Anti-Filtros)...', 'normal');
+            updateStatus('Conectando directamente con Google Sheets (v1.9.17 · Modo Anti-Filtros)...', 'normal');
 
             // 0. Sincronizar en paralelo el catálogo maestro desde Puntos_Rutas y pestaña Productos
             cargarCatalogoMaestroPuntosRutas();
@@ -4483,6 +4483,36 @@
             return isNaN(n) ? 0 : n;
         }
 
+        function getExcelCellMoney(cell) {
+            const v = getExcelCellVal(cell);
+            if (typeof v === 'number') return isNaN(v) ? 0 : v;
+            if (!v || v instanceof Date) return 0;
+            let s = String(v).replace(/[$]/g, '').replace(/cop/gi, '').replace(/\s+/g, '');
+            if (!s || /[A-Za-z]/.test(s) || !/^-?\d+(?:[.,]\d+)*$/.test(s)) return 0;
+            if (s.includes('.') && s.includes(',')) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+                else s = s.replace(/,/g, '');
+            } else if (s.includes('.')) {
+                const partsDot = s.split('.');
+                if (partsDot.length === 2 && partsDot[1].length === 3 && parseInt(partsDot[0], 10) > 0) {
+                    s = partsDot[0] + partsDot[1];
+                } else if (partsDot.length > 2) {
+                    s = partsDot.join('');
+                }
+            } else if (s.includes(',')) {
+                const partsComma = s.split(',');
+                if (partsComma.length === 2 && partsComma[1].length === 3 && parseInt(partsComma[0], 10) > 0) {
+                    s = partsComma[0] + partsComma[1];
+                } else if (partsComma.length > 2) {
+                    s = partsComma.join('');
+                } else {
+                    s = partsComma[0] + '.' + partsComma[1];
+                }
+            }
+            const n = parseFloat(s);
+            return isNaN(n) ? 0 : n;
+        }
+
         function detectarMesDeTexto(texto) {
             if (!texto) return null;
             const t = String(texto).toUpperCase();
@@ -4959,8 +4989,11 @@
 
                     ws.addRow([fechaStr, 'Sevillana', '', prodName, numFactura, 0, 0, valNum, 'LIBRO_AUXILIAR']);
                 }
-            } else if (/FECHA[\s\S]{0,60}(?:N[UÚ]MERO\s+DE\s+FACTURA|NRO\.?\s*FACTURA|FACTURA)[\s\S]{0,80}(?:DESCRIPCI[OÓ]N|CONCEPTO|MATERIA)[\s\S]{0,80}VALOR/i.test(fullText)) {
-                // B2. Relación de Facturas por Valor (Modo Caribe PDF: Fecha | Número de factura | Descripción | Valor COP)
+            } else if (
+                /FECHA[\s\S]{0,60}(?:N[UÚ]MERO\s+DE\s+FACTURA|NRO\.?\s*FACTURA|FACTURA)[\s\S]{0,120}(?:VALOR|TOTAL)/i.test(fullText) ||
+                allLines.filter(l => /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\s+(?=[A-Z0-9\-]*\d)[A-Z0-9\-]{4,20}\b.*?\$\s*\d/i.test(l.map(x => String(x.str || '').trim()).filter(Boolean).join(' '))).length >= 2
+            ) {
+                // B2. Relación de Facturas por Valor (Modo Caribe PDF: 3 cols [Fecha|Factura|Valor] o 4 cols [Fecha|Factura|Descripción|Valor])
                 ws.addRow(['Fecha', 'Número de factura', 'Descripción', 'Valor (COP)']);
                 for (const line of allLines) {
                     const rowTokens = line.map(x => String(x.str || '').trim()).filter(Boolean);
@@ -4973,7 +5006,7 @@
                     const fechaStr = mDate[1];
                     const rest = mDate[2].trim();
 
-                    // Extraer valor monetario al final (ej. $9.300, $109.690, 1.509.485)
+                    // Extraer valor monetario al final (ej. $9.300, $109.690, $161.075, 1.509.485)
                     const mVal = rest.match(/^(.*?)\s+\$?\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s*$/);
                     if (!mVal) continue;
                     const beforeVal = mVal[1].trim();
@@ -4988,10 +5021,10 @@
                     }
                     if (valNum <= 0) continue;
 
-                    // Primer token de beforeVal es el Número de Factura (ej. 05FG23164, 16FD21121)
-                    const mFacDesc = beforeVal.match(/^([A-Z0-9\-]{4,20})\s+(.+)$/i);
+                    // Primer token de beforeVal es el Número de Factura (ej. 05FG23164, 16FD21121, 15FD30119); descripción opcional
+                    const mFacDesc = beforeVal.match(/^([A-Z0-9\-]{4,20})(?:\s+(.+))?$/i);
                     const facNum = mFacDesc ? mFacDesc[1].trim() : '';
-                    const descStr = mFacDesc ? mFacDesc[2].trim() : beforeVal;
+                    const descStr = (mFacDesc && mFacDesc[2]) ? mFacDesc[2].trim() : 'Relación Caribe';
                     if (!facNum) continue;
 
                     ws.addRow([fechaStr, facNum, descStr, valNum]);
@@ -5237,7 +5270,7 @@
                     filtroStr = matchesUnicos.map(m => m.original).join(', ');
                 } else {
                     // Intentar por palabras significativas del nombre de archivo o cabecera
-                    const limpio = fileName.replace(/\.(xlsx?|pdf)$/i, '').replace(/202\d/g, '').replace(/\(\d+\)/g, '').replace(/\b(?:PLANTILLA|CONCILIACION|PROVEEDORES?|MATERIAL|DESPACHADO|DESDE|CUENTA|INFORME|SEPTIEMBRE|SEPT|OCTUBRE|OCT|NOVIEMBRE|NOV|DICIEMBRE|DIC|ENERO|ENE|FEBRERO|FEB|MARZO|MAR|ABRIL|ABR|MAYO|MAY|JUNIO|JUN|JULIO|JUL|AGOSTO|AGO|PROTEINAGRO|PROTEINA|AGRO)\b/gi, '').replace(/^[_-\s()0-9]+|[_-\s()0-9]+$/g, '').trim();
+                    const limpio = fileName.replace(/\.(xlsx?|pdf)$/i, '').replace(/202\d/g, '').replace(/\(\d+\)/g, '').replace(/\b(?:PLANTILLA|CONCILIACION|PROVEEDORES?|MATERIAL|DESPACHADO|DESDE|CUENTA|INFORME|RELACION|FACTURAS?|LISTADO|REPORTE|CARTERA|LIBRO|ESTADO|SEPTIEMBRE|SEPT|OCTUBRE|OCT|NOVIEMBRE|NOV|DICIEMBRE|DIC|ENERO|ENE|FEBRERO|FEB|MARZO|MAR|ABRIL|ABR|MAYO|MAY|JUNIO|JUN|JULIO|JUL|AGOSTO|AGO|PROTEINAGRO|PROTEINA|AGRO)\b/gi, '').replace(/^[_-\s()0-9]+|[_-\s()0-9]+$/g, '').trim();
                     if (limpio.length >= 3) {
                         provNombre = limpio.toUpperCase();
                         filtroStr = limpio.toUpperCase();
@@ -5376,6 +5409,12 @@
                 delta_valor: datos.delta_valor || 0,
                 puntoDoc: datos.puntoDoc || '',
                 facturaDoc: datos.facturaDoc || '',
+                fotoFactura: datos.fotoFactura || '',
+                desgloseSheets: datos.desgloseSheets || '',
+                detalleSheets: Array.isArray(datos.detalleSheets) ? datos.detalleSheets : [],
+                valorFacturaDigitado: datos.valorFacturaDigitado || 0,
+                cantRegistrosId: datos.cantRegistrosId || 0,
+                alertaDobleCaptura: Boolean(datos.alertaDobleCaptura),
                 estado: datos.estado,
                 obs: datos.obs || '',
                 // Atributos para persistencia contable
@@ -6356,6 +6395,57 @@
                     }
                 }
 
+                // Fallback 2: Tablas sin fila de encabezado tipo Relación de Facturas [Fecha | N° Factura | (Descripción opcional) | Valor $]
+                if (foundFechaCol === -1 && !mode) {
+                    let candFecha = -1, candFac = -1, candVal = -1, candDesc = -1;
+                    for (let c = 1; c <= Math.min(6, maxCol); c++) {
+                        const rawC = getExcelCellVal(row.getCell(c));
+                        if (candFecha === -1) {
+                            const dC = parsearFechaCeldaUniversal(rawC, currentMesDetectado, anioObjetivo);
+                            if (dC && (dC.hasExplicitMonth || rawC instanceof Date)) {
+                                candFecha = c;
+                                continue;
+                            }
+                        } else if (candFac === -1) {
+                            const txtC = cellTexts[c] ? cellTexts[c].replace(/\s+/g, '') : '';
+                            if (txtC && /^(?=.*\d)[A-Z0-9\-]{4,20}$/i.test(txtC)) {
+                                candFac = c;
+                                continue;
+                            }
+                        } else {
+                            const numM = getExcelCellMoney(row.getCell(c));
+                            const rawCellStr = String(rawC === null || rawC === undefined ? '' : rawC).trim();
+                            const numFormatStr = String(row.getCell(c)?.numFmt || '');
+                            const pareceDinero = numM >= 100 && (rawCellStr.includes('$') || numFormatStr.includes('$') || c >= candFac + 1);
+                            if (candVal === -1 && pareceDinero && !/[A-Za-z]{2,}/.test(rawCellStr.replace(/cop/gi, ''))) {
+                                candVal = c;
+                            } else if (candDesc === -1 && candVal === -1 && cellTexts[c] && !/^\d+(?:[.,]\d+)?$/.test(cellTexts[c])) {
+                                candDesc = c;
+                            }
+                        }
+                    }
+                    if (candFecha !== -1 && candFac !== -1 && candVal !== -1) {
+                        // Confirmar con la siguiente fila (o única fila de la hoja) para evitar falsos positivos
+                        let confirmadas = 1;
+                        const maxLook = Math.min(targetSheet.rowCount || rowNumber + 4, rowNumber + 4);
+                        for (let lr = rowNumber + 1; lr <= maxLook; lr++) {
+                            const nr = targetSheet.getRow(lr);
+                            const nFec = parsearFechaCeldaUniversal(getExcelCellVal(nr.getCell(candFecha)), currentMesDetectado, anioObjetivo);
+                            const nFacTxt = String(getExcelCellVal(nr.getCell(candFac)) || '').replace(/\s+/g, '').trim();
+                            const nVal = getExcelCellMoney(nr.getCell(candVal));
+                            if (nFec && /^(?=.*\d)[A-Z0-9\-]{4,20}$/i.test(nFacTxt) && nVal > 0) {
+                                confirmadas++;
+                                break;
+                            }
+                        }
+                        if (confirmadas >= 2 || (targetSheet.rowCount || 0) <= rowNumber + 1) {
+                            mode = 'VERTICAL';
+                            vertCols = { fecha: candFecha, prod: candDesc, kg: -1, precio: -1, valor: candVal, punto: -1, factura: candFac };
+                            esRelacionFacturasSinKg = true;
+                        }
+                    }
+                }
+
                 if (foundFechaCol !== -1) {
                     let cProd = -1, cKg = -1, cPrecio = -1, cValor = -1, cPunto = -1, cFac = -1;
                     for (let c = 1; c <= maxCol; c++) {
@@ -6368,7 +6458,7 @@
                         else if (/VALOR|TOTAL|CREDITOS|CREDITO/.test(h) && cValor === -1) cValor = c;
                     }
 
-                    if (cProd !== -1 && (cKg !== -1 || cValor !== -1)) {
+                    if ((cProd !== -1 && (cKg !== -1 || cValor !== -1)) || (cFac !== -1 && cValor !== -1 && cKg === -1)) {
                         flushBlockCrudo(null);
                         mode = 'VERTICAL';
                         vertCols = { fecha: foundFechaCol, prod: cProd, kg: cKg, precio: cPrecio, valor: cValor, punto: cPunto, factura: cFac };
@@ -6508,15 +6598,21 @@
 
                     if (mesObjetivo && dInfo.hasExplicitMonth && dInfo.mes !== mesObjetivo) return;
 
-                    const prodRaw = limpiarNombreProductoCrudo(getExcelCellVal(row.getCell(vertCols.prod)));
+                    const rawProdText = vertCols.prod !== -1 ? String(getExcelCellVal(row.getCell(vertCols.prod)) || '').trim() : '';
+                    let prodRaw = rawProdText ? limpiarNombreProductoCrudo(rawProdText) : '';
                     let kg = vertCols.kg !== -1 ? getExcelCellNum(row.getCell(vertCols.kg)) : 0;
-                    let precio = vertCols.precio !== -1 ? getExcelCellNum(row.getCell(vertCols.precio)) : 0;
+                    let precio = vertCols.precio !== -1 ? getExcelCellMoney(row.getCell(vertCols.precio)) : 0;
                     if (precio > 0 && precio < 20) precio = Math.round(precio * 1000);
-                    let valor = vertCols.valor !== -1 ? getExcelCellNum(row.getCell(vertCols.valor)) : 0;
+                    let valor = vertCols.valor !== -1 ? getExcelCellMoney(row.getCell(vertCols.valor)) : 0;
                     const puntoRow = vertCols.punto !== -1 ? String(getExcelCellVal(row.getCell(vertCols.punto)) || '').trim() : '';
                     const facRow = vertCols.factura !== -1 ? String(getExcelCellVal(row.getCell(vertCols.factura)) || '').trim() : '';
 
-                    if (!prodRaw || (kg <= 0 && valor <= 0)) return;
+                    if (esRelacionFacturasSinKg) {
+                        if (!facRow || valor <= 0) return;
+                        if (!prodRaw) prodRaw = 'Relación Caribe';
+                    } else if (!prodRaw || (kg <= 0 && valor <= 0)) {
+                        return;
+                    }
 
                     // Si trae valor pero no Kilos: en relación de facturas (Modo Caribe) NO inventar kilos dividiendo por 120
                     if (!esRelacionFacturasSinKg && kg <= 0 && valor > 0) {
@@ -6583,21 +6679,61 @@
                         .map(s => homologarProductoUniversal(s, '__BASE__') || s.toUpperCase());
                 };
 
-                // 1. Filtrar recolecciones de Google Sheets del proveedor y período
-                const recFactCandidatas = [];
-                const mesesEnDoc = new Set(rawDispatchesCrudos.map(d => d.mes).filter(Boolean));
-                rawData.forEach(r => {
-                    if (!coincideProveedorConFiltro(r.PROVEEDOR, filtroProvActivo) || !pasaFiltroPunto(r)) return;
-                    const dInfo = parsearFechaCeldaUniversal(r.FECHA, mesObjetivo || autoInfo.mes, anioObjetivo);
-                    if (!dInfo) return;
-                    const perteneceAlMes = mesObjetivo ? (dInfo.mes === mesObjetivo && dInfo.anio === anioObjetivo) : (dInfo.anio === anioObjetivo);
-                    const perteneceAFechasDoc = fechasEnExcel.has(dInfo.fechaStr) || mesesEnDoc.has(dInfo.mes);
-                    if (perteneceAlMes || perteneceAFechasDoc) {
-                        const prodHom = homologarProductoUniversal(r.MATERIA, '__BASE__');
-                        if (!prodHom || /VISITA FALLIDA/i.test(String(r.MATERIA || ''))) return;
-                        recFactCandidatas.push({ ...r, _dInfo: dInfo, _prodHom: prodHom });
-                    }
+                // 0. Preparar facturas del archivo y permitir auto-rescate de proveedor si el archivo no traía cabecera con nombre
+                const docsFacturas = rawDispatchesCrudos.map((it, idx) => {
+                    return {
+                        _idx: idx,
+                        dia: it.dia,
+                        mes: it.mes,
+                        anio: it.anio,
+                        fecha: it.fecha,
+                        sortKey: it.sortKey,
+                        facturaRaw: String(it.facturaDoc || '').trim(),
+                        facNorm: normalizarNumFactura(it.facturaDoc || ''),
+                        nucleoNum: extraerNucleoNumericoFac(normalizarNumFactura(it.facturaDoc || '')),
+                        descripcion: String(it.rawProd || '').trim(),
+                        materiasEsperadas: (it.rawProd && !/^Relaci[oó]n\s+Caribe$/i.test(it.rawProd)) ? extraerMateriasDeDescripcion(it.rawProd) : [],
+                        valor: Number(it.valor) || 0
+                    };
                 });
+                const totValProvFac = docsFacturas.reduce((acc, d) => acc + (d.valor || 0), 0);
+
+                // 1. Filtrar recolecciones de Google Sheets del proveedor y período
+                const mesesEnDoc = new Set(rawDispatchesCrudos.map(d => d.mes).filter(Boolean));
+                const filtrarRecsFactura = (provFilter) => {
+                    const out = [];
+                    rawData.forEach(r => {
+                        if (!coincideProveedorConFiltro(r.PROVEEDOR, provFilter) || !pasaFiltroPunto(r)) return;
+                        const dInfo = parsearFechaCeldaUniversal(r.FECHA, mesObjetivo || autoInfo.mes, anioObjetivo);
+                        if (!dInfo) return;
+                        const perteneceAlMes = mesObjetivo ? (dInfo.mes === mesObjetivo && dInfo.anio === anioObjetivo) : (dInfo.anio === anioObjetivo);
+                        const perteneceAFechasDoc = fechasEnExcel.has(dInfo.fechaStr) || mesesEnDoc.has(dInfo.mes);
+                        if (perteneceAlMes || perteneceAFechasDoc) {
+                            const prodHom = homologarProductoUniversal(r.MATERIA, '__BASE__');
+                            if (!prodHom || /VISITA FALLIDA/i.test(String(r.MATERIA || ''))) return;
+                            out.push({ ...r, _dInfo: dInfo, _prodHom: prodHom });
+                        }
+                    });
+                    return out;
+                };
+
+                let recFactCandidatas = filtrarRecsFactura(filtroProvActivo);
+                if (recFactCandidatas.length === 0 && docsFacturas.length > 0) {
+                    const docFacNormSet = new Set(docsFacturas.map(d => d.facNorm).filter(Boolean));
+                    const docNucleoSet = new Set(docsFacturas.map(d => d.nucleoNum).filter(Boolean));
+                    const matchByFacRow = rawData.find(r => {
+                        const fn = normalizarNumFactura(r.NUMERO_FACTURA || '');
+                        if (!fn) return false;
+                        const nuc = extraerNucleoNumericoFac(fn);
+                        return docFacNormSet.has(fn) || (nuc && docNucleoSet.has(nuc));
+                    });
+                    if (matchByFacRow && matchByFacRow.PROVEEDOR) {
+                        const famInferida = obtenerProveedorFamiliaBase(matchByFacRow.PROVEEDOR) || matchByFacRow.PROVEEDOR;
+                        filtroProvActivo = famInferida;
+                        nombreProveedorDisplay = famInferida;
+                        recFactCandidatas = filtrarRecsFactura(filtroProvActivo);
+                    }
+                }
 
                 // 2. Agrupar Sheets por NUMERO_FACTURA (y separar filas sin factura por Fecha + Punto)
                 const sheetsPorFactura = {};
@@ -6611,6 +6747,7 @@
                     const facNorm = normalizarNumFactura(facRaw);
                     const punto = String(r.PUNTO || '').trim() || 'SIN SUCURSAL';
                     const fotoFac = String(r.FOTO_FACTURA || '').trim();
+                    const baseRecId = String(r.ID || '').replace(/_.*$/, '').trim();
 
                     const detalleItem = {
                         id: r.ID || '',
@@ -6637,6 +6774,7 @@
                                 sortKey: r._dInfo.sortKey,
                                 puntosSet: new Set(),
                                 materiasSet: new Set(),
+                                recIdsSet: new Set(),
                                 valorSistema: 0,
                                 valorFacturaDigitado: 0,
                                 totalKg: 0,
@@ -6650,6 +6788,7 @@
                         const g = sheetsPorFactura[facNorm];
                         g.puntosSet.add(punto);
                         g.materiasSet.add(r._prodHom);
+                        if (baseRecId) g.recIdsSet.add(baseRecId);
                         g.valorSistema += valRow;
                         if (valFacDigitado > g.valorFacturaDigitado) g.valorFacturaDigitado = valFacDigitado;
                         g.totalKg += kg;
@@ -6665,6 +6804,7 @@
                                 sortKey: r._dInfo.sortKey,
                                 punto: punto,
                                 materiasSet: new Set(),
+                                recIdsSet: new Set(),
                                 valorSistema: 0,
                                 valorFacturaDigitado: 0,
                                 totalKg: 0,
@@ -6677,6 +6817,7 @@
                         }
                         const g = sheetsSinFactura[sfKey];
                         g.materiasSet.add(r._prodHom);
+                        if (baseRecId) g.recIdsSet.add(baseRecId);
                         g.valorSistema += valRow;
                         if (valFacDigitado > g.valorFacturaDigitado) g.valorFacturaDigitado = valFacDigitado;
                         g.totalKg += kg;
@@ -6692,31 +6833,12 @@
                 const facConsumidasSheets = new Set();
                 const sfConsumidasSheets = new Set();
                 const docConsumidos = new Set();
-                let totValProvFac = 0;
-
-                const docsFacturas = rawDispatchesCrudos.map((it, idx) => {
-                    totValProvFac += (Number(it.valor) || 0);
-                    return {
-                        _idx: idx,
-                        dia: it.dia,
-                        mes: it.mes,
-                        anio: it.anio,
-                        fecha: it.fecha,
-                        sortKey: it.sortKey,
-                        facturaRaw: String(it.facturaDoc || '').trim(),
-                        facNorm: normalizarNumFactura(it.facturaDoc || ''),
-                        nucleoNum: extraerNucleoNumericoFac(normalizarNumFactura(it.facturaDoc || '')),
-                        descripcion: String(it.rawProd || '').trim(),
-                        materiasEsperadas: extraerMateriasDeDescripcion(it.rawProd || ''),
-                        valor: Number(it.valor) || 0
-                    };
-                });
 
                 const formatDesgloseSheets = (detalle) => {
                     return (detalle || []).map(d => `${d.materia}: ${Number(d.kg).toLocaleString('es-CO', { maximumFractionDigits: 2 })} Kg ($${Math.round(d.valor).toLocaleString('es-CO')})`).join(' · ');
                 };
 
-                // PASADA F1: Cruce Directo por NUMERO_FACTURA
+                // PASADA F1: Cruce Directo por NUMERO_FACTURA (Opción A: diferencia clara entre Valor Factura Conductor vs Suma Kg×Tarifa)
                 docsFacturas.forEach(doc => {
                     if (!doc.facNorm) return;
                     let matchG = sheetsPorFactura[doc.facNorm];
@@ -6729,11 +6851,15 @@
                     facConsumidasSheets.add(matchG.facKey);
                     docConsumidos.add(doc._idx);
 
-                    const valSis = matchG.valorSistema > 0 ? matchG.valorSistema : matchG.valorFacturaDigitado;
+                    const valSisReal = matchG.valorSistema;
+                    const valSis = valSisReal > 0 ? valSisReal : matchG.valorFacturaDigitado;
                     const deltaVal = valSis - doc.valor;
                     const sucursalResuelta = [...matchG.puntosSet].join(' + ');
                     const desglose = formatDesgloseSheets(matchG.detalle);
-                    const notaDigitado = (matchG.valorFacturaDigitado > 0 && Math.abs(matchG.valorFacturaDigitado - matchG.valorSistema) > 10)
+                    const cantIds = matchG.recIdsSet ? matchG.recIdsSet.size : 1;
+                    const alertaDobleCaptura = cantIds >= 2;
+                    const notaDoble = alertaDobleCaptura ? ` ⚠️ Posible doble captura (${cantIds} registros distintos con la misma factura).` : '';
+                    const notaDigitado = (matchG.valorFacturaDigitado > 0 && Math.abs(matchG.valorFacturaDigitado - valSisReal) > 10)
                         ? ` | Fact. digitada conductor: $${Math.round(matchG.valorFacturaDigitado).toLocaleString('es-CO')}`
                         : '';
 
@@ -6750,6 +6876,9 @@
                         precio_unit: 0,
                         valor_proveedor: doc.valor,
                         valor_recoleccion: valSis,
+                        valorFacturaDigitado: matchG.valorFacturaDigitado || 0,
+                        cantRegistrosId: cantIds,
+                        alertaDobleCaptura: alertaDobleCaptura,
                         delta_valor: deltaVal,
                         fotoFactura: matchG.fotoFactura || '',
                         desgloseSheets: desglose,
@@ -6760,22 +6889,31 @@
                         id: matchG.detalle[0] ? matchG.detalle[0].id : ''
                     };
 
-                    if (esDentroToleranciaCop(deltaVal, doc.valor)) {
+                    const sisCuadraExacto = valSisReal > 0 && esDentroToleranciaCop(valSisReal - doc.valor, doc.valor);
+                    const digCuadraExacto = matchG.valorFacturaDigitado > 0 && esDentroToleranciaCop(matchG.valorFacturaDigitado - doc.valor, doc.valor);
+
+                    if (sisCuadraExacto) {
                         exactosFac.push({
                             ...objBase,
                             estado: '🟢 Conciliada por Factura',
                             obs: `Factura ${doc.facturaRaw} cuadrada en ${sucursalResuelta} (${matchG.totalKg.toLocaleString('es-CO', { maximumFractionDigits: 1 })} Kg)${notaDigitado}.`
                         });
+                    } else if (digCuadraExacto) {
+                        desviacionesFac.push(crearObjetoNovedad('DESVIACION', {
+                            ...objBase,
+                            estado: '🟡 Factura Cuadrada (Revisar Kg/Tarifa)',
+                            obs: `Valor Factura Conductor: $${Math.round(matchG.valorFacturaDigitado).toLocaleString('es-CO')} ✅ vs Suma Kg×Tarifa: $${Math.round(valSisReal).toLocaleString('es-CO')} ⚠️ (Δ ${deltaVal > 0 ? '+' : ''}$${Math.round(deltaVal).toLocaleString('es-CO')}).${notaDoble} Sheets: ${desglose}.`
+                        }));
                     } else {
                         desviacionesFac.push(crearObjetoNovedad('DESVIACION', {
                             ...objBase,
                             estado: '🟡 Desviación de Valor',
-                            obs: `Factura ${doc.facturaRaw} encontrada en ${sucursalResuelta}, pero difiere en ${deltaVal > 0 ? '+' : ''}$${Math.round(deltaVal).toLocaleString('es-CO')} COP (Sheets: ${desglose})${notaDigitado}.`
+                            obs: `Factura ${doc.facturaRaw} encontrada en ${sucursalResuelta}, pero difiere en ${deltaVal > 0 ? '+' : ''}$${Math.round(deltaVal).toLocaleString('es-CO')} COP.${notaDoble} (Sheets: ${desglose})${notaDigitado}.`
                         }));
                     }
                 });
 
-                // PASADA F2: Rescate Inteligente por Fecha (D o D±1) + Valor + Materia cuando falta o tiene error el N° de Factura en Sheets
+                // PASADA F2: Rescate Inteligente por Fecha (D o D±2) + Valor (Kg×Tarifa o Valor Factura digitado) cuando falta o tiene error el N° de Factura en Sheets
                 docsFacturas.forEach(doc => {
                     if (docConsumidos.has(doc._idx)) return;
 
@@ -6786,69 +6924,97 @@
                         if (sfConsumidasSheets.has(g.sfKey)) return;
                         const diffDias = Math.abs((g.sortKey || 0) - (doc.sortKey || 0));
                         if (diffDias > 1) return;
-                        const valSis = g.valorSistema > 0 ? g.valorSistema : g.valorFacturaDigitado;
-                        const deltaVal = valSis - doc.valor;
-                        if (!esDentroToleranciaCop(deltaVal, doc.valor)) return;
+                        const sisOk = g.valorSistema > 0 && esDentroToleranciaCop(g.valorSistema - doc.valor, doc.valor);
+                        const digOk = g.valorFacturaDigitado > 0 && esDentroToleranciaCop(g.valorFacturaDigitado - doc.valor, doc.valor);
+                        if (!sisOk && !digOk) return;
                         const coincideMat = doc.materiasEsperadas.length === 0 || doc.materiasEsperadas.some(m => [...g.materiasSet].some(gm => gm.includes(m) || m.includes(gm)));
                         if (!coincideMat) return;
-                        const score = Math.abs(deltaVal) + (diffDias * 100);
-                        if (score < mejorScore) { mejorScore = score; mejorSf = g; }
+                        const refDiff = sisOk ? Math.abs(g.valorSistema - doc.valor) : Math.abs(g.valorFacturaDigitado - doc.valor);
+                        const score = refDiff + (diffDias * 100);
+                        if (score < mejorScore) { mejorScore = score; mejorSf = { g, sisOk, digOk }; }
                     });
 
                     if (mejorSf) {
-                        sfConsumidasSheets.add(mejorSf.sfKey);
+                        const gSf = mejorSf.g;
+                        sfConsumidasSheets.add(gSf.sfKey);
                         docConsumidos.add(doc._idx);
-                        const valSis = mejorSf.valorSistema > 0 ? mejorSf.valorSistema : mejorSf.valorFacturaDigitado;
+                        const valSis = gSf.valorSistema > 0 ? gSf.valorSistema : gSf.valorFacturaDigitado;
                         const deltaVal = valSis - doc.valor;
-                        const desglose = formatDesgloseSheets(mejorSf.detalle);
-                        exactosFac.push({
+                        const desglose = formatDesgloseSheets(gSf.detalle);
+                        const baseSf = {
                             dia: doc.dia,
                             sortKey: doc.sortKey,
                             fecha: doc.fecha,
                             facturaDoc: doc.facturaRaw,
                             producto: doc.descripcion,
-                            puntoDoc: mejorSf.punto,
+                            puntoDoc: gSf.punto,
                             kg_proveedor: 0,
-                            kg_recoleccion: mejorSf.totalKg,
+                            kg_recoleccion: gSf.totalKg,
                             delta_kg: 0,
                             precio_unit: 0,
                             valor_proveedor: doc.valor,
                             valor_recoleccion: valSis,
+                            valorFacturaDigitado: gSf.valorFacturaDigitado || 0,
+                            cantRegistrosId: gSf.recIdsSet ? gSf.recIdsSet.size : 1,
+                            alertaDobleCaptura: (gSf.recIdsSet ? gSf.recIdsSet.size : 1) >= 2,
                             delta_valor: deltaVal,
-                            fotoFactura: mejorSf.fotoFactura || '',
+                            fotoFactura: gSf.fotoFactura || '',
                             desgloseSheets: desglose,
-                            detalleSheets: mejorSf.detalle,
-                            conductor: mejorSf.conductor || '',
-                            ruta: mejorSf.ruta || '',
+                            detalleSheets: gSf.detalle,
+                            conductor: gSf.conductor || '',
+                            ruta: gSf.ruta || '',
                             proveedor: nombreProveedorDisplay,
-                            id: mejorSf.detalle[0] ? mejorSf.detalle[0].id : '',
-                            estado: '🟢 Conciliada (🔗 Sin N° Factura)',
-                            obs: `Emparejada por Fecha + Valor en ${mejorSf.punto} (${desglose}). Conductor no registró N° de factura ${doc.facturaRaw} en Sheets.`
-                        });
+                            id: gSf.detalle[0] ? gSf.detalle[0].id : ''
+                        };
+                        if (mejorSf.sisOk) {
+                            exactosFac.push({
+                                ...baseSf,
+                                estado: '🟢 Conciliada (🔗 Sin N° Factura)',
+                                obs: `Emparejada por Fecha + Valor en ${gSf.punto} (${desglose}). Conductor no registró N° de factura ${doc.facturaRaw} en Sheets.`
+                            });
+                        } else {
+                            desviacionesFac.push(crearObjetoNovedad('DESVIACION', {
+                                ...baseSf,
+                                estado: '🟡 Factura Cuadrada (Sin N° + Revisar Kg/Tarifa)',
+                                obs: `Emparejada en ${gSf.punto} por Valor Factura Conductor: $${Math.round(gSf.valorFacturaDigitado).toLocaleString('es-CO')} ✅ vs Suma Kg×Tarifa: $${Math.round(gSf.valorSistema).toLocaleString('es-CO')} ⚠️. Falta N° de factura ${doc.facturaRaw} en Sheets.`
+                            }));
+                        }
                         return;
                     }
 
-                    // 2B: Buscar en recolecciones CON otro número de factura en la misma fecha y valor idéntico (posible error de digitación)
+                    // 2B: Buscar en recolecciones CON otro número de factura (error de digitación, ej. "5" en vez de "09FF15413") en D o D±2
                     let mejorTypo = null;
-                    let mejorTypoDiff = Infinity;
+                    let mejorTypoScore = Infinity;
                     Object.values(sheetsPorFactura).forEach(g => {
                         if (facConsumidasSheets.has(g.facKey)) return;
-                        if (g.fecha !== doc.fecha) return;
-                        const valSis = g.valorSistema > 0 ? g.valorSistema : g.valorFacturaDigitado;
-                        const deltaVal = Math.abs(valSis - doc.valor);
-                        if (esDentroToleranciaCop(deltaVal, doc.valor) && deltaVal < mejorTypoDiff) {
-                            mejorTypoDiff = deltaVal;
-                            mejorTypo = g;
+                        const diffDias = Math.abs((g.sortKey || 0) - (doc.sortKey || 0));
+                        if (diffDias > 2) return;
+                        const sisOk = g.valorSistema > 0 && esDentroToleranciaCop(g.valorSistema - doc.valor, doc.valor);
+                        const digOk = g.valorFacturaDigitado > 0 && esDentroToleranciaCop(g.valorFacturaDigitado - doc.valor, doc.valor);
+                        if (!sisOk && !digOk) return;
+                        const valDiff = sisOk ? Math.abs(g.valorSistema - doc.valor) : Math.abs(g.valorFacturaDigitado - doc.valor);
+                        const bonusShortFac = ((g.facKey || '').length <= 4) ? -50 : 0;
+                        const score = valDiff + (diffDias * 200) + (sisOk ? 0 : 25) + bonusShortFac;
+                        if (score < mejorTypoScore) {
+                            mejorTypoScore = score;
+                            mejorTypo = { g, sisOk, digOk };
                         }
                     });
 
                     if (mejorTypo) {
-                        facConsumidasSheets.add(mejorTypo.facKey);
+                        const gT = mejorTypo.g;
+                        facConsumidasSheets.add(gT.facKey);
                         docConsumidos.add(doc._idx);
-                        const valSis = mejorTypo.valorSistema > 0 ? mejorTypo.valorSistema : mejorTypo.valorFacturaDigitado;
+                        const valSis = gT.valorSistema > 0 ? gT.valorSistema : gT.valorFacturaDigitado;
                         const deltaVal = valSis - doc.valor;
-                        const sucursalResuelta = [...mejorTypo.puntosSet].join(' + ');
-                        const desglose = formatDesgloseSheets(mejorTypo.detalle);
+                        const sucursalResuelta = [...gT.puntosSet].join(' + ');
+                        const desglose = formatDesgloseSheets(gT.detalle);
+                        const cantIds = gT.recIdsSet ? gT.recIdsSet.size : 1;
+                        const alertaDoble = cantIds >= 2;
+                        const estadoTypo = mejorTypo.sisOk ? '🟡 Revisar N° Factura' : '🟡 Revisar N° Factura + Kg/Tarifa';
+                        const obsTypo = mejorTypo.sisOk
+                            ? `Mismo período y valor en ${sucursalResuelta}, pero en Sheets figura como Factura "${gT.facRaw}" en vez de "${doc.facturaRaw}".`
+                            : `Valor Factura Conductor: $${Math.round(gT.valorFacturaDigitado).toLocaleString('es-CO')} ✅ vs Suma Kg×Tarifa: $${Math.round(gT.valorSistema).toLocaleString('es-CO')} ⚠️ en ${sucursalResuelta}; en Sheets figura como Factura "${gT.facRaw}" en vez de "${doc.facturaRaw}". (Sheets: ${desglose})`;
                         desviacionesFac.push(crearObjetoNovedad('DESVIACION', {
                             dia: doc.dia,
                             sortKey: doc.sortKey,
@@ -6857,21 +7023,24 @@
                             producto: doc.descripcion,
                             puntoDoc: sucursalResuelta,
                             kg_proveedor: 0,
-                            kg_recoleccion: mejorTypo.totalKg,
+                            kg_recoleccion: gT.totalKg,
                             delta_kg: 0,
                             precio_unit: 0,
                             valor_proveedor: doc.valor,
                             valor_recoleccion: valSis,
+                            valorFacturaDigitado: gT.valorFacturaDigitado || 0,
+                            cantRegistrosId: cantIds,
+                            alertaDobleCaptura: alertaDoble,
                             delta_valor: deltaVal,
-                            fotoFactura: mejorTypo.fotoFactura || '',
+                            fotoFactura: gT.fotoFactura || '',
                             desgloseSheets: desglose,
-                            detalleSheets: mejorTypo.detalle,
-                            conductor: mejorTypo.conductor || '',
-                            ruta: mejorTypo.ruta || '',
+                            detalleSheets: gT.detalle,
+                            conductor: gT.conductor || '',
+                            ruta: gT.ruta || '',
                             proveedor: nombreProveedorDisplay,
-                            id: mejorTypo.detalle[0] ? mejorTypo.detalle[0].id : '',
-                            estado: '🟡 Revisar N° Factura',
-                            obs: `Mismo día y valor en ${sucursalResuelta}, pero en Sheets figura como Factura "${mejorTypo.facRaw}" en vez de "${doc.facturaRaw}".`
+                            id: gT.detalle[0] ? gT.detalle[0].id : '',
+                            estado: estadoTypo,
+                            obs: obsTypo
                         }));
                     }
                 });
@@ -6921,6 +7090,9 @@
                         precio_unit: 0,
                         valor_proveedor: 0,
                         valor_recoleccion: valSis,
+                        valorFacturaDigitado: g.valorFacturaDigitado || 0,
+                        cantRegistrosId: g.recIdsSet ? g.recIdsSet.size : 1,
+                        alertaDobleCaptura: (g.recIdsSet ? g.recIdsSet.size : 1) >= 2,
                         delta_valor: valSis,
                         fotoFactura: g.fotoFactura || '',
                         desgloseSheets: desglose,
@@ -6952,6 +7124,9 @@
                         precio_unit: 0,
                         valor_proveedor: 0,
                         valor_recoleccion: valSis,
+                        valorFacturaDigitado: g.valorFacturaDigitado || 0,
+                        cantRegistrosId: g.recIdsSet ? g.recIdsSet.size : 1,
+                        alertaDobleCaptura: (g.recIdsSet ? g.recIdsSet.size : 1) >= 2,
                         delta_valor: valSis,
                         fotoFactura: g.fotoFactura || '',
                         desgloseSheets: desglose,
@@ -8220,6 +8395,12 @@
                     const desgloseHtml = it.desgloseSheets
                         ? `<div style="font-size:0.78em; color:#475569; margin-top:2px;">📦 ${escapeHtml(it.desgloseSheets)}</div>`
                         : '';
+                    const badgeFactDig = (it.valorFacturaDigitado > 0 && Math.abs(it.valorFacturaDigitado - vSis) > 10)
+                        ? `<div style="font-size:0.76em; color:${vProv > 0 && Math.abs(it.valorFacturaDigitado - vProv) <= 500 ? '#15803d' : '#b45309'}; font-weight:700; margin-top:2px;">🧾 Fact. Digitada Conductor: $${Math.round(it.valorFacturaDigitado).toLocaleString('es-CO')}${vProv > 0 && Math.abs(it.valorFacturaDigitado - vProv) <= 500 ? ' ✅' : ''}</div>`
+                        : '';
+                    const badgeDoble = it.alertaDobleCaptura
+                        ? `<div style="font-size:0.76em; color:#b91c1c; font-weight:700; margin-top:2px;">⚠️ Posible doble captura (${it.cantRegistrosId || 2} registros ID)</div>`
+                        : '';
 
                     const diffColor = Math.abs(vDiff) <= 500 ? '#16a34a' : (vDiff < 0 ? '#dc2626' : '#1d4ed8');
                     const tr = document.createElement('tr');
@@ -8228,7 +8409,7 @@
                         <td style="padding: 7px 10px; text-align: center; border: 1px solid #cbd5e1; white-space: nowrap; font-weight: 600;">${escapeHtml(it.fecha || '')}</td>
                         <td style="padding: 7px 10px; text-align: center; border: 1px solid #cbd5e1; white-space: nowrap; font-family: monospace; font-weight: 700; color: #0f172a;">${escapeHtml(it.facturaDoc || '—')}</td>
                         <td style="padding: 7px 10px; text-align: center; border: 1px solid #cbd5e1; font-weight: 600; color: #1e293b;">${escapeHtml(it.puntoDoc || '—')}</td>
-                        <td style="padding: 7px 10px; text-align: left; border: 1px solid #cbd5e1;"><div style="font-weight:700; color:#0f172a;">${escapeHtml(it.producto || '')}</div>${desgloseHtml}</td>
+                        <td style="padding: 7px 10px; text-align: left; border: 1px solid #cbd5e1;"><div style="font-weight:700; color:#0f172a;">${escapeHtml(it.producto || '')}</div>${desgloseHtml}${badgeFactDig}${badgeDoble}</td>
                         <td style="padding: 7px 10px; text-align: right; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; font-weight: 700;">${vProv > 0 ? '$' + Math.round(vProv).toLocaleString('es-CO') : '—'}</td>
                         <td style="padding: 7px 10px; text-align: right; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; font-weight: 700; color: #1e3a8a;">${vSis > 0 ? '$' + Math.round(vSis).toLocaleString('es-CO') : '—'}</td>
                         <td style="padding: 7px 10px; text-align: right; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; font-weight: 700; color: ${diffColor};">${vDiff > 0 ? '+' : ''}$${Math.round(vDiff).toLocaleString('es-CO')}</td>
@@ -8693,7 +8874,7 @@
                         const ws = wb.addWorksheet(wsName);
                         ws.getCell('A1').value = `CONCILIACIÓN POR FACTURA — ${provUpper} (${d.mesAnio || ''})`;
                         ws.getCell('A1').font = { name: 'Segoe UI', size: 12, bold: true };
-                        const cols = ['FECHA', 'N° FACTURA', 'SUCURSAL (SHEETS)', 'DESCRIPCIÓN', 'DESGLOSE SHEETS', 'VALOR PROV ($)', 'VALOR SHEETS ($)', 'DIFERENCIA ($)', 'FOTO FACTURA', 'ESTADO', 'DIAGNÓSTICO'];
+                        const cols = ['FECHA', 'N° FACTURA', 'SUCURSAL (SHEETS)', 'DESCRIPCIÓN', 'DESGLOSE SHEETS', 'VALOR PROV ($)', 'VALOR FACT. CONDUCTOR ($)', 'VALOR KG×TARIFA ($)', 'DIFERENCIA ($)', 'FOTO FACTURA', 'ESTADO', 'DIAGNÓSTICO'];
                         const hr = ws.getRow(3);
                         hr.height = 24;
                         cols.forEach((h, idx) => {
@@ -8705,22 +8886,23 @@
                             c.border = borderBlackF;
                         });
                         let rIdx = 4;
-                        let totP = 0, totS = 0, totD = 0;
+                        let totP = 0, totDig = 0, totS = 0, totD = 0;
                         lista.forEach(it => {
                             const vp = Math.round(Number(it.valor_proveedor) || 0);
+                            const vdig = Math.round(Number(it.valorFacturaDigitado) || 0);
                             const vs = Math.round(Number(it.valor_recoleccion) || 0);
                             const vd = Math.round(Number(it.delta_valor) || 0);
-                            totP += vp; totS += vs; totD += vd;
+                            totP += vp; totDig += vdig; totS += vs; totD += vd;
                             const r = ws.getRow(rIdx);
-                            r.values = [it.fecha || '', it.facturaDoc || '', it.puntoDoc || '', it.producto || '', it.desgloseSheets || '', vp, vs, vd, '', it.estado || '', it.obs || ''];
+                            r.values = [it.fecha || '', it.facturaDoc || '', it.puntoDoc || '', it.producto || '', it.desgloseSheets || '', vp, vdig, vs, vd, '', it.estado || '', it.obs || ''];
                             if (it.fotoFactura && /^https?:\/\//i.test(it.fotoFactura)) {
-                                r.getCell(9).value = { text: 'Ver Factura', hyperlink: it.fotoFactura };
-                                r.getCell(9).font = { name: 'Segoe UI', size: 10, color: { argb: 'FF2563EB' }, underline: true };
+                                r.getCell(10).value = { text: 'Ver Factura', hyperlink: it.fotoFactura };
+                                r.getCell(10).font = { name: 'Segoe UI', size: 10, color: { argb: 'FF2563EB' }, underline: true };
                             }
-                            for (let c = 1; c <= 11; c++) {
+                            for (let c = 1; c <= 12; c++) {
                                 const cell = r.getCell(c);
                                 cell.border = borderBlackF;
-                                if (c >= 6 && c <= 8) cell.numFmt = '$#,##0';
+                                if (c >= 6 && c <= 9) cell.numFmt = '$#,##0';
                             }
                             rIdx++;
                         });
@@ -8728,16 +8910,17 @@
                         tr.getCell(1).value = `TOTAL (${lista.length} facturas)`;
                         tr.getCell(1).font = { name: 'Segoe UI', size: 10, bold: true };
                         tr.getCell(6).value = lista.length > 0 ? { formula: `SUM(F4:F${rIdx - 1})`, result: totP } : 0;
-                        tr.getCell(7).value = lista.length > 0 ? { formula: `SUM(G4:G${rIdx - 1})`, result: totS } : 0;
-                        tr.getCell(8).value = lista.length > 0 ? { formula: `SUM(H4:H${rIdx - 1})`, result: totD } : 0;
+                        tr.getCell(7).value = lista.length > 0 ? { formula: `SUM(G4:G${rIdx - 1})`, result: totDig } : 0;
+                        tr.getCell(8).value = lista.length > 0 ? { formula: `SUM(H4:H${rIdx - 1})`, result: totS } : 0;
+                        tr.getCell(9).value = lista.length > 0 ? { formula: `SUM(I4:I${rIdx - 1})`, result: totD } : 0;
                         tr.getCell(6).fill = yellowFillF;
-                        for (let c = 1; c <= 11; c++) {
+                        for (let c = 1; c <= 12; c++) {
                             const cell = tr.getCell(c);
                             cell.border = borderBlackF;
                             if (!cell.font) cell.font = { name: 'Segoe UI', size: 10, bold: true };
-                            if (c >= 6 && c <= 8) cell.numFmt = '$#,##0';
+                            if (c >= 6 && c <= 9) cell.numFmt = '$#,##0';
                         }
-                        ws.columns = [{ width: 13 }, { width: 16 }, { width: 22 }, { width: 28 }, { width: 34 }, { width: 16 }, { width: 16 }, { width: 16 }, { width: 14 }, { width: 24 }, { width: 45 }];
+                        ws.columns = [{ width: 13 }, { width: 16 }, { width: 22 }, { width: 24 }, { width: 34 }, { width: 16 }, { width: 18 }, { width: 18 }, { width: 16 }, { width: 14 }, { width: 28 }, { width: 48 }];
                     };
 
                     poblarHojaFacturas('Conciliación Facturas', d.todos || []);

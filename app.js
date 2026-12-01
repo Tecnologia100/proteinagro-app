@@ -3209,7 +3209,7 @@ function evaluarDiscrepanciaFacturaCaribe() {
     const valInput = document.getElementById('factura-valor');
     if (!alertBox || !valInput) return;
 
-    const valorFactura = parseFloat(valInput.value);
+    const valorFactura = parsePrecioMonedaCliente(valInput.value) || 0;
     if (isNaN(valorFactura) || valorFactura <= 0 || collectedProducts.length === 0) {
         alertBox.style.display = 'none';
         return;
@@ -3575,9 +3575,12 @@ document.getElementById('recoleccion-form').addEventListener('submit', async (e)
     let numeroFacturaVal = '';
     let valorFacturaVal = '';
     if (requiereFacturaCaribe) {
-        numeroFacturaVal = (document.getElementById('factura-numero')?.value || '').trim();
+        const rawNumeroFac = (document.getElementById('factura-numero')?.value || '').trim().toUpperCase().replace(/\s+/g, '');
+        const facInpEl = document.getElementById('factura-numero');
+        if (facInpEl && rawNumeroFac) facInpEl.value = rawNumeroFac;
+        numeroFacturaVal = rawNumeroFac;
         const rawValor = (document.getElementById('factura-valor')?.value || '').trim();
-        const parsedValor = parseFloat(rawValor);
+        const parsedValor = parsePrecioMonedaCliente(rawValor);
 
         if (!numeroFacturaVal) {
             alert("⚠️ Para recolecciones de Supermercados Caribe es obligatorio ingresar el N° de Factura / Tiquete.");
@@ -3585,19 +3588,57 @@ document.getElementById('recoleccion-form').addEventListener('submit', async (e)
             if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             return;
         }
-        if (!rawValor || isNaN(parsedValor) || parsedValor <= 0) {
+        if (numeroFacturaVal.replace(/[^A-Z0-9]/gi, '').length < 5) {
+            alert("⚠️ N° DE FACTURA INCOMPLETO:\n\nEl número de factura/tiquete de Caribe debe tener al menos 5 caracteres alfanuméricos (ej: 04FB-27243 o 15FD30119).\n\nVerifique el tiquete físico antes de continuar.");
+            const el = document.getElementById('factura-numero');
+            if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+            return;
+        }
+        if (!rawValor || parsedValor === null || parsedValor <= 0) {
             alert("⚠️ Para recolecciones de Supermercados Caribe es obligatorio ingresar el Valor Total de la Factura ($ COP).");
             const el = document.getElementById('factura-valor');
             if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             return;
         }
+        valorFacturaVal = Math.round(parsedValor);
+        if (valorFacturaVal < 1000) {
+            const confirmarBajo = confirm(
+                `⚠️ VALOR DE FACTURA INUSUALMENTE BAJO ($${valorFacturaVal.toLocaleString('es-CO')} COP)\n\n` +
+                `Asegúrese de no haber omitido ceros (ej: 32270 en vez de 32).\n\n` +
+                `¿Confirma que la factura física es exactamente por $${valorFacturaVal.toLocaleString('es-CO')} COP?`
+            );
+            if (!confirmarBajo) {
+                const el = document.getElementById('factura-valor');
+                if (el) { el.focus(); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+                return;
+            }
+        }
+        // Alerta preventiva contra doble captura en el mismo día con la misma factura o sede
+        try {
+            const hoyNorm = getFechaNormalizadaHoy();
+            const bkpLocal = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
+            const facKeyNorm = numeroFacturaVal.replace(/[^A-Z0-9]/gi, '');
+            const dupFac = bkpLocal.find(item => {
+                if (!item || !item.numeroFactura) return false;
+                const itemFecha = String(item.fechaHora || '').split(/[ ,]/)[0].trim();
+                const itemFacNorm = String(item.numeroFactura || '').toUpperCase().replace(/[^A-Z0-9]/gi, '');
+                return itemFecha === hoyNorm && itemFacNorm && itemFacNorm === facKeyNorm;
+            });
+            if (dupFac) {
+                const confirmarDup = confirm(
+                    `⚠️ POSIBLE CAPTURA DUPLICADA DETECTADA:\n\n` +
+                    `Ya existe un registro guardado hoy para la factura "${numeroFacturaVal}" en ${dupFac.sucursal || sucursalName} (${dupFac.totalKilos || 0} Kg).\n\n` +
+                    `Verifique no estar registrando dos veces la misma factura.\n¿Desea continuar de todas formas?`
+                );
+                if (!confirmarDup) return;
+            }
+        } catch (eDup) {}
         if (!capturedFacturaPhoto) {
             alert("⚠️ Para recolecciones de Supermercados Caribe es obligatorio tomar la fotografía de la factura física.");
             const el = document.getElementById('btn-capturar-factura');
             if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
             return;
         }
-        valorFacturaVal = Math.round(parsedValor);
     }
 
     // Validación obligatoria de Foto de Evidencia de Pesaje (Propuesta 1 - v1.9.7)
@@ -5885,7 +5926,7 @@ document.getElementById('btn-close-receipt')?.addEventListener('click', () => {
     if (typeof pendingAppReloadAfterSave !== 'undefined' && pendingAppReloadAfterSave) {
         if (typeof tieneCapturaActivaSinGuardar !== 'function' || !tieneCapturaActivaSinGuardar()) {
             pendingAppReloadAfterSave = false;
-            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.14&t=' + Date.now();
+            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.15&t=' + Date.now();
         }
     }
 });
@@ -5961,7 +6002,7 @@ window.forzarActualizacionApp = async function() {
     } catch (err) {
         console.warn('Error limpiando caché:', err);
     }
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.14&t=' + Date.now();
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.15&t=' + Date.now();
 };
 
 // ==============================================================================
@@ -7774,8 +7815,8 @@ function solicitarRecargaSeguraApp(motivo) {
         }
         return false;
     }
-    console.log(`🔄 Aplicando actualización v1.9.14 (${motivo})...`);
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.14&t=' + Date.now();
+    console.log(`🔄 Aplicando actualización v1.9.15 (${motivo})...`);
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.15&t=' + Date.now();
     return true;
 }
 
@@ -7784,9 +7825,9 @@ function inicializarServiceWorkerPWA() {
         let refreshing = false;
 
         const registrarSW = () => {
-            navigator.serviceWorker.register('/sw.js?v=1.9.14')
+            navigator.serviceWorker.register('/sw.js?v=1.9.15')
                 .then(reg => {
-                    console.log('✅ Service Worker v1.9.14 activo (PWA instalable):', reg.scope);
+                    console.log('✅ Service Worker v1.9.15 activo (PWA instalable):', reg.scope);
                     reg.update();
                     
                     reg.onupdatefound = () => {

@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 30 de Noviembre 2026 (PWA v1.9.14 · Conciliador v1.9.16)  
+> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.17)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -900,6 +900,21 @@ i.fecha), consolidándose directamente en la fila de ese día.
     3. *Pasada F3 (Facturas Pendientes — 🟠):* Facturas cobradas por Caribe sin coincidencia en Sheets.
     4. *Pasada F4 (Sobrantes en Plataforma — 🔵):* Recolecciones en Sheets no cobradas, separadas por factura o por `(Fecha, Sucursal)`.
   - **UI, Portapapeles y Exportación `.xlsx`:** KPIs en `$ COP`, tabla dedicada con columna `N° FACTURA`, `SUCURSAL (SHEETS)`, desglose de materias/kilos, botón `📷 Ver Factura`, buscador por factura/sucursal y acta `.xlsx` con 3 pestañas (`Conciliación Facturas`, `Novedades y Pendientes`, `Detalle Kilos Sheets`).
+
+### 54. Soporte Caribe 3 Columnas Sin Descripción, Opción A Dual (`Valor Factura` vs `Kg×Tarifa`) y Blindaje de Captura Móvil (`CONCILIADOR.html v1.9.17` & PWA `v1.9.15` - 01/12/2026)
+- **Diagnóstico Forense:**
+  - Los reportes de Caribe de 3 columnas (`Fecha | Factura | Valor`, sin `Descripción` ni `Kg`, e incluso sin fila de encabezado) no activaban `esRelacionFacturasSinKg = true` (que exigía `cProd !== -1` y el texto `DESCRIPCIÓN` en PDF), cayendo en la tabla por kilos con 61 sobrantes falsos.
+  - En Google Sheets, varias facturas cuadraban 100% en `VALOR_FACTURA` digitado por el conductor (Col P) pero diferían en `SUM(Kg × Precio)` (Col L) por doble captura (`01FJ-42919`, `03FH-51646`), tarifa (`Gordana $2.000` vs `$1.300`) o N° de factura mal digitado (`"5"` para `09FF-15413` con `$104.700`).
+  - En la PWA (`app.js` / `index.html`), `#factura-valor` usaba `type="number"` con `parseFloat(rawValor)`, truncando el separador de miles colombiano (`"32.270"` ➔ `32`, `"104.700"` ➔ `105`, `"8.225"` ➔ `8`).
+- **Solución Implementada (`CONCILIADOR.html v1.9.17`):**
+  - **Parser 3 Columnas (Excel + PDF + Sin Encabezado):** Activación automática de `esRelacionFacturasSinKg` cuando existe `(Fecha + Factura + Valor)` sin `Kg` (con o sin `Descripción` o encabezado), usando `getExcelCellMoney()` para `$39.820` / `$1.104.700` y ampliando el bloque PDF `B2`. Auto-rescate del proveedor por coincidencia de `NUMERO_FACTURA` en `rawData`.
+  - **Criterio Opción A (F1 + F2B + `crearObjetoNovedad`):**
+    - F1 compara `valorSistema` (`SUM(Kg × Precio)`) y `valorFacturaDigitado` (Col P): cuando `valorFacturaDigitado` cuadra dentro de tolerancia pero `valorSistema` difiere, clasifica como `🟡 Factura Cuadrada (Revisar Kg/Tarifa)` en *Desviaciones* mostrando ambos valores y alertando automáticamente **doble captura** (`recIdsSet.size >= 2`).
+    - F2B amplía el rescate de errores tipográficos (ej. `"5"` ➔ `09FF15413`) comparando contra `valorSistema` **y** `valorFacturaDigitado` en rango `D±2`.
+    - `crearObjetoNovedad` preserva `fotoFactura`, `desgloseSheets`, `detalleSheets`, `valorFacturaDigitado`, `cantRegistrosId` y `alertaDobleCaptura`, reflejándose como badges en la UI y columna `VALOR FACT. CONDUCTOR ($)` en el acta `.xlsx`.
+- **Blindaje Preventivo PWA (`app.js`, `index.html`, `sw.js` `v1.9.15`):**
+  - `#factura-valor` pasa a `type="text" inputmode="numeric"` y usa `parsePrecioMonedaCliente()` tanto en guardado como en `evaluarDiscrepanciaFacturaCaribe()`, con alerta si `< $1.000 COP`.
+  - Normalización automática a mayúsculas en `#factura-numero`, exigencia de mínimo 5 caracteres alfanuméricos y advertencia de posible factura duplicada en el mismo día (`recolecciones_backup`). Caché PWA `proteinagro-v1.9.15`.
 
 ---
 
