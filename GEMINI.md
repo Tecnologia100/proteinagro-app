@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.20)  
+> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.21)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -949,6 +949,18 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **`Code.gs`:** `obtenerRecoleccionesHttp` usa `parsePrecioMoneda()` en `precio`, `valor` y `valorFactura`; `parsePrecioMoneda` limpia el prefijo `COP`; y `buscarFilaObjetivoConciliacion()` unifica la búsqueda con `ID.trim()`, `productosCoinciden` y desempate por `kilosSistema` entre `DESVIACION`, `RECLASIFICAR` y `ELIMINAR`.
   - **`CONCILIADOR.html` (`v1.9.20`):** Validación estricta `validarDetallesRespuestaSheets()` contra `NO_ENCONTRADO*`, actualización de `KG` + `VALOR` en `RECLASIFICAR`, parser compartido `parseMonedaTextoCliente()` en GViz y Webhook, prellenado inteligente de `inpValFac_` (`$122.365` si `valorFacturaDigitado < 500`), selector de vinculación agrupado (`🟠 Pendientes` + `🟡 Desviaciones`), edición de **Fecha / Sede** (`guardarFechaYSucursalGrupoFactura`) y guía contextual en paneles de *Sobrantes*.
 - **QA:** `test_reclasificar_sobrante_v1920.js` (`6/6 PASS`), `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), todos con salida `0`.
+
+### 58. Precio Unitario Editable por Línea y Validación "Confirmar Real (Error Prov.)" (`CONCILIADOR.html v1.9.21` & `Code.gs` - 01/12/2026)
+- **Necesidad Operativa:** Casos donde la recolección física en plataforma sí es real (ej. `08FG47377` en `🔵 Sobrante en Plataforma`), pero el proveedor omitió la factura o la liquidó a un precio erróneo. No se debe eliminar ni reducir los kilos reales.
+- **Solución Implementada:**
+  - **`Code.gs`:**
+    - `DESVIACION` (`AJUSTAR_PESO`) y `RECLASIFICAR` (`CAMBIAR_PRODUCTO`) admiten ahora `nov.precio` / `nov.precioNuevo` manual cuando `!nov.forzarTarifaOficial`, recalculando `Valor = Kilos × Precio` y anotando la trazabilidad en `Observaciones`.
+    - Nuevas acciones `CONFIRMAR_REAL` y `REVERTIR_REAL` en `aplicarNovedadesConciliacionSheet` sobre `Observaciones` con la marca idempotente `[VALIDADO_REAL]`, preservando intactos Kilos, Precio y Valor en `Recolecciones`.
+  - **`CONCILIADOR.html` (`v1.9.21`):**
+    - Campo editable de **`Precio ($/Kg)`** integrado por renglón en Modo Factura (`inpPreDet_`), Modal `Igualar a Proveedor` (`inpPreModalFac_`) y Modo Matriz (`inpPreRow_`), con recálculo en vivo al editar valor o cambiar materia prima y botón `💲 Tarifa` preservado para restaurar tarifa oficial.
+    - Botón **`✅ Confirmar Real (Error Prov.)`** en *Sobrantes* y *Desviaciones* (ambos modos), clasificando las filas confirmadas en `Conciliados` bajo el estado **`🟢 Validado Real (Error Prov.)`** y con botón **`↩️ Revertir Validación`** de 1 clic.
+    - `recMeta[key].filas` en Modo Matriz preserva `observaciones` para que `esGrupoValidadoReal()` funcione de forma idéntica en todos los proveedores.
+- **QA:** `test_real_and_price_v1921.js` (`6/6 PASS`), `test_reclasificar_sobrante_v1920.js` (`6/6 PASS`), `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), todos con salida `0`.
 
 ---
 

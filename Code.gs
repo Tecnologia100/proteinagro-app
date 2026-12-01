@@ -1335,7 +1335,9 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
         if (rowToUpdate !== -1) {
           var rowData = allData[rowArrIndex];
           var prevKg = parseKilosNumero(rowData[7]);
-          var prevPrecio = parsePrecioMoneda(rowData[10]);
+          var prevPrecioOrig = parsePrecioMoneda(rowData[10]) || 0;
+          var precioManual = nov.forzarTarifaOficial ? null : parsePrecioMoneda(nov.precio !== undefined ? nov.precio : (nov.precioNuevo !== undefined ? nov.precioNuevo : null));
+          var prevPrecio = (precioManual !== null && precioManual > 0) ? precioManual : prevPrecioOrig;
 
           if (prevPrecio === null || prevPrecio <= 0) {
             var pTarifa = buscarPrecioEnCatalogoTarifas(catalogoTarifas, prov || rowData[4], punto || rowData[5], prodNombre, rowData[1] || nov.fechaHora || nov.fecha);
@@ -1350,15 +1352,20 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
           var nuevoValor = (prevPrecio > 0 && kgTarget > 0) ? Math.round(prevPrecio * kgTarget * 100) / 100 : '';
           var prevObs = String(rowData[8] || '').trim();
           var cambioPeso = Math.abs(prevKg - kgTarget) >= 0.001;
+          var cambioPrecio = Math.abs(prevPrecioOrig - prevPrecio) >= 0.01;
           var obsFinal = prevObs;
           if (cambioPeso) {
             var notaAjuste = "Ajustado por Conciliador Proveedor (Antes: " + prevKg + " Kg, Nuevo: " + kgTarget + " Kg)";
-            obsFinal = prevObs ? (prevObs + " | " + notaAjuste) : notaAjuste;
+            obsFinal = obsFinal ? (obsFinal + " | " + notaAjuste) : notaAjuste;
+          }
+          if (cambioPrecio) {
+            var notaPrecio = "Precio ajustado por Conciliador (Antes: $" + prevPrecioOrig + ", Nuevo: $" + prevPrecio + ")";
+            obsFinal = obsFinal ? (obsFinal + " | " + notaPrecio) : notaPrecio;
           }
 
-          // Actualizar Col H (Kg), I (Observaciones), K (Precio si estaba vacío), L (Valor)
+          // Actualizar Col H (Kg), I (Observaciones), K (Precio), L (Valor)
           sheet.getRange(rowToUpdate, 8).setValue(kgTarget);
-          if (cambioPeso) {
+          if (cambioPeso || cambioPrecio) {
             sheet.getRange(rowToUpdate, 9).setValue(sanitizarParaHoja(capitalizarOracion(obsFinal)));
           }
           if (prevPrecio > 0) {
@@ -1395,6 +1402,7 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
             producto: prodNombre,
             kgAnterior: prevKg,
             kgNuevo: kgTarget,
+            precio: prevPrecio,
             valorNuevo: nuevoValor,
             _uid: nov._uid || ''
           });
@@ -1425,15 +1433,21 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
         if (rowToUpdate !== -1) {
           var rowData = allData[rowArrIndex];
           var curKg = kgTarget > 0 ? kgTarget : parseKilosNumero(rowData[7]);
-          var nuevoPrecio = buscarPrecioEnCatalogoTarifas(catalogoTarifas, prov || rowData[4], punto || rowData[5], prodNuevo, rowData[1] || nov.fechaHora || nov.fecha);
-          if (nuevoPrecio === null || nuevoPrecio <= 0) {
-            if (!catalogoHistorico) catalogoHistorico = cargarHistoricoRecolecciones(ss);
-            nuevoPrecio = buscarPrecioEnHistorico(catalogoHistorico, prov || rowData[4], punto || rowData[5], prodNuevo) || parsePrecioMoneda(rowData[10]) || 0;
+          var precioManualRec = nov.forzarTarifaOficial ? null : parsePrecioMoneda(nov.precio !== undefined ? nov.precio : (nov.precioNuevo !== undefined ? nov.precioNuevo : null));
+          var nuevoPrecio = null;
+          if (precioManualRec !== null && precioManualRec > 0) {
+            nuevoPrecio = precioManualRec;
+          } else {
+            nuevoPrecio = buscarPrecioEnCatalogoTarifas(catalogoTarifas, prov || rowData[4], punto || rowData[5], prodNuevo, rowData[1] || nov.fechaHora || nov.fecha);
+            if (nuevoPrecio === null || nuevoPrecio <= 0) {
+              if (!catalogoHistorico) catalogoHistorico = cargarHistoricoRecolecciones(ss);
+              nuevoPrecio = buscarPrecioEnHistorico(catalogoHistorico, prov || rowData[4], punto || rowData[5], prodNuevo) || parsePrecioMoneda(rowData[10]) || 0;
+            }
           }
 
           var nuevoValor = (nuevoPrecio > 0 && curKg > 0) ? Math.round(nuevoPrecio * curKg * 100) / 100 : '';
           var prevObs = String(rowData[8] || '').trim();
-          var notaReclasif = "Reclasificado por Conciliador (" + (prodAnterior || rowData[6]) + " ➔ " + aNombrePropio(prodNuevo) + ")";
+          var notaReclasif = "Reclasificado por Conciliador (" + (prodAnterior || rowData[6]) + " ➔ " + aNombrePropio(prodNuevo) + (precioManualRec > 0 ? (" · Precio: $" + nuevoPrecio) : "") + ")";
           var obsFinal = prevObs ? (prevObs + " | " + notaReclasif) : notaReclasif;
 
           sheet.getRange(rowToUpdate, 7).setValue(sanitizarParaHoja(aNombrePropio(prodNuevo)));
@@ -1512,6 +1526,52 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
           detalles.push({
             id: nov.id || '',
             accion: 'NO_ENCONTRADO_PARA_ELIMINAR',
+            producto: prodNombre,
+            _uid: nov._uid || ''
+          });
+        }
+      } else if (tipo === 'CONFIRMAR_REAL' || tipo === 'REVERTIR_REAL') {
+        var kgRefReal = parseKilosNumero(nov.kilosSistema !== undefined ? nov.kilosSistema : (nov.kilos || 0));
+        var matchReal = buscarFilaObjetivoConciliacion(allData, idRowIndexMap, {
+          id: nov.id,
+          producto: prodNombre,
+          kilosRef: kgRefReal,
+          fecha: nov.fecha,
+          proveedor: prov,
+          punto: punto,
+          permitirSingleFallback: true
+        });
+        if (matchReal) {
+          var rRealNum = matchReal.rowNum;
+          var rRealIdx = matchReal.arrIdx;
+          var prevObsReal = String(allData[rRealIdx][8] || '').trim();
+          var tagReal = '[VALIDADO_REAL] Recolección real confirmada (proveedor omitió o liquidó otro precio)';
+          var obsNuevaReal = prevObsReal;
+          if (tipo === 'CONFIRMAR_REAL') {
+            if (!/\[VALIDADO_REAL\]/i.test(obsNuevaReal)) {
+              obsNuevaReal = obsNuevaReal ? (obsNuevaReal + ' | ' + tagReal) : tagReal;
+            }
+          } else {
+            obsNuevaReal = obsNuevaReal
+              .replace(/\s*\|\s*\[VALIDADO_REAL\][^|]*/gi, '')
+              .replace(/\[VALIDADO_REAL\][^|]*(\s*\|\s*)?/gi, '')
+              .trim();
+          }
+          sheet.getRange(rRealNum, 9).setValue(sanitizarParaHoja(obsNuevaReal));
+          allData[rRealIdx][8] = obsNuevaReal;
+          actualizados++;
+          detalles.push({
+            id: allData[rRealIdx][0],
+            accion: tipo === 'CONFIRMAR_REAL' ? 'VALIDADO_REAL' : 'REVERTIDO_REAL',
+            fila: rRealNum,
+            producto: prodNombre,
+            observaciones: obsNuevaReal,
+            _uid: nov._uid || ''
+          });
+        } else {
+          detalles.push({
+            id: nov.id || '',
+            accion: 'NO_ENCONTRADO_PARA_VALIDAR_REAL',
             producto: prodNombre,
             _uid: nov._uid || ''
           });

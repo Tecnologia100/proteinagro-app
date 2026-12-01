@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Materias y Proveedores - v1.9.20</title>
+    <title>Dashboard de Materias y Proveedores - v1.9.21</title>
     <!-- Librerías para exportación avanzada con estilos (ExcelJS y FileSaver) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -479,7 +479,7 @@
         <div class="header-top">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h1>Resumen de Materias y Proveedores</h1>
-                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.20 · Modo Anti-Filtros</span>
+                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.21 · Modo Anti-Filtros</span>
             </div>
             <a href="https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit" target="_blank" class="btn-sheet-link" title="Abrir la base de datos en Google Sheets">
                 📊 Abrir Hoja en Sheets ↗
@@ -602,7 +602,7 @@
     <div class="modal-overlay" id="modalConciliacion">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.20 · Modo Anti-Filtros</span></h2>
+                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.21 · Modo Anti-Filtros</span></h2>
                 <button class="modal-close-btn" onclick="cerrarModalConciliacion()" title="Cerrar ventana">✕</button>
             </div>
             <div class="modal-body">
@@ -1691,12 +1691,12 @@
             isLoading = false;
             if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualizar'; }
             const now = new Date();
-            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.20): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
+            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.21): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
         }
 
         async function fetchDataDirecto(btn) {
             if (cargaDatosCompletada && rawData && rawData.length > 500) return;
-            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.20)...', 'normal');
+            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.21)...', 'normal');
 
             const sheetId = '1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU';
             const exportTsvUrl = 'https:' + '/' + '/docs.google.com/spreadsheets/d/' + sheetId + '/export?format=tsv&sheet=Recolecciones&_t=' + Date.now();
@@ -1855,7 +1855,7 @@
                 btn.innerHTML = '⏳ Cargando...';
             }
             
-            updateStatus('Conectando directamente con Google Sheets (v1.9.20 · Modo Anti-Filtros)...', 'normal');
+            updateStatus('Conectando directamente con Google Sheets (v1.9.21 · Modo Anti-Filtros)...', 'normal');
 
             // 0. Sincronizar en paralelo el catálogo maestro desde Puntos_Rutas y pestaña Productos
             cargarCatalogoMaestroPuntosRutas();
@@ -5564,6 +5564,21 @@
             }];
         }
 
+        function actualizarPrecioSugeridoLineaMatriz(uid, idx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const filas = obtenerFilasEditablesMatriz(nov);
+            const det = filas[idx];
+            if (!det) return;
+            const selM = document.getElementById(`selMatRow_${uid}_${idx}`);
+            const inpP = document.getElementById(`inpPreRow_${uid}_${idx}`);
+            if (selM && inpP) {
+                const prRef = obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, selM.value);
+                if (prRef > 0) inpP.value = Math.round(prRef);
+            }
+            actualizarPreviewEdicionMatriz(uid);
+        }
+
         function actualizarPreviewEdicionMatriz(uid) {
             const nov = mapaNovedadesPorUid[uid];
             if (!nov) return;
@@ -5573,13 +5588,17 @@
             filas.forEach((det, idx) => {
                 const selM = document.getElementById(`selMatRow_${uid}_${idx}`);
                 const inpK = document.getElementById(`inpKgRow_${uid}_${idx}`);
+                const inpP = document.getElementById(`inpPreRow_${uid}_${idx}`);
                 const matE = selM ? selM.value : (det.materia || nov.producto);
                 const kgE = inpK ? (parseFloat(inpK.value) || 0) : (Number(det.kg) || 0);
                 const matDetNorm = homologarProductoUniversal(det.materia || nov.producto, '__BASE__') || String(det.materia || nov.producto || '').toUpperCase().trim();
                 const matENorm = homologarProductoUniversal(matE, '__BASE__') || String(matE || '').toUpperCase().trim();
-                const pr = (matENorm === matDetNorm && Number(det.precio) > 0)
-                    ? Number(det.precio)
-                    : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matE);
+                const prInp = inpP ? (Math.round(parseFloat(inpP.value) || 0)) : 0;
+                const pr = prInp > 0
+                    ? prInp
+                    : ((matENorm === matDetNorm && Number(det.precio) > 0)
+                        ? Number(det.precio)
+                        : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matE));
                 sumKg += kgE;
                 sumVal += Math.round(kgE * pr);
             });
@@ -5625,10 +5644,13 @@
 
             const selM = document.getElementById(`selMatRow_${uid}_${idx}`);
             const inpK = document.getElementById(`inpKgRow_${uid}_${idx}`);
+            const inpP = document.getElementById(`inpPreRow_${uid}_${idx}`);
             const prodOrig = String(det.materia || nov.producto || '').trim();
             const prodNuevo = selM ? selM.value.trim() : prodOrig;
             const kgOrig = Number(det.kg) || 0;
             const kgNuevo = inpK ? (Math.round(((parseFloat(inpK.value) || 0) + Number.EPSILON) * 100) / 100) : kgOrig;
+            const precioOrig = Math.round(Number(det.precio) || 0);
+            const precioNuevo = inpP ? Math.round(parseFloat(inpP.value) || 0) : precioOrig;
 
             if (kgNuevo <= 0) {
                 alert('Ingresa una cantidad de Kilos mayor a 0 (o usa 🗑️ para eliminar esta fila).');
@@ -5638,15 +5660,19 @@
 
             const cambioProd = prodNuevo.toUpperCase() !== prodOrig.toUpperCase();
             const cambioKg = Math.abs(kgNuevo - kgOrig) >= 0.01;
-            if (!cambioProd && !cambioKg && !forzarTarifa) {
-                alert('No has realizado cambios en materia o kilos para esta fila.');
+            const cambioPrecio = !forzarTarifa && precioNuevo > 0 && Math.abs(precioNuevo - precioOrig) >= 1;
+            if (!cambioProd && !cambioKg && !cambioPrecio && !forzarTarifa) {
+                alert('No has realizado cambios en materia, kilos ni precio para esta fila.');
                 return;
             }
 
             const usarReclasificar = cambioProd || forzarTarifa;
+            const notaPrecioMsg = forzarTarifa
+                ? '\n• Se recalculará precio y total desde la hoja Tarifas.'
+                : (cambioPrecio ? `\n• Precio unitario: $${precioOrig.toLocaleString('es-CO')} ➔ $${precioNuevo.toLocaleString('es-CO')}/Kg` : '');
             const msg = usarReclasificar
-                ? `¿Guardar ajuste en Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: "${prodOrig}" ➔ "${prodNuevo}"\n• Kilos: ${kgOrig} Kg ➔ ${kgNuevo} Kg\n• Se recalculará precio y total desde la hoja Tarifas.`
-                : `¿Actualizar Kilos en Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: ${prodOrig}\n• Kilos: ${kgOrig} Kg ➔ ${kgNuevo} Kg`;
+                ? `¿Guardar ajuste en Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: "${prodOrig}" ➔ "${prodNuevo}"\n• Kilos: ${kgOrig} Kg ➔ ${kgNuevo} Kg${notaPrecioMsg}`
+                : `¿Actualizar en Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto || nov.sucursal || ''}\n• Materia: ${prodOrig}\n• Kilos: ${kgOrig} Kg ➔ ${kgNuevo} Kg${notaPrecioMsg}`;
 
             if (!confirm(msg)) return;
 
@@ -5663,7 +5689,9 @@
                     productoAnterior: prodOrig,
                     productoNuevo: prodNuevo,
                     kilos: kgNuevo,
-                    kilosSistema: kgOrig
+                    kilosSistema: kgOrig,
+                    precio: forzarTarifa ? 0 : precioNuevo,
+                    forzarTarifaOficial: Boolean(forzarTarifa)
                 }
                 : {
                     ...nov,
@@ -5677,7 +5705,8 @@
                     kilos: kgNuevo,
                     kilosProveedor: kgNuevo,
                     kilosSistema: kgOrig,
-                    diffKilos: kgOrig - kgNuevo
+                    diffKilos: kgOrig - kgNuevo,
+                    precio: precioNuevo
                 };
 
             mostrarToastNotificacion(`⏳ Guardando ajuste en Google Sheets (${prodNuevo} · ${kgNuevo} Kg)...`, 'info');
@@ -6175,6 +6204,10 @@
             return await responseGet.json();
         }
 
+        function esGrupoValidadoReal(filas) {
+            return Array.isArray(filas) && filas.some(r => /\[VALIDADO_REAL\]/i.test(String((r && (r.OBSERVACIONES || r.observaciones)) || '')));
+        }
+
         function validarDetallesRespuestaSheets(resp, contextoTexto = 'aplicar cambios') {
             if (!resp || resp.result !== 'success') {
                 throw new Error((resp && resp.error) || `Respuesta inválida de Google Sheets al ${contextoTexto}`);
@@ -6184,8 +6217,60 @@
             return { ok: noEnc.length === 0, noEnc, detalles };
         }
 
+        async function confirmarRecoleccionRealEnSheets(uid, revertir = false) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const detalles = (Array.isArray(nov.detalleSheets) && nov.detalleSheets.length > 0)
+                ? nov.detalleSheets
+                : obtenerFilasEditablesMatriz(nov);
+            if (detalles.length === 0) {
+                alert('No se encontraron filas de Google Sheets asociadas a este registro.');
+                return;
+            }
+
+            const totalKg = detalles.reduce((a, d) => a + (Number(d.kg) || 0), 0);
+            const totalVal = detalles.reduce((a, d) => a + (Number(d.valor) || Math.round((Number(d.kg) || 0) * (Number(d.precio) || 0))), 0);
+            const resumen = detalles.map(d => `  - ${d.materia || nov.producto}: ${d.kg} Kg ($${Math.round(d.valor || ((Number(d.kg) || 0) * (Number(d.precio) || 0))).toLocaleString('es-CO')})`).join('\n');
+
+            const msgConf = revertir
+                ? `¿Revertir la validación manual de este registro para volver a auditarlo como pendiente/sobrante?\n\n• Fecha: ${nov.fecha}\n• Sucursal: ${nov.puntoDoc || nov.sucursal || ''}\n• Factura/Prod: ${nov.facturaDoc || nov.producto || ''}`
+                : `¿Confirmar que esta recolección SÍ es real (el proveedor la omitió o cobró con otro precio)?\n\n• Fecha: ${nov.fecha}\n• Sucursal: ${nov.puntoDoc || nov.sucursal || ''}\n• Factura/Prod: ${nov.facturaDoc || nov.producto || ''}\n• Total Sheets: ${totalKg.toLocaleString('es-CO', { maximumFractionDigits: 2 })} Kg ($${Math.round(totalVal).toLocaleString('es-CO')} COP)\n${resumen}\n\nNo se borrarán ni bajarán los kilos reales; se guardará la marca contable en Sheets y pasará a "🟢 Validado Real (Error Prov.)".`;
+
+            if (!confirm(msgConf)) return;
+
+            const ops = detalles.map((d, idx) => ({
+                _uid: `${uid}_real_${idx}`,
+                tipoNovedad: revertir ? 'REVERTIR_REAL' : 'CONFIRMAR_REAL',
+                id: d.id || nov.id || '',
+                fecha: d.fecha || nov.fecha,
+                proveedor: d.proveedor || nov.proveedor || currentProveedorDisplayName,
+                sucursal: d.punto || nov.puntoDoc || nov.sucursal || '',
+                producto: d.materia || nov.producto || '',
+                kilosSistema: Number(d.kg) || 0
+            }));
+
+            mostrarToastNotificacion(revertir ? '⏳ Revirtiendo validación en Google Sheets...' : '⏳ Guardando confirmación real en Google Sheets...', 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets(ops);
+                const vRes = validarDetallesRespuestaSheets(resp, revertir ? 'revertir validación' : 'confirmar recolección real');
+                if (!vRes.ok) {
+                    const detalleErr = vRes.noEnc.map(d => `${d.producto || 'fila'} [${d.id || 's/ID'}]`).join(', ');
+                    alert(`⚠️ Google Sheets no encontró ${vRes.noEnc.length} fila(s) (${detalleErr}). Se refrescará la base real.`);
+                    await sincronizarSheetsYReconciliarEnVivo('Verificación (No encontrado)');
+                    return;
+                }
+                actualizarEstadoLocalTrasSincronizacion(ops, resp);
+                applyFilters();
+                mostrarToastNotificacion(revertir ? '✅ Validación revertida. Sincronizando en vivo...' : '✅ Confirmado como recolección real (Error Prov.). Verificando en vivo...', 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo(revertir ? 'Revertir Validado Real' : 'Confirmar Recolección Real');
+            } catch (err) {
+                alert('Error al guardar validación en Sheets: ' + (err.message || err));
+            }
+        }
+
         // =========================================================================
-        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.20)
+        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.21)
         // Permite Igualar a Proveedor, Reclasificar, Editar Kg/N° Factura, Registrar
         // Faltantes y Eliminar sin salir del Conciliador, sincronizando en vivo.
         // =========================================================================
@@ -6475,6 +6560,19 @@
             }
         }
 
+        function actualizarPrecioSugeridoLineaFac(uid, idx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov || !Array.isArray(nov.detalleSheets) || !nov.detalleSheets[idx]) return;
+            const det = nov.detalleSheets[idx];
+            const selP = document.getElementById(`selProdDet_${uid}_${idx}`);
+            const inpPr = document.getElementById(`inpPreDet_${uid}_${idx}`);
+            if (selP && inpPr) {
+                const prRef = obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, selP.value);
+                if (prRef > 0) inpPr.value = Math.round(prRef);
+            }
+            actualizarPreviewLineaDetalleFac(uid);
+        }
+
         function actualizarPreviewLineaDetalleFac(uid) {
             const nov = mapaNovedadesPorUid[uid];
             if (!nov) return;
@@ -6483,11 +6581,15 @@
             detalles.forEach((det, idx) => {
                 const selP = document.getElementById(`selProdDet_${uid}_${idx}`);
                 const inpK = document.getElementById(`inpKgDet_${uid}_${idx}`);
+                const inpPr = document.getElementById(`inpPreDet_${uid}_${idx}`);
                 const matElegida = selP ? selP.value : det.materia;
                 const kgVal = inpK ? (parseFloat(inpK.value) || 0) : (Number(det.kg) || 0);
-                const pr = (matElegida === det.materia && det.precio > 0)
-                    ? Number(det.precio)
-                    : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matElegida);
+                const prInp = inpPr ? Math.round(parseFloat(inpPr.value) || 0) : 0;
+                const pr = prInp > 0
+                    ? prInp
+                    : ((matElegida === det.materia && det.precio > 0)
+                        ? Number(det.precio)
+                        : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matElegida));
                 nuevoTotal += Math.round(kgVal * pr);
             });
             const lbl = document.getElementById(`lblResumenDetalleFac_${uid}`);
@@ -6508,8 +6610,11 @@
             const det = nov.detalleSheets[idx];
             const selP = document.getElementById(`selProdDet_${uid}_${idx}`);
             const inpK = document.getElementById(`inpKgDet_${uid}_${idx}`);
+            const inpPr = document.getElementById(`inpPreDet_${uid}_${idx}`);
             const nuevoProd = selP ? selP.value : det.materia;
             const nuevoKg = inpK ? (Math.round((parseFloat(inpK.value) || 0) * 100) / 100) : Number(det.kg);
+            const precioOrig = Math.round(Number(det.precio) || 0);
+            const nuevoPrecio = inpPr ? Math.round(parseFloat(inpPr.value) || 0) : precioOrig;
 
             if (nuevoKg <= 0) {
                 alert('Ingresa una cantidad de Kilos mayor a 0 (o usa Eliminar si deseas borrar la fila).');
@@ -6519,15 +6624,19 @@
 
             const cambioProd = nuevoProd.toUpperCase().trim() !== String(det.materia || '').toUpperCase().trim();
             const cambioKg = Math.abs(nuevoKg - (Number(det.kg) || 0)) >= 0.01;
-            if (!cambioProd && !cambioKg && !forzarRecalculoTarifa) {
-                alert('No has modificado la materia ni los kilos de esta línea.');
+            const cambioPrecio = !forzarRecalculoTarifa && nuevoPrecio > 0 && Math.abs(nuevoPrecio - precioOrig) >= 1;
+            if (!cambioProd && !cambioKg && !cambioPrecio && !forzarRecalculoTarifa) {
+                alert('No has modificado la materia, los kilos ni el precio de esta línea.');
                 return;
             }
 
             const usarReclasificar = cambioProd || forzarRecalculoTarifa;
+            const notaPrecioMsg = forzarRecalculoTarifa
+                ? '\n• Se aplicará automáticamente la tarifa oficial de la hoja Tarifas.'
+                : (cambioPrecio ? `\n• Precio: $${precioOrig.toLocaleString('es-CO')}/Kg ➔ $${nuevoPrecio.toLocaleString('es-CO')}/Kg` : '');
             const msg = usarReclasificar
-                ? `¿Guardar cambio en Google Sheets?\n\n• Sucursal: ${det.punto}\n• Materia: "${det.materia}" ➔ "${nuevoProd}"\n• Kilos: ${det.kg} Kg ➔ ${nuevoKg} Kg\n• Se aplicará automáticamente la tarifa oficial de la hoja Tarifas.`
-                : `¿Actualizar peso en Google Sheets?\n\n• Sucursal: ${det.punto}\n• Materia: ${det.materia}\n• Kilos: ${det.kg} Kg ➔ ${nuevoKg} Kg`;
+                ? `¿Guardar cambio en Google Sheets?\n\n• Sucursal: ${det.punto}\n• Materia: "${det.materia}" ➔ "${nuevoProd}"\n• Kilos: ${det.kg} Kg ➔ ${nuevoKg} Kg${notaPrecioMsg}`
+                : `¿Actualizar en Google Sheets?\n\n• Sucursal: ${det.punto}\n• Materia: ${det.materia}\n• Kilos: ${det.kg} Kg ➔ ${nuevoKg} Kg${notaPrecioMsg}`;
 
             if (!confirm(msg)) return;
 
@@ -6544,6 +6653,8 @@
                     productoNuevo: nuevoProd,
                     kilos: nuevoKg,
                     kilosSistema: Number(det.kg) || 0,
+                    precio: forzarRecalculoTarifa ? 0 : nuevoPrecio,
+                    forzarTarifaOficial: Boolean(forzarRecalculoTarifa),
                     factura: (nov.facturaDoc && nov.facturaDoc !== '(Sin N° Factura)') ? nov.facturaDoc : (det.numeroFactura || '')
                 }
                 : {
@@ -6558,6 +6669,7 @@
                     kilosProveedor: nuevoKg,
                     kilosSistema: Number(det.kg) || 0,
                     diffKilos: (Number(det.kg) || 0) - nuevoKg,
+                    precio: nuevoPrecio,
                     factura: (nov.facturaDoc && nov.facturaDoc !== '(Sin N° Factura)') ? nov.facturaDoc : (det.numeroFactura || '')
                 };
 
@@ -6883,12 +6995,13 @@
                             <span id="lblAccionModalFac_${uid}_${p.idx}">${p.keep ? '✅ Conservar' : '🗑️ Eliminar duplicado'}</span>
                         </label>
                         <span style="font-size:0.75em; color:#64748b; font-family:monospace;">[${escapeHtml((p.id || '').slice(-9))}]</span>
-                        <select id="selMatModalFac_${uid}_${p.idx}" onchange="recalcularPreviewIgualarFactura('${uid}')" style="padding:3px 6px; font-size:0.82em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">
+                        <select id="selMatModalFac_${uid}_${p.idx}" onchange="actualizarPrecioModalIgualarFactura('${uid}', ${p.idx})" style="padding:3px 6px; font-size:0.82em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">
                             ${opcionesMat}
                         </select>
                         <div style="display:flex; align-items:center; gap:4px;">
-                            <input type="number" step="0.1" min="0" id="inpKgModalFac_${uid}_${p.idx}" value="${p.kgNuevo}" oninput="recalcularPreviewIgualarFactura('${uid}')" style="width:78px; padding:3px 6px; font-size:0.84em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
-                            <span style="font-size:0.78em; color:#475569;">Kg</span>
+                            <input type="number" step="0.1" min="0" id="inpKgModalFac_${uid}_${p.idx}" value="${p.kgNuevo}" oninput="recalcularPreviewIgualarFactura('${uid}')" style="width:74px; padding:3px 6px; font-size:0.84em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                            <span style="font-size:0.78em; color:#475569;">Kg × $</span>
+                            <input type="number" step="1" min="0" id="inpPreModalFac_${uid}_${p.idx}" value="${Math.round(p.precioOrig || 0)}" oninput="recalcularPreviewIgualarFactura('${uid}')" title="Precio unitario ($/Kg)" style="width:70px; padding:3px 5px; font-size:0.82em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:600;">
                             <button type="button" onclick="cuadrarDiferenciaEnFilaModalFac('${uid}', ${p.idx})" title="Ajustar los Kilos de esta materia para que el total de la factura cuadre exactamente con $${targetVal.toLocaleString('es-CO')}" style="background:#f59e0b; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;">⚖️ Cuadrar aquí</button>
                         </div>
                         <span id="lblSubModalFac_${uid}_${p.idx}" style="font-size:0.82em; font-weight:700; color:#1e3a8a; min-width:85px; text-align:right;">$0</span>
@@ -6922,6 +7035,19 @@
             recalcularPreviewIgualarFactura(uid);
         }
 
+        function actualizarPrecioModalIgualarFactura(uid, idx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov || !Array.isArray(nov.detalleSheets) || !nov.detalleSheets[idx]) return;
+            const d = nov.detalleSheets[idx];
+            const sel = document.getElementById(`selMatModalFac_${uid}_${idx}`);
+            const inpPre = document.getElementById(`inpPreModalFac_${uid}_${idx}`);
+            if (sel && inpPre) {
+                const prRef = obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, sel.value);
+                if (prRef > 0) inpPre.value = Math.round(prRef);
+            }
+            recalcularPreviewIgualarFactura(uid);
+        }
+
         function recalcularPreviewIgualarFactura(uid) {
             const nov = mapaNovedadesPorUid[uid];
             if (!nov) return;
@@ -6934,6 +7060,7 @@
                 const chk = document.getElementById(`chkKeepModalFac_${uid}_${idx}`);
                 const sel = document.getElementById(`selMatModalFac_${uid}_${idx}`);
                 const inp = document.getElementById(`inpKgModalFac_${uid}_${idx}`);
+                const inpPre = document.getElementById(`inpPreModalFac_${uid}_${idx}`);
                 const rowDiv = document.getElementById(`rowModalFac_${uid}_${idx}`);
                 const lblAcc = document.getElementById(`lblAccionModalFac_${uid}_${idx}`);
                 const lblSub = document.getElementById(`lblSubModalFac_${uid}_${idx}`);
@@ -6941,9 +7068,12 @@
                 const keep = chk ? chk.checked : true;
                 const mat = sel ? sel.value : d.materia;
                 const kg = inp ? (parseFloat(inp.value) || 0) : (Number(d.kg) || 0);
-                const pr = (mat === d.materia && Number(d.precio) > 0)
-                    ? Number(d.precio)
-                    : obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, mat);
+                const prInp = inpPre ? Math.round(parseFloat(inpPre.value) || 0) : 0;
+                const pr = prInp > 0
+                    ? prInp
+                    : ((mat === d.materia && Number(d.precio) > 0)
+                        ? Number(d.precio)
+                        : obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, mat));
                 const sub = keep ? Math.round(kg * pr) : 0;
 
                 if (keep) sumNuevo += sub;
@@ -6958,6 +7088,7 @@
                     lblAcc.parentElement.style.color = keep ? '#0f172a' : '#b91c1c';
                 }
                 if (inp) inp.disabled = !keep;
+                if (inpPre) inpPre.disabled = !keep;
                 if (sel) sel.disabled = !keep;
                 if (lblSub) {
                     lblSub.innerText = keep ? `$${sub.toLocaleString('es-CO')} ($${pr.toLocaleString('es-CO')})` : 'Se eliminará';
@@ -6988,14 +7119,18 @@
                 const chk = document.getElementById(`chkKeepModalFac_${uid}_${idx}`);
                 const sel = document.getElementById(`selMatModalFac_${uid}_${idx}`);
                 const inp = document.getElementById(`inpKgModalFac_${uid}_${idx}`);
+                const inpPre = document.getElementById(`inpPreModalFac_${uid}_${idx}`);
                 if (idx === targetIdx && chk && !chk.checked) chk.checked = true;
                 const keep = chk ? chk.checked : true;
                 if (!keep) return;
                 const mat = sel ? sel.value : d.materia;
                 const kg = inp ? (parseFloat(inp.value) || 0) : (Number(d.kg) || 0);
-                const pr = (mat === d.materia && Number(d.precio) > 0)
-                    ? Number(d.precio)
-                    : obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, mat);
+                const prInp = inpPre ? Math.round(parseFloat(inpPre.value) || 0) : 0;
+                const pr = prInp > 0
+                    ? prInp
+                    : ((mat === d.materia && Number(d.precio) > 0)
+                        ? Number(d.precio)
+                        : obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, mat));
                 if (idx === targetIdx) targetPr = pr;
                 else sumOtros += Math.round(kg * pr);
             });
@@ -7045,8 +7180,11 @@
                 }
 
                 if (d.id) idsConservados.add(d.id);
+                const inpPreModal = document.getElementById(`inpPreModalFac_${uid}_${idx}`);
+                const prNuevo = inpPreModal ? Math.round(parseFloat(inpPreModal.value) || 0) : Math.round(Number(d.precio) || 0);
                 const cambioMat = matNueva.toUpperCase().trim() !== String(d.materia || '').toUpperCase().trim();
                 const cambioKg = Math.abs(kgNuevo - (Number(d.kg) || 0)) >= 0.01;
+                const cambioPr = prNuevo > 0 && Math.abs(prNuevo - (Number(d.precio) || 0)) >= 1;
 
                 if (cambioMat) {
                     opsAjusteOReclasif.push({
@@ -7061,9 +7199,10 @@
                         productoNuevo: matNueva,
                         kilos: kgNuevo,
                         kilosSistema: Number(d.kg) || 0,
+                        precio: prNuevo,
                         factura: nov.facturaDoc || ''
                     });
-                } else if (cambioKg) {
+                } else if (cambioKg || cambioPr) {
                     opsAjusteOReclasif.push({
                         _uid: `${uid}_mf_adj_${idx}`,
                         tipoNovedad: 'DESVIACION',
@@ -7076,6 +7215,7 @@
                         kilosProveedor: kgNuevo,
                         kilosSistema: Number(d.kg) || 0,
                         diffKilos: (Number(d.kg) || 0) - kgNuevo,
+                        precio: prNuevo,
                         factura: nov.facturaDoc || ''
                     });
                 }
@@ -7379,15 +7519,17 @@
                     });
                 } else if (nov.tipoNovedad === 'DESVIACION') {
                     const kgTarget = Number(det.kgNuevo !== undefined ? det.kgNuevo : nov.kilosProveedor);
+                    const precioTarget = Number(det.precio !== undefined && det.precio !== '' ? det.precio : (!nov.forzarTarifaOficial && nov.precio > 0 ? nov.precio : 0));
                     const idxDesv = buscarIndiceLocal(det.id || nov.id, nov.producto, nov, nov.kilosSistema);
                     if (idxDesv !== -1) {
                         const recExistente = rawData[idxDesv];
                         recExistente.KG = kgTarget;
-                        if (recExistente.PRECIO > 0) recExistente.VALOR = kgTarget * recExistente.PRECIO;
+                        if (precioTarget > 0) recExistente.PRECIO = precioTarget;
+                        if ((recExistente.PRECIO || 0) > 0) recExistente.VALOR = kgTarget * recExistente.PRECIO;
                     }
                 } else if (nov.tipoNovedad === 'RECLASIFICAR') {
                     const prodNuevo = homologarMateriaCliente(det.productoNuevo || nov.productoNuevo);
-                    const precioFinal = Number(det.precio !== undefined && det.precio !== '' ? det.precio : (det.nuevoPrecio || 0));
+                    const precioFinal = Number(det.precio !== undefined && det.precio !== '' ? det.precio : (det.nuevoPrecio || (!nov.forzarTarifaOficial && nov.precio > 0 ? nov.precio : 0)));
                     const kgFinal = Number(det.kg !== undefined && det.kg !== '' ? det.kg : (nov.kilos || 0));
                     const idxRec = buscarIndiceLocal(det.id || nov.id, nov.productoAnterior || nov.producto, nov, nov.kilosSistema);
                     if (idxRec !== -1) {
@@ -7397,6 +7539,24 @@
                         const precioUsado = precioFinal > 0 ? precioFinal : (Number(recExistente.PRECIO) || 0);
                         if (precioFinal > 0) recExistente.PRECIO = precioFinal;
                         if (precioUsado > 0) recExistente.VALOR = (Number(recExistente.KG) || 0) * precioUsado;
+                    }
+                } else if (nov.tipoNovedad === 'CONFIRMAR_REAL' || nov.tipoNovedad === 'REVERTIR_REAL') {
+                    const idxReal = buscarIndiceLocal(det.id || nov.id, nov.producto || nov.materia, nov, nov.kilosSistema);
+                    if (idxReal !== -1) {
+                        const recReal = rawData[idxReal];
+                        if (det.observaciones !== undefined) {
+                            recReal.OBSERVACIONES = det.observaciones;
+                        } else if (nov.tipoNovedad === 'CONFIRMAR_REAL') {
+                            const prevO = String(recReal.OBSERVACIONES || '').trim();
+                            if (!/\[VALIDADO_REAL\]/i.test(prevO)) {
+                                recReal.OBSERVACIONES = prevO ? (prevO + ' | [VALIDADO_REAL] Recolección real confirmada') : '[VALIDADO_REAL] Recolección real confirmada';
+                            }
+                        } else {
+                            recReal.OBSERVACIONES = String(recReal.OBSERVACIONES || '')
+                                .replace(/\s*\|\s*\[VALIDADO_REAL\][^|]*/gi, '')
+                                .replace(/\[VALIDADO_REAL\][^|]*(\s*\|\s*)?/gi, '')
+                                .trim();
+                        }
                     }
                 } else if (nov.tipoNovedad === 'ELIMINAR' || nov.tipoNovedad === 'ELIMINAR_SOBRANTE') {
                     const targetProd = nov.producto || nov.materia;
@@ -8212,6 +8372,12 @@
                             estado: '🟢 Conciliada por Factura',
                             obs: `Factura ${doc.facturaRaw} cuadrada en ${sucursalResuelta} (${matchG.totalKg.toLocaleString('es-CO', { maximumFractionDigits: 1 })} Kg)${notaDigitado}.`
                         });
+                    } else if (esGrupoValidadoReal(matchG.detalle)) {
+                        exactosFac.push(crearObjetoNovedad('VALIDADO_REAL', {
+                            ...objBase,
+                            estado: '🟢 Validado Real (Error Prov.)',
+                            obs: `Recolección real confirmada en Sheets (${sucursalResuelta} · ${desglose}). Proveedor liquidó valor distinto (${deltaVal > 0 ? '+' : ''}$${Math.round(deltaVal).toLocaleString('es-CO')}).`
+                        }));
                     } else if (digCuadraExacto) {
                         desviacionesFac.push(crearObjetoNovedad('DESVIACION', {
                             ...objBase,
@@ -8396,7 +8562,8 @@
                     const valSis = g.valorSistema > 0 ? g.valorSistema : g.valorFacturaDigitado;
                     const sucursalResuelta = [...g.puntosSet].join(' + ');
                     const desglose = formatDesgloseSheets(g.detalle);
-                    sobrantesFac.push(crearObjetoNovedad('SOBRANTE', {
+                    const validadoReal = esGrupoValidadoReal(g.detalle);
+                    const objF4 = crearObjetoNovedad(validadoReal ? 'VALIDADO_REAL' : 'SOBRANTE', {
                         dia: g.dia,
                         sortKey: g.sortKey,
                         fecha: g.fecha,
@@ -8421,16 +8588,21 @@
                         proveedor: g.proveedor || nombreProveedorDisplay,
                         id: g.detalle[0] ? g.detalle[0].id : '',
                         filasSistema: g.detalle,
-                        estado: '🔵 Sobrante en Plataforma',
-                        obs: `Factura ${g.facRaw} registrada en Sheets (${sucursalResuelta} · ${desglose}), pero no aparece cobrada en la relación del proveedor.`
-                    }));
+                        estado: validadoReal ? '🟢 Validado Real (Error Prov.)' : '🔵 Sobrante en Plataforma',
+                        obs: validadoReal
+                            ? `Recolección real confirmada en Sheets (${sucursalResuelta} · ${desglose}). Proveedor la omitió o cobró con otro precio/número.`
+                            : `Factura ${g.facRaw} registrada en Sheets (${sucursalResuelta} · ${desglose}), pero no aparece cobrada en la relación del proveedor.`
+                    });
+                    if (validadoReal) exactosFac.push(objF4);
+                    else sobrantesFac.push(objF4);
                 });
 
                 Object.values(sheetsSinFactura).forEach(g => {
                     if (sfConsumidasSheets.has(g.sfKey)) return;
                     const valSis = g.valorSistema > 0 ? g.valorSistema : g.valorFacturaDigitado;
                     const desglose = formatDesgloseSheets(g.detalle);
-                    sobrantesFac.push(crearObjetoNovedad('SOBRANTE', {
+                    const validadoRealSf = esGrupoValidadoReal(g.detalle);
+                    const objSf4 = crearObjetoNovedad(validadoRealSf ? 'VALIDADO_REAL' : 'SOBRANTE', {
                         dia: g.dia,
                         sortKey: g.sortKey,
                         fecha: g.fecha,
@@ -8455,9 +8627,13 @@
                         proveedor: g.proveedor || nombreProveedorDisplay,
                         id: g.detalle[0] ? g.detalle[0].id : '',
                         filasSistema: g.detalle,
-                        estado: '🔵 Sobrante en Plataforma',
-                        obs: `Recolección sin N° de factura registrada en Sheets (${g.punto} · ${desglose}), no coincide con ninguna factura cobrada.`
-                    }));
+                        estado: validadoRealSf ? '🟢 Validado Real (Error Prov.)' : '🔵 Sobrante en Plataforma',
+                        obs: validadoRealSf
+                            ? `Recolección real confirmada en Sheets (${g.punto} · ${desglose}). Proveedor la omitió o cobró con otro precio.`
+                            : `Recolección sin N° de factura registrada en Sheets (${g.punto} · ${desglose}), no coincide con ninguna factura cobrada.`
+                    });
+                    if (validadoRealSf) exactosFac.push(objSf4);
+                    else sobrantesFac.push(objSf4);
                 });
 
                 const sortFac = (a, b) => (a.sortKey - b.sortKey) || String(a.facturaDoc || '').localeCompare(String(b.facturaDoc || ''), 'es');
@@ -8796,7 +8972,8 @@
                     conductor: r.CONDUCTOR || '',
                     proveedor: r.PROVEEDOR || '',
                     fecha: r.FECHA || dInfo.fechaStr,
-                    precio: pDia || 0
+                    precio: pDia || 0,
+                    observaciones: r.OBSERVACIONES || ''
                 });
             });
 
@@ -9195,6 +9372,24 @@
                             estado: '🟢 Conciliado Exacto',
                             obs: 'Cuadre exacto dentro de la tolerancia de báscula.'
                         });
+                    } else if (esGrupoValidadoReal(filasElegidas)) {
+                        exactos.push(crearObjetoNovedad('VALIDADO_REAL', {
+                            dia: item.dia, sortKey: item.sortKey, fecha: item.fecha, producto: item.producto,
+                            kg_proveedor: item.kg_proveedor, kg_recoleccion: kgRec,
+                            delta_kg: deltaKg, precio_unit: precio,
+                            valor_proveedor: valProv, valor_recoleccion: kgRec * precio,
+                            delta_valor: deltaVal,
+                            puntoDoc: puntoElegido,
+                            facturaDoc: item.facturaDoc || '',
+                            estado: '🟢 Validado Real (Error Prov.)',
+                            obs: `Recolección real confirmada en Sheets (${deltaKg > 0 ? '+' : ''}${deltaKg.toFixed(1)} Kg respecto al proveedor).`,
+                            id: idElegido,
+                            filasSistema: filasElegidas,
+                            rKey: key,
+                            ruta: rutaElegida,
+                            conductor: conductorElegido,
+                            proveedor: nombreProveedorDisplay
+                        }));
                     } else {
                         const nov = crearObjetoNovedad('DESVIACION', {
                             dia: item.dia, sortKey: item.sortKey, fecha: item.fecha, producto: item.producto,
@@ -9387,15 +9582,19 @@
                     gruposSucSob.forEach(g => {
                         if (g.kg <= 0.01) return;
                         const precio = g.precio || recPreciosDia[rKey] || preciosExcelGlobal[rProd] || preciosPlataforma[rProd] || 0;
-                        const novSob = crearObjetoNovedad('SOBRANTE', {
+                        const valRealM = esGrupoValidadoReal(g.filas);
+                        const novSob = crearObjetoNovedad(valRealM ? 'VALIDADO_REAL' : 'SOBRANTE', {
                             dia: dInfo.dia, sortKey: dInfo.sortKey, fecha: rFecha, producto: rProd,
                             kg_proveedor: 0, kg_recoleccion: g.kg,
                             delta_kg: g.kg, precio_unit: precio,
                             valor_proveedor: 0, valor_recoleccion: g.kg * precio,
-                            delta_valor: g.kg * precio, estado: '🔵 Sobrante en Plataforma',
+                            delta_valor: g.kg * precio,
+                            estado: valRealM ? '🟢 Validado Real (Error Prov.)' : '🔵 Sobrante en Plataforma',
                             puntoDoc: g.punto || sucursalActivaLabel || autoInfo.docPunto || '',
                             facturaDoc: '',
-                            obs: 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
+                            obs: valRealM
+                                ? 'Recolección real confirmada por auditoría (proveedor la omitió o cobró con otro precio).'
+                                : 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
                             id: g.id || '',
                             filasSistema: g.filas,
                             rKey: rKey,
@@ -9403,29 +9602,36 @@
                             conductor: g.conductor || '',
                             proveedor: g.proveedor || nombreProveedorDisplay
                         });
-                        sobrantes.push(novSob);
+                        if (valRealM) exactos.push(novSob);
+                        else sobrantes.push(novSob);
                     });
                 } else {
                     const kgRec = recAgrupado[rKey];
                     if (kgRec <= 0.01) continue;
                     const precio = recPreciosDia[rKey] || preciosExcelGlobal[rProd] || preciosPlataforma[rProd] || 0;
-                    const novSob = crearObjetoNovedad('SOBRANTE', {
+                    const filasFb = (recMeta[rKey] && Array.isArray(recMeta[rKey].filas)) ? recMeta[rKey].filas : [];
+                    const valRealFb = esGrupoValidadoReal(filasFb);
+                    const novSob = crearObjetoNovedad(valRealFb ? 'VALIDADO_REAL' : 'SOBRANTE', {
                         dia: dInfo.dia, sortKey: dInfo.sortKey, fecha: rFecha, producto: rProd,
                         kg_proveedor: 0, kg_recoleccion: kgRec,
                         delta_kg: kgRec, precio_unit: precio,
                         valor_proveedor: 0, valor_recoleccion: kgRec * precio,
-                        delta_valor: kgRec * precio, estado: '🔵 Sobrante en Plataforma',
+                        delta_valor: kgRec * precio,
+                        estado: valRealFb ? '🟢 Validado Real (Error Prov.)' : '🔵 Sobrante en Plataforma',
                         puntoDoc: (recMeta[rKey] ? recMeta[rKey].punto : '') || sucursalActivaLabel || autoInfo.docPunto || '',
                         facturaDoc: '',
-                        obs: 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
+                        obs: valRealFb
+                            ? 'Recolección real confirmada por auditoría (proveedor la omitió o cobró con otro precio).'
+                            : 'Registrado en recolecciones pero no aparece cobrado en el Excel del proveedor.',
                         id: (recMeta[rKey] ? recMeta[rKey].id : '') || '',
-                        filasSistema: (recMeta[rKey] && Array.isArray(recMeta[rKey].filas)) ? recMeta[rKey].filas : [],
+                        filasSistema: filasFb,
                         rKey: rKey,
                         ruta: (recMeta[rKey] ? recMeta[rKey].ruta : '') || '',
                         conductor: (recMeta[rKey] ? recMeta[rKey].conductor : '') || '',
                         proveedor: (recMeta[rKey] ? recMeta[rKey].proveedor : '') || nombreProveedorDisplay
                     });
-                    sobrantes.push(novSob);
+                    if (valRealFb) exactos.push(novSob);
+                    else sobrantes.push(novSob);
                 }
             }
 
@@ -9585,7 +9791,7 @@
                     };
                 }
                 const rowObj = mapPorFecha[fKey];
-                if (it._uid && (it.tipoNovedad === 'FALTANTE' || it.tipoNovedad === 'DESVIACION' || it.tipoNovedad === 'SOBRANTE')) {
+                if (it._uid && (it.tipoNovedad === 'FALTANTE' || it.tipoNovedad === 'DESVIACION' || it.tipoNovedad === 'SOBRANTE' || it.tipoNovedad === 'VALIDADO_REAL')) {
                     if (!rowObj.novedades.some(n => n._uid === it._uid)) {
                         rowObj.novedades.push(it);
                     }
@@ -9706,7 +9912,7 @@
                     totDiff += vDiff;
 
                     let bgRow = '#ffffff';
-                    if ((it.estado || '').includes('Conciliada')) bgRow = '#f0fdf4';
+                    if ((it.estado || '').includes('Conciliada') || (it.estado || '').includes('Validado Real')) bgRow = '#f0fdf4';
                     else if (it.tipoNovedad === 'DESVIACION' || (it.estado || '').includes('Desviación') || (it.estado || '').includes('Revisar') || (it.estado || '').includes('Factura Cuadrada')) bgRow = '#fffbeb';
                     else if (it.tipoNovedad === 'FALTANTE' || (it.estado || '').includes('Pendiente')) bgRow = '#fff7ed';
                     else if (it.tipoNovedad === 'SOBRANTE' || (it.estado || '').includes('Sobrante')) bgRow = '#eff6ff';
@@ -9725,7 +9931,7 @@
                         ? `<div style="font-size:0.76em; color:#b91c1c; font-weight:700; margin-top:2px;">⚠️ Posible doble captura (${it.cantRegistrosId || 2} registros ID)</div>`
                         : '';
 
-                    // Construir botones interactivos de corrección directa en Sheets (v1.9.20)
+                    // Construir botones interactivos de corrección directa en Sheets (v1.9.21)
                     let accionesFacHtml = '';
                     if (it._uid) {
                         const detalles = Array.isArray(it.detalleSheets) ? it.detalleSheets : [];
@@ -9771,18 +9977,20 @@
                             const lineasHtml = detalles.map((det, idx) => {
                                 const opcionesProd = [det.materia, ...CATALOGO_PRODUCTOS_OFICIALES.filter(m => m !== det.materia)]
                                     .map(m => `<option value="${m}" ${m === det.materia ? 'selected' : ''}>${m}</option>`).join('');
+                                const prLineaAct = Math.round(Number(det.precio) > 0 ? Number(det.precio) : obtenerPrecioReferenciaModoFactura(det.proveedor || it.proveedor, det.punto || it.puntoDoc, det.materia));
                                 return `
                                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px;">
                                         <span style="font-size:0.75em; color:#64748b; font-family:monospace;" title="${escapeHtml(det.id || '')}">${escapeHtml(det.punto || '')} [${escapeHtml((det.id || '').slice(-8))}]</span>
-                                        <select id="selProdDet_${it._uid}_${idx}" onchange="actualizarPreviewLineaDetalleFac('${it._uid}')" style="padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; background:#fff; font-weight:600;">
+                                        <select id="selProdDet_${it._uid}_${idx}" onchange="actualizarPrecioSugeridoLineaFac('${it._uid}', ${idx})" style="padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; background:#fff; font-weight:600;">
                                             ${opcionesProd}
                                         </select>
                                         <div style="display:inline-flex; align-items:center; gap:4px;">
-                                            <input type="number" step="0.1" min="0" id="inpKgDet_${it._uid}_${idx}" value="${det.kg}" oninput="actualizarPreviewLineaDetalleFac('${it._uid}')" style="width:70px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
-                                            <span style="font-size:0.76em; color:#475569;">Kg ($${Math.round(det.precio || 0).toLocaleString('es-CO')})</span>
+                                            <input type="number" step="0.1" min="0" id="inpKgDet_${it._uid}_${idx}" value="${det.kg}" oninput="actualizarPreviewLineaDetalleFac('${it._uid}')" style="width:68px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                                            <span style="font-size:0.75em; color:#475569;">Kg × $</span>
+                                            <input type="number" step="1" min="0" id="inpPreDet_${it._uid}_${idx}" value="${prLineaAct}" oninput="actualizarPreviewLineaDetalleFac('${it._uid}')" title="Precio unitario ($/Kg)" style="width:66px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:600;">
                                         </div>
                                         <div style="display:inline-flex; align-items:center; gap:4px;">
-                                            <button type="button" onclick="guardarEdicionLineaFactura('${it._uid}', ${idx}, false)" style="background:#1d4ed8; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Guardar materia y/o kilos en Google Sheets">✓ Guardar</button>
+                                            <button type="button" onclick="guardarEdicionLineaFactura('${it._uid}', ${idx}, false)" style="background:#1d4ed8; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Guardar materia, kilos y/o precio en Google Sheets">✓ Guardar</button>
                                             <button type="button" onclick="guardarEdicionLineaFactura('${it._uid}', ${idx}, true)" style="background:#0d9488; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Recalcular precio unitario con la hoja oficial Tarifas">💲 Tarifa</button>
                                             <button type="button" onclick="eliminarLineaIndividualFactura('${it._uid}', ${idx})" style="background:#dc2626; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Eliminar únicamente esta línea en Google Sheets">🗑️</button>
                                         </div>
@@ -9819,6 +10027,9 @@
                                         <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="togglePanelDetalleFactura('${it._uid}')" style="background:#2563eb; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
                                             <span>🔄 Reclasificar</span>
                                         </button>
+                                        <button type="button" class="btn-accion-novedad btn-accion-confirmar-real" onclick="confirmarRecoleccionRealEnSheets('${it._uid}', false)" style="background:#059669; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;" title="Nuestra recolección SÍ es real (el proveedor liquidó otro valor por error)">
+                                            <span>✅ Es Real (Error Prov.)</span>
+                                        </button>
                                         <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarGrupoFactura('${it._uid}')" style="background:#dc2626; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
                                             <span>🗑️ Eliminar</span>
                                         </button>
@@ -9830,6 +10041,9 @@
                             accionesFacHtml = `
                                 <div style="margin-top:6px; padding:6px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px;">
                                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-accion-novedad btn-accion-confirmar-real" onclick="confirmarRecoleccionRealEnSheets('${it._uid}', false)" style="background:#059669; color:#ffffff; border:none; padding:4px 9px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;" title="Confirmar que la recolección SÍ es real aunque el proveedor la omitió o cobró con otro precio">
+                                            <span>✅ Confirmar Real (Error Prov.)</span>
+                                        </button>
                                         <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="togglePanelDetalleFactura('${it._uid}')" style="background:#2563eb; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
                                             <span>🔄 Reclasificar</span>
                                         </button>
@@ -9838,6 +10052,14 @@
                                         </button>
                                     </div>
                                     ${construirPanelEdicionLineas()}
+                                </div>
+                            `;
+                        } else if (it.tipoNovedad === 'VALIDADO_REAL') {
+                            accionesFacHtml = `
+                                <div style="margin-top:5px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <button type="button" onclick="confirmarRecoleccionRealEnSheets('${it._uid}', true)" style="background:#64748b; color:#ffffff; border:none; padding:3px 8px; border-radius:5px; font-size:0.76em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px;" title="Deshacer confirmación y volver a auditar como pendiente/sobrante">
+                                        <span>↩️ Revertir Validación</span>
+                                    </button>
                                 </div>
                             `;
                         } else if (it.tipoNovedad === 'FALTANTE') {
@@ -10045,16 +10267,17 @@
                                 return `
                                     <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px;">
                                         <span style="font-size:0.74em; color:#64748b; font-family:monospace;" title="${escapeHtml(det.id || 'Sin ID')}">${escapeHtml(det.punto || nov.puntoDoc || 'General')} ${det.id ? `[${escapeHtml(String(det.id).slice(-8))}]` : '[s/ID]'}</span>
-                                        <select id="selMatRow_${nov._uid}_${idx}" onchange="actualizarPreviewEdicionMatriz('${nov._uid}')" style="padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; background:#fff; font-weight:600;">
+                                        <select id="selMatRow_${nov._uid}_${idx}" onchange="actualizarPrecioSugeridoLineaMatriz('${nov._uid}', ${idx})" style="padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; background:#fff; font-weight:600;">
                                             ${optsProdHtml}
                                         </select>
                                         <div style="display:inline-flex; align-items:center; gap:4px;">
-                                            <input type="number" step="0.1" min="0" id="inpKgRow_${nov._uid}_${idx}" value="${det.kg}" oninput="actualizarPreviewEdicionMatriz('${nov._uid}')" style="width:72px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
-                                            <span style="font-size:0.75em; color:#475569;">Kg${prMostrar > 0 ? ` ($${Math.round(prMostrar).toLocaleString('es-CO')})` : ''}</span>
+                                            <input type="number" step="0.1" min="0" id="inpKgRow_${nov._uid}_${idx}" value="${det.kg}" oninput="actualizarPreviewEdicionMatriz('${nov._uid}')" style="width:68px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                                            <span style="font-size:0.75em; color:#475569;">Kg × $</span>
+                                            <input type="number" step="1" min="0" id="inpPreRow_${nov._uid}_${idx}" value="${Math.round(prMostrar || 0)}" oninput="actualizarPreviewEdicionMatriz('${nov._uid}')" title="Precio unitario ($/Kg)" style="width:66px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:600;">
                                         </div>
                                         <div style="display:inline-flex; align-items:center; gap:4px;">
                                             ${btnCuadrarHtml}
-                                            <button type="button" onclick="guardarEdicionLineaMatriz('${nov._uid}', ${idx}, false)" style="background:#1d4ed8; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Guardar cambio de Materia y/o Kilos en Google Sheets">✓ Guardar</button>
+                                            <button type="button" onclick="guardarEdicionLineaMatriz('${nov._uid}', ${idx}, false)" style="background:#1d4ed8; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Guardar cambio de Materia, Kilos y/o Precio en Google Sheets">✓ Guardar</button>
                                             <button type="button" onclick="guardarEdicionLineaMatriz('${nov._uid}', ${idx}, true)" style="background:#0d9488; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Recalcular precio unitario oficial desde la hoja Tarifas en Sheets">💲 Tarifa</button>
                                             <button type="button" onclick="eliminarLineaIndividualMatriz('${nov._uid}', ${idx})" style="background:#dc2626; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Eliminar únicamente esta fila en Google Sheets">🗑️</button>
                                         </div>
@@ -10147,7 +10370,10 @@
                                         <span style="color: #1d4ed8; font-weight: 700; font-size: 0.84em;">🔵 Sobrante: ${(nov.kilosSistema || nov.kg || 0).toLocaleString('es-CO')} Kg ${nov.producto} (no cobrado)</span>
                                         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                                             ${btnSmartMatchHtml}
-                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar materia, kilos, fecha, sede o tarifa en Google Sheets">
+                                            <button type="button" class="btn-accion-novedad btn-accion-confirmar-real" onclick="confirmarRecoleccionRealEnSheets('${nov._uid}', false)" style="background: #059669; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Confirmar que esta recolección SÍ es real (proveedor omitió o cobró con error)">
+                                                <span>✅ Confirmar Real</span>
+                                            </button>
+                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar materia, kilos, precio, fecha o sede en Google Sheets">
                                                 <span>🔄 Reclasificar</span>
                                             </button>
                                             <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarNovedadInmediata('${nov._uid}')" style="background: #dc2626; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Eliminar este registro erróneo de Google Sheets">
@@ -10156,6 +10382,15 @@
                                         </div>
                                     </div>
                                     ${construirEditorLineasMatriz()}
+                                </div>
+                            `;
+                        } else if (nov.tipoNovedad === 'VALIDADO_REAL') {
+                            accionesNovedadesHtml += `
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 5px; padding: 5px 8px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px;">
+                                    <span style="color: #166534; font-weight: 700; font-size: 0.82em;">🟢 Validado Real (${nov.producto}: ${(nov.kilosSistema || 0).toLocaleString('es-CO')} Kg · Error Prov.)</span>
+                                    <button type="button" onclick="confirmarRecoleccionRealEnSheets('${nov._uid}', true)" style="background: #64748b; color: #ffffff; border: none; padding: 3px 8px; border-radius: 4px; font-size: 0.76em; font-weight: 700; cursor: pointer;">
+                                        ↩️ Revertir Validación
+                                    </button>
                                 </div>
                             `;
                         } else {
@@ -10168,7 +10403,10 @@
                                             <button type="button" class="btn-accion-novedad btn-accion-ajustar" onclick="confirmarYAplicarNovedadIndividual('${nov._uid}')" style="background: #d97706; color: #ffffff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap; transition: transform 0.1s;" onmousedown="this.style.transform='scale(0.96)'" onmouseup="this.style.transform='none'">
                                                 <span>⚖️ Igualar a Proveedor</span>
                                             </button>
-                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar materia, kilos, fecha, sede o tarifa en Google Sheets">
+                                            <button type="button" class="btn-accion-novedad btn-accion-confirmar-real" onclick="confirmarRecoleccionRealEnSheets('${nov._uid}', false)" style="background: #059669; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Nuestra recolección SÍ es real (el proveedor liquidó con error)">
+                                                <span>✅ Es Real</span>
+                                            </button>
+                                            <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="toggleSelectorReclasificar('${nov._uid}')" style="background: #2563eb; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Editar materia, kilos, precio, fecha o sede en Google Sheets">
                                                 <span>🔄 Reclasificar</span>
                                             </button>
                                             <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarNovedadInmediata('${nov._uid}')" style="background: #dc2626; color: #ffffff; border: none; padding: 4px 8px; border-radius: 5px; font-size: 0.80em; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); white-space: nowrap;" title="Eliminar este registro de Google Sheets">

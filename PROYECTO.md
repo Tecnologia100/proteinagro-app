@@ -1250,3 +1250,10 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
 - **Moneda Sin Truncamiento (`$24.000` ➔ `24000`):** `obtenerRecoleccionesHttp` en `Code.gs` y `procesarTablaGviz` / `procesarRecoleccionesWebhook` en `CONCILIADOR.html` usan `parsePrecioMoneda()` / `parseMonedaTextoCliente()` sobre precios, valores y `VALOR_FACTURA`.
 - **Resolución Completa de `🔵 Sobrantes`:** Prellenado seguro de `inpValFac_`, selector de vinculación unificado (`🟠 Pendientes` + `🟡 Desviaciones`), edición directa de **Fecha / Sede** (`guardarFechaYSucursalGrupoFactura`), banner orientador y búsqueda unificada `buscarFilaObjetivoConciliacion()` en `Code.gs`.
 - **QA:** `test_reclasificar_sobrante_v1920.js` (`6/6 PASS`), `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), salida `0`.
+
+---
+
+### 58. Precio Unitario Editable por Línea y Confirmación "Es Real (Error Prov.)" (`CONCILIADOR.html v1.9.21` & `Code.gs` - 01/12/2026)
+- **Precio Unitario Editable (`$/Kg`):** Inputs numéricos editables por línea en Modo Factura (`inpPreDet_`), Modal `Igualar a Proveedor` (`inpPreModalFac_`) y Modo Matriz (`inpPreRow_`), con soporte directo en `Code.gs` (`DESVIACION` / `RECLASIFICAR`) sin alterar Kilos cuando solo cambia el precio.
+- **Confirmación Idempotente de Recolección Real (`✅ Confirmar Real (Error Prov.)`):** Disponible en *Sobrantes* y *Desviaciones* (Factura y Matriz); guarda `[VALIDADO_REAL]` en `Observaciones` vía `CONFIRMAR_REAL` / `REVERTIR_REAL` sin alterar Kg ni tarifas y mueve el ítem a **`🟢 Validado Real (Error Prov.)`** en `Conciliados` (con botón `↩️ Revertir Validación`).
+- **QA:** `test_real_and_price_v1921.js` (`6/6 PASS`) + regresiones `v1.9.18`–`v1.9.20` (`21/21 PASS`), salida `0`.
