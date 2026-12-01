@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Materias y Proveedores - v1.9.17</title>
+    <title>Dashboard de Materias y Proveedores - v1.9.18</title>
     <!-- Librerías para exportación avanzada con estilos (ExcelJS y FileSaver) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -465,7 +465,7 @@
         <div style="display: flex; align-items: center; gap: 12px;">
             <span style="font-size: 1.25em;">⚖️</span>
             <span style="color: #38bdf8; font-weight: 800; letter-spacing: 0.5px; font-size: 1.05em;">CONCILIADOR UNIVERSAL PROTEINAGRO</span>
-            <span style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9em; box-shadow: 0 1px 4px rgba(16,185,129,0.4); border: 1px solid rgba(255,255,255,0.3);">VERSIÓN 1.9.17</span>
+            <span style="background: #10b981; color: #ffffff; padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.9em; box-shadow: 0 1px 4px rgba(16,185,129,0.4); border: 1px solid rgba(255,255,255,0.3);">VERSIÓN 1.9.18</span>
         </div>
         <div style="font-size: 0.88em; color: #94a3b8; display: flex; align-items: center; gap: 14px;">
             <span>🛡️ Modo Anti-Filtros (Bypass SQL)</span>
@@ -479,7 +479,7 @@
         <div class="header-top">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h1>Resumen de Materias y Proveedores</h1>
-                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.17 · Modo Anti-Filtros</span>
+                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.18 · Modo Anti-Filtros</span>
             </div>
             <a href="https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit" target="_blank" class="btn-sheet-link" title="Abrir la base de datos en Google Sheets">
                 📊 Abrir Hoja en Sheets ↗
@@ -592,7 +592,7 @@
             <footer style="text-align: center; padding: 20px 10px; color: #64748b; font-size: 0.85em; font-weight: 500; border-top: 1px solid #e2e8f0; margin-top: 30px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <div>🌿 ProteinAgro &copy; 2026 · Sistema Matriz de Conciliación y Auditoría Universal</div>
                 <div style="display: inline-flex; align-items: center; gap: 8px;">
-                    <span style="background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.9em;">Versión 1.9.17</span>
+                    <span style="background: #e2e8f0; color: #334155; padding: 3px 9px; border-radius: 6px; font-weight: 700; font-size: 0.9em;">Versión 1.9.18</span>
                     <span style="color: #10b981; font-weight: 700;">● Modo Anti-Filtros Activo</span>
                 </div>
             </footer>
@@ -602,7 +602,7 @@
     <div class="modal-overlay" id="modalConciliacion">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.17 · Modo Anti-Filtros</span></h2>
+                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.18 · Modo Anti-Filtros</span></h2>
                 <button class="modal-close-btn" onclick="cerrarModalConciliacion()" title="Cerrar ventana">✕</button>
             </div>
             <div class="modal-body">
@@ -1684,12 +1684,12 @@
             isLoading = false;
             if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualizar'; }
             const now = new Date();
-            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.17): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
+            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.18): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
         }
 
         async function fetchDataDirecto(btn) {
             if (cargaDatosCompletada && rawData && rawData.length > 500) return;
-            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.17)...', 'normal');
+            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.18)...', 'normal');
 
             const sheetId = '1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU';
             const exportTsvUrl = 'https:' + '/' + '/docs.google.com/spreadsheets/d/' + sheetId + '/export?format=tsv&sheet=Recolecciones&_t=' + Date.now();
@@ -1848,7 +1848,7 @@
                 btn.innerHTML = '⏳ Cargando...';
             }
             
-            updateStatus('Conectando directamente con Google Sheets (v1.9.17 · Modo Anti-Filtros)...', 'normal');
+            updateStatus('Conectando directamente con Google Sheets (v1.9.18 · Modo Anti-Filtros)...', 'normal');
 
             // 0. Sincronizar en paralelo el catálogo maestro desde Puntos_Rutas y pestaña Productos
             cargarCatalogoMaestroPuntosRutas();
@@ -5836,6 +5836,871 @@
             return await responseGet.json();
         }
 
+        // =========================================================================
+        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.18)
+        // Permite Igualar a Proveedor, Reclasificar, Editar Kg/N° Factura, Registrar
+        // Faltantes y Eliminar sin salir del Conciliador, sincronizando en vivo.
+        // =========================================================================
+        const TARIFAS_REF_FACTURA_CARIBE = {
+            'DESPERDICIO': 100,
+            'HUESO DE POLLO': 100,
+            'PIELES': 100,
+            'PULMON DE CERDO': 100,
+            'PIEL POLLO': 300,
+            'HUESO BLANCO': 350,
+            'HUESO DE CERDO': 350,
+            'SEBO EN RAMA': 1300,
+            'GORDANA': 2000
+        };
+
+        function obtenerPrecioReferenciaModoFactura(prov, punto, materia) {
+            const matNorm = homologarProductoUniversal(materia || '', '__BASE__') || String(materia || '').toUpperCase().trim();
+            if (!matNorm) return 100;
+            const esCaribe = /caribe/i.test(String(prov || ''));
+            if (esCaribe && TARIFAS_REF_FACTURA_CARIBE[matNorm]) {
+                return TARIFAS_REF_FACTURA_CARIBE[matNorm];
+            }
+            for (let i = (rawData ? rawData.length - 1 : -1); i >= 0; i--) {
+                const r = rawData[i];
+                if (!r) continue;
+                if (prov && !coincideProveedorConFiltro(r.PROVEEDOR, prov)) continue;
+                const rMat = homologarProductoUniversal(r.MATERIA || '', '__BASE__');
+                const p = Number(r.PRECIO) || 0;
+                if (rMat === matNorm && p > 0) return p;
+            }
+            return TARIFAS_REF_FACTURA_CARIBE[matNorm] || 100;
+        }
+
+        function obtenerSucursalesDisponiblesModoFactura(prov) {
+            const setS = new Set();
+            const fam = obtenerProveedorFamiliaBase(prov || 'Caribe') || 'Caribe';
+            (CATALOGO_SUCURSALES_POR_PROVEEDOR[fam] || []).forEach(s => { if (s) setS.add(s); });
+            (rawData || []).forEach(r => {
+                if (r && r.PUNTO && coincideProveedorConFiltro(r.PROVEEDOR, fam)) {
+                    setS.add(String(r.PUNTO).trim());
+                }
+            });
+            if (setS.size === 0) setS.add('General');
+            return [...setS].sort((a, b) => a.localeCompare(b, 'es'));
+        }
+
+        async function enviarUpdateRecoleccionASheets(idTarget, cambios = {}) {
+            const idClean = String(idTarget || '').trim();
+            if (!idClean) throw new Error('El registro no posee un ID válido en Google Sheets.');
+
+            const filasId = (rawData || []).filter(r => r && String(r.ID || '').trim() === idClean);
+            const fallback = Array.isArray(cambios.fallbackRows) ? cambios.fallbackRows : [];
+            const baseRows = filasId.length > 0 ? filasId : fallback;
+            if (baseRows.length === 0) {
+                throw new Error(`No se encontraron filas en memoria para el ID ${idClean}.`);
+            }
+
+            const first = baseRows[0];
+            const nuevoNumFac = cambios.numeroFactura !== undefined
+                ? String(cambios.numeroFactura).trim()
+                : String(first.NUMERO_FACTURA || first.numeroFactura || '').trim();
+            const nuevoValFac = cambios.valorFactura !== undefined
+                ? Math.round(Number(cambios.valorFactura) || 0)
+                : Math.round(Number(first.VALOR_FACTURA || first.valorFactura) || 0);
+
+            const productosPayload = baseRows.map(r => {
+                const matOrig = r.MATERIA || r.materia || '';
+                const kgOrig = Number(r.KG !== undefined ? r.KG : r.kg) || 0;
+                return { producto: matOrig, kilos: kgOrig };
+            });
+
+            const bodyObj = {
+                action: 'updateRecoleccion',
+                id: idClean,
+                fecha: '', // Cadena vacía para que Code.gs conserve el timestamp exacto d/M/yyyy HH:mm:ss
+                ruta: first.RUTA || first.ruta || '',
+                conductor: first.CONDUCTOR || first.conductor || '',
+                proveedor: first.PROVEEDOR || first.proveedor || currentProveedorDisplayName || 'Caribe',
+                sucursal: first.PUNTO || first.punto || '',
+                observaciones: first.OBSERVACIONES || first.observaciones || '',
+                numeroFactura: nuevoNumFac,
+                valorFactura: nuevoValFac > 0 ? nuevoValFac : '',
+                fotoFactura: first.FOTO_FACTURA || first.fotoFactura || '',
+                tipoSoporte: first.TIPO_SOPORTE || '',
+                fotoSoporte: first.FOTO_SOPORTE || '',
+                entregadoPor: first.ENTREGADO_POR || '',
+                productos: productosPayload
+            };
+
+            const payloadEnc = encodeURIComponent(JSON.stringify(bodyObj));
+            let resJson = null;
+
+            try {
+                const respPost = await fetch(GOOGLE_SHEETS_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `action=updateRecoleccion&payload=${payloadEnc}`
+                });
+                if (respPost && respPost.ok) {
+                    resJson = await respPost.json();
+                }
+            } catch (ePost) {
+                console.warn('POST updateRecoleccion falló, intentando GET:', ePost);
+            }
+
+            if (!resJson) {
+                const respGet = await fetch(`${GOOGLE_SHEETS_WEBHOOK_URL}?action=updateRecoleccion&payload=${payloadEnc}`);
+                if (!respGet.ok) throw new Error(`HTTP error ${respGet.status}`);
+                resJson = await respGet.json();
+            }
+
+            if (resJson && resJson.result === 'error') {
+                throw new Error(resJson.error || 'Error al actualizar recolección en Sheets');
+            }
+
+            // Actualizar estado local inmediato
+            filasId.forEach(r => {
+                r.NUMERO_FACTURA = nuevoNumFac;
+                if (nuevoValFac > 0) r.VALOR_FACTURA = nuevoValFac;
+            });
+
+            return resJson;
+        }
+
+        function togglePanelDetalleFactura(uid) {
+            const el = document.getElementById('panelDetalleFac_' + uid);
+            if (!el) return;
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function togglePanelRegistrarFacturaFaltante(uid) {
+            const el = document.getElementById('panelRegFaltFac_' + uid);
+            if (!el) return;
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function seleccionarFacturaPendienteEnSobrante(uid, valorSel) {
+            if (!valorSel) return;
+            const [fac, val] = valorSel.split('||');
+            const inpFac = document.getElementById('inpNumFac_' + uid);
+            const inpVal = document.getElementById('inpValFac_' + uid);
+            if (inpFac && fac) inpFac.value = fac;
+            if (inpVal && val) inpVal.value = val;
+        }
+
+        async function guardarCambioNumFacturaGrupo(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const inpFac = document.getElementById('inpNumFac_' + uid);
+            const inpVal = document.getElementById('inpValFac_' + uid);
+            const nuevoFac = inpFac ? inpFac.value.trim().toUpperCase().replace(/\s+/g, '') : '';
+            const nuevoVal = inpVal ? Math.round(Number(inpVal.value) || 0) : (Number(nov.valor_proveedor) || Number(nov.valorFacturaDigitado) || 0);
+
+            if (!nuevoFac || nuevoFac.replace(/[^A-Z0-9]/g, '').length < 4) {
+                alert('Ingresa un Número de Factura válido (mínimo 4 caracteres alfanuméricos).');
+                if (inpFac) inpFac.focus();
+                return;
+            }
+
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            const uniqueIds = [...new Set(detalles.map(d => String(d.id || '').trim()).filter(Boolean))];
+            if (uniqueIds.length === 0) {
+                alert('No se encontraron IDs de Google Sheets asociados a este registro.');
+                return;
+            }
+
+            if (!confirm(`¿Actualizar N° de Factura a "${nuevoFac}"${nuevoVal > 0 ? ` ($${nuevoVal.toLocaleString('es-CO')} COP)` : ''} en ${uniqueIds.length} registro(s) de Google Sheets?`)) {
+                return;
+            }
+
+            mostrarToastNotificacion(`⏳ Actualizando N° de factura "${nuevoFac}" en Google Sheets...`, 'info');
+            try {
+                for (const idT of uniqueIds) {
+                    const fb = detalles.filter(d => d.id === idT);
+                    await enviarUpdateRecoleccionASheets(idT, {
+                        numeroFactura: nuevoFac,
+                        valorFactura: nuevoVal,
+                        fallbackRows: fb
+                    });
+                }
+                applyFilters();
+                mostrarToastNotificacion(`✅ N° de Factura "${nuevoFac}" guardado en Sheets. Sincronizando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Cambio N° Factura');
+            } catch (err) {
+                alert('Error al actualizar N° de Factura: ' + (err.message || err));
+            }
+        }
+
+        async function guardarNumFacturaFaltanteEnSheets(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov || !nov.facturaDoc) return;
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            const uniqueIds = [...new Set(detalles.map(d => String(d.id || '').trim()).filter(Boolean))];
+            if (uniqueIds.length === 0) {
+                alert('No se encontró el ID del registro en Google Sheets.');
+                return;
+            }
+            if (!confirm(`¿Guardar N° de Factura "${nov.facturaDoc}" ($${Math.round(nov.valor_proveedor || 0).toLocaleString('es-CO')} COP) en Google Sheets (${nov.puntoDoc})?`)) {
+                return;
+            }
+            mostrarToastNotificacion(`⏳ Guardando N° de Factura "${nov.facturaDoc}" en Sheets...`, 'info');
+            try {
+                for (const idT of uniqueIds) {
+                    const fb = detalles.filter(d => d.id === idT);
+                    await enviarUpdateRecoleccionASheets(idT, {
+                        numeroFactura: nov.facturaDoc,
+                        valorFactura: Math.round(Number(nov.valor_proveedor) || 0),
+                        fallbackRows: fb
+                    });
+                }
+                applyFilters();
+                mostrarToastNotificacion(`✅ Factura "${nov.facturaDoc}" asignada en Sheets. Sincronizando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Asignación N° Factura');
+            } catch (err) {
+                alert('Error al asignar N° de Factura: ' + (err.message || err));
+            }
+        }
+
+        function actualizarPreviewLineaDetalleFac(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            let nuevoTotal = 0;
+            detalles.forEach((det, idx) => {
+                const selP = document.getElementById(`selProdDet_${uid}_${idx}`);
+                const inpK = document.getElementById(`inpKgDet_${uid}_${idx}`);
+                const matElegida = selP ? selP.value : det.materia;
+                const kgVal = inpK ? (parseFloat(inpK.value) || 0) : (Number(det.kg) || 0);
+                const pr = (matElegida === det.materia && det.precio > 0)
+                    ? Number(det.precio)
+                    : obtenerPrecioReferenciaModoFactura(det.proveedor || nov.proveedor, det.punto || nov.puntoDoc, matElegida);
+                nuevoTotal += Math.round(kgVal * pr);
+            });
+            const lbl = document.getElementById(`lblResumenDetalleFac_${uid}`);
+            if (lbl) {
+                const vProv = Math.round(Number(nov.valor_proveedor) || 0);
+                const diff = nuevoTotal - vProv;
+                const color = vProv > 0 ? (Math.abs(diff) <= 500 ? '#15803d' : '#b45309') : '#1e3a8a';
+                lbl.style.color = color;
+                lbl.innerHTML = vProv > 0
+                    ? `Nuevo Total Calculado: <strong>$${nuevoTotal.toLocaleString('es-CO')}</strong> | Factura Prov: <strong>$${vProv.toLocaleString('es-CO')}</strong> | Dif: <strong>${diff > 0 ? '+' : ''}$${diff.toLocaleString('es-CO')}</strong> ${Math.abs(diff) <= 500 ? '✅' : ''}`
+                    : `Nuevo Total Calculado: <strong>$${nuevoTotal.toLocaleString('es-CO')}</strong>`;
+            }
+        }
+
+        async function guardarEdicionLineaFactura(uid, idx, forzarRecalculoTarifa = false) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov || !Array.isArray(nov.detalleSheets) || !nov.detalleSheets[idx]) return;
+            const det = nov.detalleSheets[idx];
+            const selP = document.getElementById(`selProdDet_${uid}_${idx}`);
+            const inpK = document.getElementById(`inpKgDet_${uid}_${idx}`);
+            const nuevoProd = selP ? selP.value : det.materia;
+            const nuevoKg = inpK ? (Math.round((parseFloat(inpK.value) || 0) * 100) / 100) : Number(det.kg);
+
+            if (nuevoKg <= 0) {
+                alert('Ingresa una cantidad de Kilos mayor a 0 (o usa Eliminar si deseas borrar la fila).');
+                if (inpK) inpK.focus();
+                return;
+            }
+
+            const cambioProd = nuevoProd.toUpperCase().trim() !== String(det.materia || '').toUpperCase().trim();
+            const cambioKg = Math.abs(nuevoKg - (Number(det.kg) || 0)) >= 0.01;
+            if (!cambioProd && !cambioKg && !forzarRecalculoTarifa) {
+                alert('No has modificado la materia ni los kilos de esta línea.');
+                return;
+            }
+
+            const usarReclasificar = cambioProd || forzarRecalculoTarifa;
+            const msg = usarReclasificar
+                ? `¿Guardar cambio en Google Sheets?\n\n• Sucursal: ${det.punto}\n• Materia: "${det.materia}" ➔ "${nuevoProd}"\n• Kilos: ${det.kg} Kg ➔ ${nuevoKg} Kg\n• Se aplicará automáticamente la tarifa oficial de la hoja Tarifas.`
+                : `¿Actualizar peso en Google Sheets?\n\n• Sucursal: ${det.punto}\n• Materia: ${det.materia}\n• Kilos: ${det.kg} Kg ➔ ${nuevoKg} Kg`;
+
+            if (!confirm(msg)) return;
+
+            const op = usarReclasificar
+                ? {
+                    _uid: `${uid}_line_${idx}`,
+                    tipoNovedad: 'RECLASIFICAR',
+                    id: det.id || '',
+                    fecha: det.fecha || nov.fecha,
+                    proveedor: det.proveedor || nov.proveedor || currentProveedorDisplayName,
+                    sucursal: det.punto || nov.puntoDoc || '',
+                    producto: det.materia,
+                    productoAnterior: det.materia,
+                    productoNuevo: nuevoProd,
+                    kilos: nuevoKg,
+                    kilosSistema: Number(det.kg) || 0,
+                    factura: (nov.facturaDoc && nov.facturaDoc !== '(Sin N° Factura)') ? nov.facturaDoc : (det.numeroFactura || '')
+                }
+                : {
+                    _uid: `${uid}_line_${idx}`,
+                    tipoNovedad: 'DESVIACION',
+                    id: det.id || '',
+                    fecha: det.fecha || nov.fecha,
+                    proveedor: det.proveedor || nov.proveedor || currentProveedorDisplayName,
+                    sucursal: det.punto || nov.puntoDoc || '',
+                    producto: det.materia,
+                    kilos: nuevoKg,
+                    kilosProveedor: nuevoKg,
+                    kilosSistema: Number(det.kg) || 0,
+                    diffKilos: (Number(det.kg) || 0) - nuevoKg,
+                    factura: (nov.facturaDoc && nov.facturaDoc !== '(Sin N° Factura)') ? nov.facturaDoc : (det.numeroFactura || '')
+                };
+
+            mostrarToastNotificacion(`⏳ Guardando ajuste en Google Sheets (${nuevoProd} · ${nuevoKg} Kg)...`, 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets([op]);
+                if (!resp || resp.result !== 'success') {
+                    throw new Error((resp && resp.error) || 'Respuesta inválida de Sheets');
+                }
+                actualizarEstadoLocalTrasSincronizacion([op], resp);
+                applyFilters();
+                mostrarToastNotificacion(`✅ Línea actualizada en Sheets. Verificando sincronización en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Ajuste de Línea Factura');
+            } catch (err) {
+                alert('Error al guardar línea en Sheets: ' + (err.message || err));
+            }
+        }
+
+        async function eliminarLineaIndividualFactura(uid, idx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov || !Array.isArray(nov.detalleSheets) || !nov.detalleSheets[idx]) return;
+            const det = nov.detalleSheets[idx];
+
+            if (!confirm(`⚠️ ¿Eliminar esta fila específica de Google Sheets?\n\n• Fecha: ${det.fecha || nov.fecha}\n• Sucursal: ${det.punto}\n• Materia: ${det.materia}\n• Peso: ${det.kg} Kg ($${Math.round(det.valor || 0).toLocaleString('es-CO')})\n• ID: ${det.id || 's/ID'}\n\nLas demás materias se conservarán intactas.`)) {
+                return;
+            }
+
+            const opElim = {
+                _uid: `${uid}_del_${idx}`,
+                tipoNovedad: 'ELIMINAR',
+                id: det.id || '',
+                fecha: det.fecha || nov.fecha,
+                proveedor: det.proveedor || nov.proveedor || currentProveedorDisplayName,
+                sucursal: det.punto || nov.puntoDoc || '',
+                producto: det.materia,
+                kilosSistema: Number(det.kg) || 0,
+                kilos: Number(det.kg) || 0
+            };
+
+            mostrarToastNotificacion(`⏳ Eliminando ${det.materia} (${det.kg} Kg) en Google Sheets...`, 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets([opElim]);
+                if (!resp || resp.result !== 'success') {
+                    throw new Error((resp && resp.error) || 'Error al eliminar en Sheets');
+                }
+                actualizarEstadoLocalTrasSincronizacion([opElim], resp);
+                applyFilters();
+                mostrarToastNotificacion(`✅ Fila eliminada en Sheets. Verificando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Eliminación de Línea');
+            } catch (err) {
+                alert('Error al eliminar fila: ' + (err.message || err));
+            }
+        }
+
+        async function confirmarYEliminarGrupoFactura(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            if (detalles.length === 0) {
+                alert('Este registro no tiene filas asociadas en Google Sheets para eliminar.');
+                return;
+            }
+
+            const resumenFilas = detalles.map(d => `  - ${d.materia}: ${d.kg} Kg ($${Math.round(d.valor || 0).toLocaleString('es-CO')}) [${d.id || 's/ID'}]`).join('\n');
+            if (!confirm(`⚠️ ¿Seguro que deseas ELIMINAR de Google Sheets ${detalles.length > 1 ? `las ${detalles.length} filas de este registro` : 'esta fila'}?\n\n• Fecha: ${nov.fecha}\n• Sucursal: ${nov.puntoDoc}\n• Factura: ${nov.facturaDoc || '—'}\n${resumenFilas}\n\nEsta acción no se puede deshacer.`)) {
+                return;
+            }
+
+            mostrarToastNotificacion(`⏳ Eliminando ${detalles.length} fila(s) en Google Sheets...`, 'info');
+            try {
+                for (let i = 0; i < detalles.length; i++) {
+                    const d = detalles[i];
+                    const op = {
+                        _uid: `${uid}_gdel_${i}`,
+                        tipoNovedad: 'ELIMINAR',
+                        id: d.id || '',
+                        fecha: d.fecha || nov.fecha,
+                        proveedor: d.proveedor || nov.proveedor || currentProveedorDisplayName,
+                        sucursal: d.punto || nov.puntoDoc || '',
+                        producto: d.materia,
+                        kilosSistema: Number(d.kg) || 0,
+                        kilos: Number(d.kg) || 0
+                    };
+                    const resp = await enviarNovedadesConciliacionASheets([op]);
+                    if (!resp || resp.result !== 'success') {
+                        throw new Error((resp && resp.error) || 'Error al eliminar fila en Sheets');
+                    }
+                    actualizarEstadoLocalTrasSincronizacion([op], resp);
+                }
+                applyFilters();
+                mostrarToastNotificacion(`✅ Registro eliminado de Google Sheets. Sincronizando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Eliminación de Registro');
+            } catch (err) {
+                alert('Error al eliminar en Google Sheets: ' + (err.message || err));
+            }
+        }
+
+        function recalcularKilosSugeridosFaltanteFac(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const selSuc = document.getElementById('selSucFaltFac_' + uid);
+            const selMat = document.getElementById('selMatFaltFac_' + uid);
+            const inpKg = document.getElementById('inpKgFaltFac_' + uid);
+            const lblPr = document.getElementById('lblPrecioFaltFac_' + uid);
+            const suc = selSuc ? selSuc.value : '';
+            const mat = selMat ? selMat.value : 'DESPERDICIO';
+            const pr = obtenerPrecioReferenciaModoFactura(nov.proveedor || currentProveedorDisplayName, suc, mat);
+            if (lblPr) lblPr.innerText = `$${pr.toLocaleString('es-CO')}/Kg`;
+            if (inpKg && pr > 0 && nov.valor_proveedor > 0) {
+                inpKg.value = (Math.round(((nov.valor_proveedor / pr) + Number.EPSILON) * 10) / 10).toFixed(1);
+            }
+        }
+
+        async function ejecutarRegistroFacturaFaltante(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const selSuc = document.getElementById('selSucFaltFac_' + uid);
+            const selMat = document.getElementById('selMatFaltFac_' + uid);
+            const inpKg = document.getElementById('inpKgFaltFac_' + uid);
+            const sucursal = selSuc ? selSuc.value.trim() : '';
+            const materia = selMat ? selMat.value.trim() : 'DESPERDICIO';
+            const kg = inpKg ? (Math.round((parseFloat(inpKg.value) || 0) * 100) / 100) : 0;
+
+            if (!sucursal) {
+                alert('Selecciona la sucursal de la factura.');
+                return;
+            }
+            if (kg <= 0) {
+                alert('Ingresa los Kilos a registrar (> 0).');
+                if (inpKg) inpKg.focus();
+                return;
+            }
+
+            const hab = obtenerRutaYConductorHabitual(nov.proveedor || currentProveedorDisplayName, sucursal);
+            const opIns = {
+                _uid: `${uid}_ins`,
+                tipoNovedad: 'FALTANTE',
+                fecha: nov.fecha,
+                proveedor: nov.proveedor || currentProveedorDisplayName || 'Caribe',
+                sucursal: sucursal,
+                producto: materia,
+                kilos: kg,
+                kilosProveedor: kg,
+                factura: nov.facturaDoc || '',
+                valorFactura: Math.round(Number(nov.valor_proveedor) || 0),
+                ruta: hab.ruta || '',
+                conductor: hab.conductor || ''
+            };
+
+            if (!confirm(`¿Registrar esta factura faltante en Google Sheets?\n\n• Fecha: ${nov.fecha}\n• Factura: ${nov.facturaDoc} ($${Math.round(nov.valor_proveedor || 0).toLocaleString('es-CO')})\n• Sucursal: ${sucursal}\n• Materia: ${materia} (${kg} Kg)`)) {
+                return;
+            }
+
+            mostrarToastNotificacion(`⏳ Registrando factura ${nov.facturaDoc} en Google Sheets...`, 'info');
+            try {
+                const resp = await enviarNovedadesConciliacionASheets([opIns]);
+                if (!resp || resp.result !== 'success') {
+                    throw new Error((resp && resp.error) || 'Error al insertar en Sheets');
+                }
+                actualizarEstadoLocalTrasSincronizacion([opIns], resp);
+                const detIns = (resp.detalles && resp.detalles[0]) ? resp.detalles[0] : null;
+                if (detIns && detIns.id && nov.valor_proveedor > 0) {
+                    try {
+                        await enviarUpdateRecoleccionASheets(detIns.id, {
+                            numeroFactura: nov.facturaDoc,
+                            valorFactura: Math.round(Number(nov.valor_proveedor) || 0)
+                        });
+                    } catch (eUpdVal) {
+                        console.warn('Aviso poblando Valor_Factura post-insert:', eUpdVal);
+                    }
+                }
+                applyFilters();
+                mostrarToastNotificacion(`✅ Factura ${nov.facturaDoc} registrada en Sheets. Sincronizando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Registro Factura Pendiente');
+            } catch (err) {
+                alert('Error al registrar factura en Sheets: ' + (err.message || err));
+            }
+        }
+
+        // Asistente Inteligente 1-Clic "Igualar a Proveedor" en Modo Factura
+        function abrirAsistenteIgualarFactura(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const modal = document.getElementById('modalConfirmarNovedades');
+            const titEl = document.getElementById('modalConfNovTitulo');
+            const bodyEl = document.getElementById('modalConfNovCuerpo');
+            const btnSync = document.getElementById('btnEjecutarSyncNovedades');
+            if (!modal || !bodyEl) return;
+
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            if (detalles.length === 0) {
+                alert('Esta factura no tiene filas en Google Sheets para igualar. Usa "➕ Registrar en Sheets".');
+                return;
+            }
+
+            const targetVal = Math.round(Number(nov.valor_proveedor) || 0);
+            const normTargetFac = String(nov.facturaDoc || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+            // 1. Detectar si hay múltiples IDs (doble captura) y hallar el subconjunto de IDs cuya suma se acerca más a targetVal
+            const mapById = new Map();
+            detalles.forEach((d, idx) => {
+                const keyId = String(d.id || `row_${idx}`).replace(/_.*$/, '').trim();
+                if (!mapById.has(keyId)) mapById.set(keyId, { keyId, sumVal: 0, indices: [] });
+                const g = mapById.get(keyId);
+                g.sumVal += (Number(d.valor) || 0);
+                g.indices.push(idx);
+            });
+
+            const keepIndexSet = new Set(detalles.map((_, idx) => idx));
+            const idGroups = [...mapById.values()];
+            if (idGroups.length >= 2 && idGroups.length <= 8 && targetVal > 0) {
+                const fullSum = idGroups.reduce((a, b) => a + b.sumVal, 0);
+                let bestMask = (1 << idGroups.length) - 1;
+                let bestDiff = Math.abs(fullSum - targetVal);
+                for (let mask = 1; mask < (1 << idGroups.length); mask++) {
+                    let s = 0;
+                    for (let b = 0; b < idGroups.length; b++) {
+                        if (mask & (1 << b)) s += idGroups[b].sumVal;
+                    }
+                    const d = Math.abs(s - targetVal);
+                    if (d + 500 < bestDiff) {
+                        bestDiff = d;
+                        bestMask = mask;
+                    }
+                }
+                if (bestMask !== ((1 << idGroups.length) - 1)) {
+                    keepIndexSet.clear();
+                    for (let b = 0; b < idGroups.length; b++) {
+                        if (bestMask & (1 << b)) {
+                            idGroups[b].indices.forEach(i => keepIndexSet.add(i));
+                        }
+                    }
+                }
+            }
+
+            // 2. Preparar copia propuesta de cada línea (sugiriendo cambio GORDANA -> SEBO EN RAMA si mejora cuadre exacto, y ajustando Kg en la mejor línea)
+            const propItems = detalles.map((d, idx) => ({
+                idx,
+                keep: keepIndexSet.has(idx),
+                id: d.id || '',
+                punto: d.punto || nov.puntoDoc || '',
+                materiaOrig: d.materia,
+                materiaNueva: d.materia,
+                kgOrig: Number(d.kg) || 0,
+                kgNuevo: Number(d.kg) || 0,
+                precioOrig: Number(d.precio) || obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto, d.materia),
+                numeroFacturaOrig: d.numeroFactura || '',
+                observaciones: d.observaciones || ''
+            }));
+
+            let sumKept = propItems.filter(p => p.keep).reduce((a, b) => a + Math.round(b.kgNuevo * b.precioOrig), 0);
+
+            // Si suma de otros supera targetVal y hay GORDANA a $2.000 en Caribe, evaluar si era SEBO EN RAMA ($1.300)
+            if (targetVal > 0 && Math.abs(sumKept - targetVal) > 500) {
+                propItems.forEach(p => {
+                    if (!p.keep) return;
+                    if (p.materiaNueva === 'GORDANA' && p.precioOrig === 2000 && /caribe/i.test(nov.proveedor || 'Caribe')) {
+                        const ahorro = Math.round(p.kgNuevo * (2000 - 1300));
+                        if (Math.abs((sumKept - ahorro) - targetVal) < Math.abs(sumKept - targetVal)) {
+                            p.materiaNueva = 'SEBO EN RAMA';
+                            p.precioOrig = 1300;
+                            sumKept -= ahorro;
+                        }
+                    }
+                });
+            }
+
+            // 3. Si aún queda diferencia frente a targetVal, pre-ajustar los Kg de la línea más adecuada
+            if (targetVal > 0 && Math.abs(sumKept - targetVal) > 500) {
+                const kept = propItems.filter(p => p.keep && p.precioOrig > 0);
+                let bestCand = null;
+                // Priorizar fila que ya diga "Ajustado por Conciliador", o la de mayor subtotal donde nuevoKg sea >= 0.1
+                for (const c of kept) {
+                    const otherSum = sumKept - Math.round(c.kgNuevo * c.precioOrig);
+                    const neededVal = targetVal - otherSum;
+                    if (neededVal >= c.precioOrig * 0.1) {
+                        if (/ajustado por conciliador/i.test(c.observaciones)) {
+                            bestCand = c;
+                            break;
+                        }
+                        if (!bestCand || (c.kgNuevo * c.precioOrig) > (bestCand.kgNuevo * bestCand.precioOrig)) {
+                            bestCand = c;
+                        }
+                    }
+                }
+                if (bestCand) {
+                    const otherSum = sumKept - Math.round(bestCand.kgNuevo * bestCand.precioOrig);
+                    bestCand.kgNuevo = Math.round((((targetVal - otherSum) / bestCand.precioOrig) + Number.EPSILON) * 10) / 10;
+                }
+            }
+
+            const requiereFixNumFac = propItems.some(p => p.keep && String(p.numeroFacturaOrig || '').toUpperCase().replace(/[^A-Z0-9]/g, '') !== normTargetFac);
+
+            if (titEl) titEl.innerHTML = `⚖️ Igualar Factura ${escapeHtml(nov.facturaDoc || '')} al Proveedor ($${targetVal.toLocaleString('es-CO')})`;
+
+            const filasModalHtml = propItems.map(p => {
+                const opcionesMat = [p.materiaNueva, ...CATALOGO_PRODUCTOS_OFICIALES.filter(m => m !== p.materiaNueva)]
+                    .map(m => `<option value="${m}" ${m === p.materiaNueva ? 'selected' : ''}>${m}</option>`).join('');
+                return `
+                    <div id="rowModalFac_${uid}_${p.idx}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 10px; background:${p.keep ? '#ffffff' : '#fef2f2'}; border:1px solid ${p.keep ? '#cbd5e1' : '#fecaca'}; border-radius:6px; margin-bottom:6px;">
+                        <label style="display:flex; align-items:center; gap:6px; font-size:0.82em; font-weight:700; color:${p.keep ? '#0f172a' : '#b91c1c'}; cursor:pointer;">
+                            <input type="checkbox" id="chkKeepModalFac_${uid}_${p.idx}" ${p.keep ? 'checked' : ''} onchange="recalcularPreviewIgualarFactura('${uid}')" style="transform:scale(1.15);">
+                            <span id="lblAccionModalFac_${uid}_${p.idx}">${p.keep ? '✅ Conservar' : '🗑️ Eliminar duplicado'}</span>
+                        </label>
+                        <span style="font-size:0.75em; color:#64748b; font-family:monospace;">[${escapeHtml((p.id || '').slice(-9))}]</span>
+                        <select id="selMatModalFac_${uid}_${p.idx}" onchange="recalcularPreviewIgualarFactura('${uid}')" style="padding:3px 6px; font-size:0.82em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">
+                            ${opcionesMat}
+                        </select>
+                        <div style="display:flex; align-items:center; gap:4px;">
+                            <input type="number" step="0.1" min="0" id="inpKgModalFac_${uid}_${p.idx}" value="${p.kgNuevo}" oninput="recalcularPreviewIgualarFactura('${uid}')" style="width:78px; padding:3px 6px; font-size:0.84em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                            <span style="font-size:0.78em; color:#475569;">Kg</span>
+                            <button type="button" onclick="cuadrarDiferenciaEnFilaModalFac('${uid}', ${p.idx})" title="Ajustar los Kilos de esta materia para que el total de la factura cuadre exactamente con $${targetVal.toLocaleString('es-CO')}" style="background:#f59e0b; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;">⚖️ Cuadrar aquí</button>
+                        </div>
+                        <span id="lblSubModalFac_${uid}_${p.idx}" style="font-size:0.82em; font-weight:700; color:#1e3a8a; min-width:85px; text-align:right;">$0</span>
+                    </div>
+                `;
+            }).join('');
+
+            bodyEl.innerHTML = `
+                <div style="margin-bottom:10px; font-size:0.86em; color:#334155;">
+                    Revisa o ajusta la propuesta automática para cuadrar la factura <strong>${escapeHtml(nov.facturaDoc || '')}</strong> en <strong>${escapeHtml(nov.puntoDoc || '')}</strong>:
+                </div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:8px 10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; margin-bottom:10px; font-size:0.83em;">
+                    <label style="display:flex; align-items:center; gap:6px; font-weight:700; color:#1e40af; cursor:pointer;">
+                        <input type="checkbox" id="chkSyncFacMeta_${uid}" ${requiereFixNumFac ? 'checked' : ''} style="transform:scale(1.1);">
+                        Guardar N° Factura <code>${escapeHtml(nov.facturaDoc || '')}</code> y Valor Factura <code>$${targetVal.toLocaleString('es-CO')}</code> en Sheets
+                    </label>
+                </div>
+                <div style="max-height:260px; overflow-y:auto; padding-right:4px;">
+                    ${filasModalHtml}
+                </div>
+                <div id="resumenTotalModalFac_${uid}" style="margin-top:10px; padding:9px 12px; border-radius:6px; font-size:0.88em; font-weight:700; background:#f0fdf4; border:1px solid #86efac; color:#166534;"></div>
+            `;
+
+            modalConfirmacionCallback = async () => {
+                await ejecutarPlanIgualarFactura(uid);
+            };
+            btnSync.onclick = () => {
+                if (typeof modalConfirmacionCallback === 'function') modalConfirmacionCallback();
+            };
+            modal.style.display = 'flex';
+            recalcularPreviewIgualarFactura(uid);
+        }
+
+        function recalcularPreviewIgualarFactura(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            const targetVal = Math.round(Number(nov.valor_proveedor) || 0);
+            let sumNuevo = 0;
+            let elimCount = 0;
+
+            detalles.forEach((d, idx) => {
+                const chk = document.getElementById(`chkKeepModalFac_${uid}_${idx}`);
+                const sel = document.getElementById(`selMatModalFac_${uid}_${idx}`);
+                const inp = document.getElementById(`inpKgModalFac_${uid}_${idx}`);
+                const rowDiv = document.getElementById(`rowModalFac_${uid}_${idx}`);
+                const lblAcc = document.getElementById(`lblAccionModalFac_${uid}_${idx}`);
+                const lblSub = document.getElementById(`lblSubModalFac_${uid}_${idx}`);
+
+                const keep = chk ? chk.checked : true;
+                const mat = sel ? sel.value : d.materia;
+                const kg = inp ? (parseFloat(inp.value) || 0) : (Number(d.kg) || 0);
+                const pr = (mat === d.materia && Number(d.precio) > 0)
+                    ? Number(d.precio)
+                    : obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, mat);
+                const sub = keep ? Math.round(kg * pr) : 0;
+
+                if (keep) sumNuevo += sub;
+                else elimCount++;
+
+                if (rowDiv) {
+                    rowDiv.style.background = keep ? '#ffffff' : '#fef2f2';
+                    rowDiv.style.borderColor = keep ? '#cbd5e1' : '#fecaca';
+                }
+                if (lblAcc) {
+                    lblAcc.innerText = keep ? '✅ Conservar' : '🗑️ Eliminar';
+                    lblAcc.parentElement.style.color = keep ? '#0f172a' : '#b91c1c';
+                }
+                if (inp) inp.disabled = !keep;
+                if (sel) sel.disabled = !keep;
+                if (lblSub) {
+                    lblSub.innerText = keep ? `$${sub.toLocaleString('es-CO')} ($${pr.toLocaleString('es-CO')})` : 'Se eliminará';
+                    lblSub.style.color = keep ? '#1e3a8a' : '#dc2626';
+                }
+            });
+
+            const resDiv = document.getElementById(`resumenTotalModalFac_${uid}`);
+            if (resDiv) {
+                const diff = sumNuevo - targetVal;
+                const ok = Math.abs(diff) <= 500;
+                resDiv.style.background = ok ? '#f0fdf4' : '#fffbeb';
+                resDiv.style.borderColor = ok ? '#86efac' : '#fde68a';
+                resDiv.style.color = ok ? '#166534' : '#92400e';
+                resDiv.innerHTML = `Factura Proveedor: <strong>$${targetVal.toLocaleString('es-CO')}</strong> &nbsp;|&nbsp; Nuevo Total Sheets: <strong>$${sumNuevo.toLocaleString('es-CO')}</strong> &nbsp;|&nbsp; Diferencia: <strong>${diff > 0 ? '+' : ''}$${diff.toLocaleString('es-CO')}</strong> ${ok ? '✅ Cuadra en tolerancia' : '⚠️ Pulsa "⚖️ Cuadrar aquí" en la materia a ajustar'}${elimCount > 0 ? ` · (${elimCount} fila${elimCount > 1 ? 's' : ''} a eliminar)` : ''}`;
+            }
+        }
+
+        function cuadrarDiferenciaEnFilaModalFac(uid, targetIdx) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            const targetVal = Math.round(Number(nov.valor_proveedor) || 0);
+            let sumOtros = 0;
+            let targetPr = 0;
+
+            detalles.forEach((d, idx) => {
+                const chk = document.getElementById(`chkKeepModalFac_${uid}_${idx}`);
+                const sel = document.getElementById(`selMatModalFac_${uid}_${idx}`);
+                const inp = document.getElementById(`inpKgModalFac_${uid}_${idx}`);
+                if (idx === targetIdx && chk && !chk.checked) chk.checked = true;
+                const keep = chk ? chk.checked : true;
+                if (!keep) return;
+                const mat = sel ? sel.value : d.materia;
+                const kg = inp ? (parseFloat(inp.value) || 0) : (Number(d.kg) || 0);
+                const pr = (mat === d.materia && Number(d.precio) > 0)
+                    ? Number(d.precio)
+                    : obtenerPrecioReferenciaModoFactura(d.proveedor || nov.proveedor, d.punto || nov.puntoDoc, mat);
+                if (idx === targetIdx) targetPr = pr;
+                else sumOtros += Math.round(kg * pr);
+            });
+
+            if (targetPr <= 0) return;
+            const restante = targetVal - sumOtros;
+            if (restante <= 0) {
+                alert(`Las demás filas conservadas ya suman $${sumOtros.toLocaleString('es-CO')} (mayor o igual al total de la factura $${targetVal.toLocaleString('es-CO')}). Desmarca primero un duplicado o revisa otra materia.`);
+                return;
+            }
+            const nuevoKg = Math.round(((restante / targetPr) + Number.EPSILON) * 10) / 10;
+            const inpTarget = document.getElementById(`inpKgModalFac_${uid}_${targetIdx}`);
+            if (inpTarget) inpTarget.value = nuevoKg.toFixed(1);
+            recalcularPreviewIgualarFactura(uid);
+        }
+
+        async function ejecutarPlanIgualarFactura(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const btnSync = document.getElementById('btnEjecutarSyncNovedades');
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            const syncMeta = Boolean(document.getElementById(`chkSyncFacMeta_${uid}`)?.checked);
+            const targetVal = Math.round(Number(nov.valor_proveedor) || 0);
+
+            const opsEliminar = [];
+            const opsAjusteOReclasif = [];
+            const idsConservados = new Set();
+
+            detalles.forEach((d, idx) => {
+                const keep = Boolean(document.getElementById(`chkKeepModalFac_${uid}_${idx}`)?.checked);
+                const matNueva = document.getElementById(`selMatModalFac_${uid}_${idx}`)?.value || d.materia;
+                const kgNuevo = Math.round(((parseFloat(document.getElementById(`inpKgModalFac_${uid}_${idx}`)?.value) || 0) + Number.EPSILON) * 100) / 100;
+
+                if (!keep) {
+                    opsEliminar.push({
+                        _uid: `${uid}_mf_del_${idx}`,
+                        tipoNovedad: 'ELIMINAR',
+                        id: d.id || '',
+                        fecha: d.fecha || nov.fecha,
+                        proveedor: d.proveedor || nov.proveedor || currentProveedorDisplayName,
+                        sucursal: d.punto || nov.puntoDoc || '',
+                        producto: d.materia,
+                        kilosSistema: Number(d.kg) || 0,
+                        kilos: Number(d.kg) || 0
+                    });
+                    return;
+                }
+
+                if (d.id) idsConservados.add(d.id);
+                const cambioMat = matNueva.toUpperCase().trim() !== String(d.materia || '').toUpperCase().trim();
+                const cambioKg = Math.abs(kgNuevo - (Number(d.kg) || 0)) >= 0.01;
+
+                if (cambioMat) {
+                    opsAjusteOReclasif.push({
+                        _uid: `${uid}_mf_rec_${idx}`,
+                        tipoNovedad: 'RECLASIFICAR',
+                        id: d.id || '',
+                        fecha: d.fecha || nov.fecha,
+                        proveedor: d.proveedor || nov.proveedor || currentProveedorDisplayName,
+                        sucursal: d.punto || nov.puntoDoc || '',
+                        producto: d.materia,
+                        productoAnterior: d.materia,
+                        productoNuevo: matNueva,
+                        kilos: kgNuevo,
+                        kilosSistema: Number(d.kg) || 0,
+                        factura: nov.facturaDoc || ''
+                    });
+                } else if (cambioKg) {
+                    opsAjusteOReclasif.push({
+                        _uid: `${uid}_mf_adj_${idx}`,
+                        tipoNovedad: 'DESVIACION',
+                        id: d.id || '',
+                        fecha: d.fecha || nov.fecha,
+                        proveedor: d.proveedor || nov.proveedor || currentProveedorDisplayName,
+                        sucursal: d.punto || nov.puntoDoc || '',
+                        producto: d.materia,
+                        kilos: kgNuevo,
+                        kilosProveedor: kgNuevo,
+                        kilosSistema: Number(d.kg) || 0,
+                        diffKilos: (Number(d.kg) || 0) - kgNuevo,
+                        factura: nov.facturaDoc || ''
+                    });
+                }
+            });
+
+            if (opsEliminar.length === 0 && opsAjusteOReclasif.length === 0 && !syncMeta) {
+                alert('No hay cambios seleccionados para aplicar en Google Sheets.');
+                return;
+            }
+
+            if (btnSync) {
+                btnSync.disabled = true;
+                btnSync.innerHTML = '<span>⏳ Aplicando cambios en Sheets...</span>';
+            }
+
+            try {
+                // 1. Eliminar filas duplicadas secuencialmente
+                for (let i = 0; i < opsEliminar.length; i++) {
+                    if (btnSync) btnSync.innerHTML = `<span>⏳ Eliminando duplicado ${i + 1}/${opsEliminar.length}...</span>`;
+                    const rDel = await enviarNovedadesConciliacionASheets([opsEliminar[i]]);
+                    if (!rDel || rDel.result !== 'success') throw new Error((rDel && rDel.error) || 'Error al eliminar duplicado');
+                    actualizarEstadoLocalTrasSincronizacion([opsEliminar[i]], rDel);
+                }
+
+                // 2. Aplicar reclasificaciones y ajustes de peso
+                if (opsAjusteOReclasif.length > 0) {
+                    if (btnSync) btnSync.innerHTML = `<span>⏳ Ajustando ${opsAjusteOReclasif.length} línea(s)...</span>`;
+                    const rAdj = await enviarNovedadesConciliacionASheets(opsAjusteOReclasif);
+                    if (!rAdj || rAdj.result !== 'success') throw new Error((rAdj && rAdj.error) || 'Error al ajustar pesos/materias');
+                    actualizarEstadoLocalTrasSincronizacion(opsAjusteOReclasif, rAdj);
+                }
+
+                // 3. Actualizar N° Factura / Valor Factura en los IDs conservados si corresponde
+                if (syncMeta && nov.facturaDoc && idsConservados.size > 0) {
+                    if (btnSync) btnSync.innerHTML = '<span>⏳ Guardando N° Factura oficial...</span>';
+                    for (const idKeep of idsConservados) {
+                        await enviarUpdateRecoleccionASheets(idKeep, {
+                            numeroFactura: nov.facturaDoc,
+                            valorFactura: targetVal
+                        });
+                    }
+                }
+
+                cerrarModalConfirmarNovedades();
+                applyFilters();
+                mostrarToastNotificacion(`✅ Factura ${nov.facturaDoc} corregida en Google Sheets. Verificando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 400));
+                await sincronizarSheetsYReconciliarEnVivo('Igualar Factura');
+            } catch (err) {
+                alert('Error al igualar factura en Google Sheets: ' + (err.message || err));
+            } finally {
+                if (btnSync) {
+                    btnSync.disabled = false;
+                    btnSync.innerHTML = '<span>✓ Confirmar y Sincronizar</span>';
+                }
+            }
+        }
+
         function recargarVersionConciliador() {
             try {
                 if (typeof google !== 'undefined' && google.script && google.script.run && typeof google.script.run.abrirConciliadorFlotante === 'function') {
@@ -5873,27 +6738,47 @@
             let sincronizado = false;
 
             try {
-                // 1. Intento ultrarrápido GViz SQL 'select *' (sin caché)
-                try {
-                    const resp = await fetchWithTimeout(gvizUrl, 6000);
-                    if (resp.ok) {
-                        const text = await resp.text();
-                        const start = text.indexOf('{');
-                        const end = text.lastIndexOf('}') + 1;
-                        if (start !== -1 && end > start) {
-                            const json = JSON.parse(text.substring(start, end));
-                            if (json && json.table && json.table.rows && json.table.rows.length >= 500) {
-                                procesarTablaGviz(json.table, btnMain, 'En Vivo Post-Cambio');
+                const esPostCambio = origenTexto && origenTexto !== 'Manual';
+
+                // Cuando venimos de guardar/corregir/eliminar, consultar PRIMERO el Webhook directo (SpreadsheetApp sin caché de 2-5s de GViz)
+                if (esPostCambio) {
+                    try {
+                        const respWh = await fetchWithTimeout(GOOGLE_SHEETS_WEBHOOK_URL + '?action=getRecolecciones&_t=' + Date.now(), 15000);
+                        if (respWh.ok) {
+                            const jsonWh = await respWh.json();
+                            if (jsonWh && jsonWh.result === 'success' && Array.isArray(jsonWh.recolecciones) && jsonWh.recolecciones.length > 0) {
+                                procesarRecoleccionesWebhook(jsonWh.recolecciones, btnMain, 'En Vivo Verificado (' + origenTexto + ')');
                                 sincronizado = true;
                             }
                         }
+                    } catch (eWhFirst) {
+                        console.warn('Webhook post-cambio falló, usando respaldo GViz:', eWhFirst);
                     }
-                } catch (eGviz) {
-                    console.warn('Re-sync GViz falló, intentando Webhook:', eGviz);
                 }
 
-                // 2. Fallback Webhook directo de Apps Script
+                // Respaldo (o ruta primaria en clic Manual): GViz SQL 'select *'
                 if (!sincronizado) {
+                    try {
+                        const resp = await fetchWithTimeout(gvizUrl, 6000);
+                        if (resp.ok) {
+                            const text = await resp.text();
+                            const start = text.indexOf('{');
+                            const end = text.lastIndexOf('}') + 1;
+                            if (start !== -1 && end > start) {
+                                const json = JSON.parse(text.substring(start, end));
+                                if (json && json.table && json.table.rows && json.table.rows.length >= 500) {
+                                    procesarTablaGviz(json.table, btnMain, 'En Vivo Post-Cambio');
+                                    sincronizado = true;
+                                }
+                            }
+                        }
+                    } catch (eGviz) {
+                        console.warn('Re-sync GViz falló, intentando Webhook:', eGviz);
+                    }
+                }
+
+                // Fallback final Webhook si GViz manual falló
+                if (!sincronizado && !esPostCambio) {
                     const respWh = await fetchWithTimeout(GOOGLE_SHEETS_WEBHOOK_URL + '?action=getRecolecciones&_t=' + Date.now(), 15000);
                     if (respWh.ok) {
                         const jsonWh = await respWh.json();
@@ -6014,7 +6899,7 @@
                         CONDUCTOR: nov.conductor || '',
                         OBSERVACIONES: 'Conciliación Automática: Faltante Registrado',
                         NUMERO_FACTURA: nov.factura || '',
-                        VALOR_FACTURA: 0,
+                        VALOR_FACTURA: Number(nov.valorFactura) || 0,
                         FOTO_FACTURA: ''
                     });
                 } else if (nov.tipoNovedad === 'DESVIACION') {
@@ -6754,12 +7639,16 @@
                         fecha: r._dInfo.fechaStr,
                         sortKey: r._dInfo.sortKey,
                         punto: punto,
+                        proveedor: r.PROVEEDOR || nombreProveedorDisplay,
                         materia: r._prodHom,
                         kg: kg,
                         precio: precio,
                         valor: valRow,
                         ruta: r.RUTA || '',
                         conductor: r.CONDUCTOR || '',
+                        numeroFactura: facRaw,
+                        valorFactura: valFacDigitado,
+                        observaciones: r.OBSERVACIONES || '',
                         fotoFactura: fotoFac
                     };
 
@@ -6967,11 +7856,16 @@
                             id: gSf.detalle[0] ? gSf.detalle[0].id : ''
                         };
                         if (mejorSf.sisOk) {
-                            exactosFac.push({
+                            const uidSinFac = 'nov_sf_' + Math.random().toString(36).substr(2, 8) + '_' + Date.now();
+                            const objSinFac = {
                                 ...baseSf,
+                                _uid: uidSinFac,
+                                tipoNovedad: 'SIN_FACTURA',
                                 estado: '🟢 Conciliada (🔗 Sin N° Factura)',
                                 obs: `Emparejada por Fecha + Valor en ${gSf.punto} (${desglose}). Conductor no registró N° de factura ${doc.facturaRaw} en Sheets.`
-                            });
+                            };
+                            mapaNovedadesPorUid[uidSinFac] = objSinFac;
+                            exactosFac.push(objSinFac);
                         } else {
                             desviacionesFac.push(crearObjetoNovedad('DESVIACION', {
                                 ...baseSf,
@@ -7163,7 +8057,7 @@
                     ]
                 };
 
-                mostrarResultadosConciliacion();
+                mostrarResultadosConciliacion(!esCargaInicialArchivo);
                 updateStatus(`✅ Conciliación por Factura de ${nombreProveedorDisplay} (${docsFacturas.length} facturas · $${Math.round(totValProvFac).toLocaleString('es-CO')} COP) completada.`, 'success');
                 return;
             }
@@ -8128,11 +9022,11 @@
                 ].filter(Boolean)
             };
 
-            mostrarResultadosConciliacion();
+            mostrarResultadosConciliacion(!esCargaInicialArchivo);
             updateStatus(`✅ Conciliación de ${nombreProveedorDisplay} (${mesLabel}) procesada con Smart Match + Memoria por Proveedor.`, 'success');
         }
 
-        function mostrarResultadosConciliacion() {
+        function mostrarResultadosConciliacion(mantenerPestana = false) {
             document.getElementById('dropzoneExcel').style.display = 'none';
             document.getElementById('reconcileResults').style.display = 'block';
 
@@ -8194,7 +9088,8 @@
             document.getElementById('badgeCountSobr').innerText = d.sobrantes.length;
             document.getElementById('badgeCountTodos').innerText = d.todos.length;
 
-            cambiarPestanaConciliacion('todos');
+            const tabDestino = (mantenerPestana && pestanaConciliacionActual) ? pestanaConciliacionActual : 'todos';
+            cambiarPestanaConciliacion(tabDestino);
         }
 
         function cambiarPestanaConciliacion(pestana) {
@@ -8384,9 +9279,9 @@
 
                     let bgRow = '#ffffff';
                     if ((it.estado || '').includes('Conciliada')) bgRow = '#f0fdf4';
-                    else if ((it.estado || '').includes('Desviación') || (it.estado || '').includes('Revisar')) bgRow = '#fffbeb';
-                    else if ((it.estado || '').includes('Pendiente')) bgRow = '#fff7ed';
-                    else if ((it.estado || '').includes('Sobrante')) bgRow = '#eff6ff';
+                    else if (it.tipoNovedad === 'DESVIACION' || (it.estado || '').includes('Desviación') || (it.estado || '').includes('Revisar') || (it.estado || '').includes('Factura Cuadrada')) bgRow = '#fffbeb';
+                    else if (it.tipoNovedad === 'FALTANTE' || (it.estado || '').includes('Pendiente')) bgRow = '#fff7ed';
+                    else if (it.tipoNovedad === 'SOBRANTE' || (it.estado || '').includes('Sobrante')) bgRow = '#eff6ff';
 
                     const fotoLink = (it.fotoFactura && /^https?:\/\//i.test(it.fotoFactura))
                         ? `<a href="${escapeHtml(it.fotoFactura)}" target="_blank" rel="noopener" style="display:inline-block; background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe; padding:3px 7px; border-radius:5px; font-size:0.78em; font-weight:700; text-decoration:none; white-space:nowrap;">📷 Ver Factura</a>`
@@ -8402,6 +9297,132 @@
                         ? `<div style="font-size:0.76em; color:#b91c1c; font-weight:700; margin-top:2px;">⚠️ Posible doble captura (${it.cantRegistrosId || 2} registros ID)</div>`
                         : '';
 
+                    // Construir botones interactivos de corrección directa en Sheets (v1.9.18)
+                    let accionesFacHtml = '';
+                    if (it._uid) {
+                        const detalles = Array.isArray(it.detalleSheets) ? it.detalleSheets : [];
+                        const construirPanelEdicionLineas = () => {
+                            const facActual = (it.facturaDoc && it.facturaDoc !== '(Sin N° Factura)') ? it.facturaDoc : ((detalles[0] && detalles[0].numeroFactura) || '');
+                            const valFacActual = vProv > 0 ? Math.round(vProv) : Math.round(it.valorFacturaDigitado || vSis || 0);
+                            const pendientesOpts = (conciliacionData.faltantes || []).map(f =>
+                                `<option value="${escapeHtml(f.facturaDoc || '')}||${Math.round(f.valor_proveedor || 0)}">${escapeHtml(f.facturaDoc || '')} — $${Math.round(f.valor_proveedor || 0).toLocaleString('es-CO')} (${escapeHtml(f.fecha || '')})</option>`
+                            ).join('');
+                            const selectorPendientesHtml = (it.tipoNovedad === 'SOBRANTE' && pendientesOpts)
+                                ? `<select onchange="seleccionarFacturaPendienteEnSobrante('${it._uid}', this.value)" style="padding:3px 6px; font-size:0.78em; border:1px solid #94a3b8; border-radius:4px; background:#fffbeb; font-weight:600;" title="Emparejar con una factura pendiente del proveedor">
+                                       <option value="">⚡ Vincular a factura pendiente...</option>
+                                       ${pendientesOpts}
+                                   </select>`
+                                : '';
+
+                            const lineasHtml = detalles.map((det, idx) => {
+                                const opcionesProd = [det.materia, ...CATALOGO_PRODUCTOS_OFICIALES.filter(m => m !== det.materia)]
+                                    .map(m => `<option value="${m}" ${m === det.materia ? 'selected' : ''}>${m}</option>`).join('');
+                                return `
+                                    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap; padding:5px 7px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px;">
+                                        <span style="font-size:0.75em; color:#64748b; font-family:monospace;" title="${escapeHtml(det.id || '')}">${escapeHtml(det.punto || '')} [${escapeHtml((det.id || '').slice(-8))}]</span>
+                                        <select id="selProdDet_${it._uid}_${idx}" onchange="actualizarPreviewLineaDetalleFac('${it._uid}')" style="padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; background:#fff; font-weight:600;">
+                                            ${opcionesProd}
+                                        </select>
+                                        <div style="display:inline-flex; align-items:center; gap:4px;">
+                                            <input type="number" step="0.1" min="0" id="inpKgDet_${it._uid}_${idx}" value="${det.kg}" oninput="actualizarPreviewLineaDetalleFac('${it._uid}')" style="width:70px; padding:3px 5px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                                            <span style="font-size:0.76em; color:#475569;">Kg ($${Math.round(det.precio || 0).toLocaleString('es-CO')})</span>
+                                        </div>
+                                        <div style="display:inline-flex; align-items:center; gap:4px;">
+                                            <button type="button" onclick="guardarEdicionLineaFactura('${it._uid}', ${idx}, false)" style="background:#1d4ed8; color:#fff; border:none; padding:3px 7px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Guardar materia y/o kilos en Google Sheets">✓ Guardar</button>
+                                            <button type="button" onclick="guardarEdicionLineaFactura('${it._uid}', ${idx}, true)" style="background:#0d9488; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Recalcular precio unitario con la hoja oficial Tarifas">💲 Tarifa</button>
+                                            <button type="button" onclick="eliminarLineaIndividualFactura('${it._uid}', ${idx})" style="background:#dc2626; color:#fff; border:none; padding:3px 6px; border-radius:4px; font-size:0.75em; font-weight:700; cursor:pointer;" title="Eliminar únicamente esta línea en Google Sheets">🗑️</button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('');
+
+                            return `
+                                <div id="panelDetalleFac_${it._uid}" style="display:none; margin-top:6px; padding:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px;">
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+                                        <span style="font-size:0.78em; font-weight:700; color:#334155;">🧾 N° Factura:</span>
+                                        <input type="text" id="inpNumFac_${it._uid}" value="${escapeHtml(facActual)}" placeholder="Ej: 09FF15413" style="width:115px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-family:monospace; font-weight:700;">
+                                        <input type="number" id="inpValFac_${it._uid}" value="${valFacActual}" title="Valor Factura ($ COP)" style="width:92px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:600;">
+                                        ${selectorPendientesHtml}
+                                        <button type="button" onclick="guardarCambioNumFacturaGrupo('${it._uid}')" style="background:#0f766e; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;">💾 Guardar N° Factura</button>
+                                    </div>
+                                    <div style="display:flex; flex-direction:column; gap:5px;">
+                                        ${lineasHtml}
+                                    </div>
+                                    <div id="lblResumenDetalleFac_${it._uid}" style="margin-top:6px; font-size:0.78em; color:#1e3a8a;"></div>
+                                </div>
+                            `;
+                        };
+
+                        if (it.tipoNovedad === 'DESVIACION') {
+                            accionesFacHtml = `
+                                <div style="margin-top:6px; padding:6px 8px; background:#fefce8; border:1px solid #fef08a; border-radius:6px;">
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-accion-novedad btn-accion-ajustar" onclick="abrirAsistenteIgualarFactura('${it._uid}')" style="background:#d97706; color:#ffffff; border:none; padding:4px 9px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
+                                            <span>⚖️ Igualar a Proveedor</span>
+                                        </button>
+                                        <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="togglePanelDetalleFactura('${it._uid}')" style="background:#2563eb; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
+                                            <span>🔄 Reclasificar</span>
+                                        </button>
+                                        <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarGrupoFactura('${it._uid}')" style="background:#dc2626; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
+                                            <span>🗑️ Eliminar</span>
+                                        </button>
+                                    </div>
+                                    ${construirPanelEdicionLineas()}
+                                </div>
+                            `;
+                        } else if (it.tipoNovedad === 'SOBRANTE') {
+                            accionesFacHtml = `
+                                <div style="margin-top:6px; padding:6px 8px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px;">
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                        <button type="button" class="btn-accion-novedad btn-accion-reclasificar" onclick="togglePanelDetalleFactura('${it._uid}')" style="background:#2563eb; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
+                                            <span>🔄 Reclasificar</span>
+                                        </button>
+                                        <button type="button" class="btn-accion-novedad btn-accion-eliminar" onclick="confirmarYEliminarGrupoFactura('${it._uid}')" style="background:#dc2626; color:#ffffff; border:none; padding:4px 8px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
+                                            <span>🗑️ Eliminar</span>
+                                        </button>
+                                    </div>
+                                    ${construirPanelEdicionLineas()}
+                                </div>
+                            `;
+                        } else if (it.tipoNovedad === 'FALTANTE') {
+                            const sedesDisp = obtenerSucursalesDisponiblesModoFactura(it.proveedor || currentProveedorDisplayName);
+                            const sedesOpts = sedesDisp.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+                            const matDefault = CATALOGO_PRODUCTOS_OFICIALES.includes(it.producto) ? it.producto : 'DESPERDICIO';
+                            const prDef = obtenerPrecioReferenciaModoFactura(it.proveedor || currentProveedorDisplayName, sedesDisp[0] || '', matDefault);
+                            const kgSug = prDef > 0 && vProv > 0 ? (Math.round(((vProv / prDef) + Number.EPSILON) * 10) / 10).toFixed(1) : '1.0';
+                            const matsOpts = CATALOGO_PRODUCTOS_OFICIALES.map(m => `<option value="${m}" ${m === matDefault ? 'selected' : ''}>${m}</option>`).join('');
+
+                            accionesFacHtml = `
+                                <div style="margin-top:6px; padding:6px 8px; background:#fff7ed; border:1px solid #fed7aa; border-radius:6px;">
+                                    <button type="button" class="btn-accion-novedad btn-accion-insertar" onclick="togglePanelRegistrarFacturaFaltante('${it._uid}')" style="background:#ea580c; color:#ffffff; border:none; padding:4px 9px; border-radius:5px; font-size:0.80em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px; box-shadow:0 1px 2px rgba(0,0,0,0.1); white-space:nowrap;">
+                                        <span>➕ Registrar en Sheets</span>
+                                    </button>
+                                    <div id="panelRegFaltFac_${it._uid}" style="display:none; margin-top:6px; padding:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px;">
+                                        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                            <select id="selSucFaltFac_${it._uid}" onchange="recalcularKilosSugeridosFaltanteFac('${it._uid}')" style="padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">
+                                                ${sedesOpts}
+                                            </select>
+                                            <select id="selMatFaltFac_${it._uid}" onchange="recalcularKilosSugeridosFaltanteFac('${it._uid}')" style="padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">
+                                                ${matsOpts}
+                                            </select>
+                                            <input type="number" step="0.1" min="0.1" id="inpKgFaltFac_${it._uid}" value="${kgSug}" style="width:74px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; text-align:right; font-weight:700;">
+                                            <span id="lblPrecioFaltFac_${it._uid}" style="font-size:0.76em; color:#475569;">$${prDef.toLocaleString('es-CO')}/Kg</span>
+                                            <button type="button" onclick="ejecutarRegistroFacturaFaltante('${it._uid}')" style="background:#16a34a; color:#fff; border:none; padding:4px 8px; border-radius:4px; font-size:0.78em; font-weight:700; cursor:pointer;">✓ Guardar en Sheets</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                        } else if (it.tipoNovedad === 'SIN_FACTURA') {
+                            accionesFacHtml = `
+                                <div style="margin-top:5px;">
+                                    <button type="button" onclick="guardarNumFacturaFaltanteEnSheets('${it._uid}')" style="background:#059669; color:#ffffff; border:none; padding:4px 9px; border-radius:5px; font-size:0.78em; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                                        <span>🔗 Guardar N° Factura en Sheets</span>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+
                     const diffColor = Math.abs(vDiff) <= 500 ? '#16a34a' : (vDiff < 0 ? '#dc2626' : '#1d4ed8');
                     const tr = document.createElement('tr');
                     tr.style.background = bgRow;
@@ -8414,7 +9435,7 @@
                         <td style="padding: 7px 10px; text-align: right; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; font-weight: 700; color: #1e3a8a;">${vSis > 0 ? '$' + Math.round(vSis).toLocaleString('es-CO') : '—'}</td>
                         <td style="padding: 7px 10px; text-align: right; border: 1px solid #cbd5e1; font-variant-numeric: tabular-nums; font-weight: 700; color: ${diffColor};">${vDiff > 0 ? '+' : ''}$${Math.round(vDiff).toLocaleString('es-CO')}</td>
                         <td style="padding: 7px 10px; text-align: center; border: 1px solid #cbd5e1;">${fotoLink}</td>
-                        <td style="padding: 7px 10px; text-align: left; border: 1px solid #cbd5e1; font-size: 0.85em;"><div style="font-weight:700;">${escapeHtml(it.estado || '')}</div><div style="color:#475569;">${escapeHtml(it.obs || '')}</div></td>
+                        <td style="padding: 7px 10px; text-align: left; border: 1px solid #cbd5e1; font-size: 0.85em;"><div style="font-weight:700;">${escapeHtml(it.estado || '')}</div><div style="color:#475569;">${escapeHtml(it.obs || '')}</div>${accionesFacHtml}</td>
                     `;
                     tbody.appendChild(tr);
                 });

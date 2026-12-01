@@ -1225,3 +1225,12 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - `CONCILIADOR.html` (`v1.9.17`): Detección 3 columnas en Excel (con/sin cabecera) y PDF (`B2`) con `getExcelCellMoney()`, auto-rescate de proveedor por `NUMERO_FACTURA`, criterio **Opción A** (`🟡 Factura Cuadrada (Revisar Kg/Tarifa)` + detector de doble captura por base `ID`), rescate F2B también por `valorFacturaDigitado` en `D±2`, preservación de metadatos en `crearObjetoNovedad` y columna `VALOR FACT. CONDUCTOR ($)` en acta `.xlsx`.
   - PWA (`v1.9.15`): `#factura-valor` cambiado a `type="text" inputmode="numeric"` con `parsePrecioMonedaCliente()`, validación `>= 5` chars y confirmación preventiva para montos `< $1.000` o facturas duplicadas en el mismo día.
 - **QA:** Suite Node `test_caribe_v1917.js` verificando sintaxis, `parsePrecioMonedaCliente` y las 9 facturas reales del 12/11/2026 (Excel con/sin encabezado + PDF 3 cols): `4 exactas`, `5 desviaciones` (4 `Factura Cuadrada` + rescate `"5"` ➔ `09FF15413`), `0 faltantes`, `0 sobrantes`.
+
+---
+
+### 55. Corrección Interactiva 1-Clic en Modo Factura y Sincronización Verificada Inmune a Caché (`CONCILIADOR.html v1.9.18` & `Code.gs` - 01/12/2026)
+- **Acciones Directas en Tabla de Facturas (`CONCILIADOR.html v1.9.18`):**
+  - Botones contextuales en `modo: 'FACTURA'` idénticos al modo matriz: **`⚖️ Igualar a Proveedor`** (depuración automática de IDs duplicados, sugerencia de materia/tarifa, botón `⚖️ Cuadrar aquí` y corrección de `Numero_Factura`/`Valor_Factura`), **`🔄 Reclasificar`** (edición inline línea por línea de materia, Kg, tarifa oficial, eliminación individual y vinculación con facturas pendientes), **`🗑️ Eliminar`**, **`➕ Registrar en Sheets`** y **`🔗 Guardar N° Factura`**.
+- **Verificación en Vivo sin Caché (`sincronizarSheetsYReconciliarEnVivo` + `Code.gs`):**
+  - Priorización de `action=getRecolecciones` (lectura directa `SpreadsheetApp`) después de cada cambio para evitar reversiones visuales por caché de GViz, preservación de la pestaña activa y `SpreadsheetApp.flush()` en `Code.gs`.
+- **QA:** Suite E2E `test_caribe_interactive_v1918.js` (`9/9 PASS`, salida `0`) cubriendo todos los botones y verificaciones en vivo.

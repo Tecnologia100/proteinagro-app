@@ -803,6 +803,7 @@ function guardarRecoleccionSheet(ss, rawPayload, skipLock) {
         }
         sheet.getRange(targetRow + 1, 18, cleanEmptySop.length, 3).setValues(cleanEmptySop);
       }
+      SpreadsheetApp.flush();
     }
 
     return ContentService.createTextOutput(JSON.stringify({
@@ -1326,11 +1327,18 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
           }
           sheet.getRange(rowToUpdate, 12).setValue(nuevoValor);
 
-          // Si vino factura y la celda Col O está vacía
+          // Si vino factura y la celda Col O está vacía (o se solicitó forzarFactura)
           if (numFactura && sheet.getMaxColumns() >= 15) {
             var curFac = String(sheet.getRange(rowToUpdate, 15).getValue() || '').trim();
-            if (!curFac) {
+            if (!curFac || nov.forzarFactura) {
               sheet.getRange(rowToUpdate, 15).setValue(sanitizarParaHoja(numFactura));
+            }
+          }
+          var valFacNov = parsePrecioMoneda(nov.valorFactura !== undefined ? nov.valorFactura : nov.valor_factura);
+          if (valFacNov !== null && valFacNov > 0 && sheet.getMaxColumns() >= 16) {
+            var curValFac = sheet.getRange(rowToUpdate, 16).getValue();
+            if (!curValFac || nov.forzarFactura) {
+              sheet.getRange(rowToUpdate, 16).setValue(valFacNov);
             }
           }
 
@@ -1578,9 +1586,10 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
           valorItem
         ]);
 
+        var valFacIns = parsePrecioMoneda(nov.valorFactura !== undefined ? nov.valorFactura : nov.valor_factura);
         filasFactura.push([
           sanitizarParaHoja(numFactura),
-          '',
+          (valFacIns !== null && valFacIns > 0) ? valFacIns : '',
           ''
         ]);
 
@@ -1611,6 +1620,8 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
       sheet.getRange(targetRow + 1, 1, filasNuevas.length, 12).setValues(filasNuevas);
       sheet.getRange(targetRow + 1, 15, filasFactura.length, 3).setValues(filasFactura);
     }
+
+    SpreadsheetApp.flush();
 
     return ContentService.createTextOutput(JSON.stringify({
       result: "success",

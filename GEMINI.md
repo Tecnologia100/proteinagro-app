@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.17)  
+> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.18)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -915,6 +915,18 @@ i.fecha), consolidándose directamente en la fila de ese día.
 - **Blindaje Preventivo PWA (`app.js`, `index.html`, `sw.js` `v1.9.15`):**
   - `#factura-valor` pasa a `type="text" inputmode="numeric"` y usa `parsePrecioMonedaCliente()` tanto en guardado como en `evaluarDiscrepanciaFacturaCaribe()`, con alerta si `< $1.000 COP`.
   - Normalización automática a mayúsculas en `#factura-numero`, exigencia de mínimo 5 caracteres alfanuméricos y advertencia de posible factura duplicada en el mismo día (`recolecciones_backup`). Caché PWA `proteinagro-v1.9.15`.
+
+### 55. Corrección Interactiva 1-Clic en Modo Factura y Sincronización Verificada Inmune a Caché (`CONCILIADOR.html v1.9.18` & `Code.gs` - 01/12/2026)
+- **Objetivo:** Permitir corregir cualquier desviación, doble captura, error de N° de factura, reclasificación de materia/tarifa, sobrante o factura faltante directamente desde la tabla del Conciliador (`modo: 'FACTURA'`) sin abrir Google Sheets, verificando y refrescando en vivo tras cada cambio.
+- **Acciones Integradas en `modo: 'FACTURA'` (`CONCILIADOR.html v1.9.18`):**
+  - **`⚖️ Igualar a Proveedor` (`abrirAsistenteIgualarFactura` / `ejecutarPlanIgualarFactura`):** Analiza automáticamente las filas de Sheets agrupadas en la factura: detecta dobles capturas por subconjunto óptimo de IDs (`🗑️ Eliminar duplicado`), sugiere reclasificación `GORDANA ➔ SEBO EN RAMA ($1.300)` cuando mejora el cuadre en Caribe, calcula el ajuste exacto de Kilos (con botón `⚖️ Cuadrar aquí` por línea y totalizador en tiempo real) y actualiza `N° de Factura` / `Valor_Factura` preservando el 100% de renglones hermanos (`enviarUpdateRecoleccionASheets`).
+  - **`🔄 Reclasificar` (`togglePanelDetalleFactura`):** Panel inline por renglón para editar `N° de Factura` (incluyendo selector rápido de facturas pendientes en *Sobrantes*), cambiar materia prima, editar Kilos (`✓ Guardar`), recalcular precio oficial desde `Tarifas` (`💲 Tarifa`) o borrar una línea individual (`🗑️`).
+  - **`🗑️ Eliminar` (`confirmarYEliminarGrupoFactura`):** Elimina secuencialmente las filas erróneas/sobrantes de la factura en Google Sheets.
+  - **`➕ Registrar en Sheets` (`ejecutarRegistroFacturaFaltante`) y `🔗 Guardar N° Factura` (`guardarNumFacturaFaltanteEnSheets`):** Inserta facturas pendientes con sucursal/materia/kilos auto-sugeridos o asigna el N° de factura faltante en 1 clic.
+- **Sincronización en Vivo Inmune a Caché (`sincronizarSheetsYReconciliarEnVivo` & `Code.gs`):**
+  - Tras cualquier mutación (`origenTexto !== 'Manual'`), consulta **primero** `action=getRecolecciones` en el Webhook de Apps Script (lectura directa `SpreadsheetApp` sin el retraso de caché de 2–5s de GViz) y preserva la pestaña activa (`mostrarResultadosConciliacion(!esCargaInicialArchivo)`).
+  - En `Code.gs`, se añadió `SpreadsheetApp.flush()` y soporte de `forzarFactura` / `valorFactura` en `aplicarNovedadesConciliacionSheet`.
+- **QA:** Suite E2E `test_caribe_interactive_v1918.js` (`9/9 PASS`, salida `0`) validando todas las mutaciones contra simulador de `Code.gs` y verificación en vivo post-cambio.
 
 ---
 
