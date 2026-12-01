@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard de Materias y Proveedores - v1.9.19</title>
+    <title>Dashboard de Materias y Proveedores - v1.9.20</title>
     <!-- Librerías para exportación avanzada con estilos (ExcelJS y FileSaver) -->
     <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
@@ -479,7 +479,7 @@
         <div class="header-top">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                 <h1>Resumen de Materias y Proveedores</h1>
-                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.19 · Modo Anti-Filtros</span>
+                <span id="badgeVersionPill" style="font-size: 0.78em; background: linear-gradient(135deg, #10b981, #059669); color: #ffffff; padding: 4px 12px; border-radius: 999px; font-weight: 700; box-shadow: 0 2px 6px rgba(16,185,129,0.35); border: 1px solid rgba(255,255,255,0.2); letter-spacing: 0.3px;">v1.9.20 · Modo Anti-Filtros</span>
             </div>
             <a href="https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit" target="_blank" class="btn-sheet-link" title="Abrir la base de datos en Google Sheets">
                 📊 Abrir Hoja en Sheets ↗
@@ -602,7 +602,7 @@
     <div class="modal-overlay" id="modalConciliacion">
         <div class="modal-card">
             <div class="modal-header">
-                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.19 · Modo Anti-Filtros</span></h2>
+                <h2>⚡ Auditoría y Conciliación Universal de Proveedores <span style="font-size:0.62em; background:linear-gradient(135deg, #10b981, #059669); color:#ffffff; padding:4px 12px; border-radius:999px; vertical-align:middle; margin-left:8px; font-weight:700; box-shadow:0 2px 6px rgba(16,185,129,0.35);">v1.9.20 · Modo Anti-Filtros</span></h2>
                 <button class="modal-close-btn" onclick="cerrarModalConciliacion()" title="Cerrar ventana">✕</button>
             </div>
             <div class="modal-body">
@@ -1490,6 +1490,13 @@
                     return isNaN(n) ? 0 : n;
                 };
 
+                const getMoney = (idx) => {
+                    if (idx < 0 || idx >= cells.length || !cells[idx]) return 0;
+                    const cell = cells[idx];
+                    if (typeof cell.v === 'number') return isNaN(cell.v) ? 0 : cell.v;
+                    return parseMonedaTextoCliente(cell.f || cell.v || '');
+                };
+
                 const rawProv = String(getVal(colMap.proveedor)).trim();
                 let fechaRaw = String(getVal(colMap.fecha)).trim();
                 const matRaw = String(getVal(colMap.materia)).trim();
@@ -1506,9 +1513,9 @@
                 const provClean = homologarProveedorCliente(rawProv);
                 const matClean = homologarMateriaCliente(matRaw);
                 const kg = getNum(colMap.kg);
-                let precio = getNum(colMap.precio);
+                let precio = getMoney(colMap.precio);
                 if (precio > 0 && precio < 20) precio = Math.round(precio * 1000);
-                let val = getNum(colMap.valor);
+                let val = getMoney(colMap.valor);
                 if ((!val || val < kg * 50) && kg > 0 && precio > 0) val = kg * precio;
 
                 if (provClean) provSet.add(provClean);
@@ -1540,7 +1547,7 @@
                     CONDUCTOR: colMap.conductor !== -1 ? String(getVal(colMap.conductor)).trim() : '',
                     OBSERVACIONES: obsVal,
                     NUMERO_FACTURA: colMap.numFactura !== -1 ? String(getVal(colMap.numFactura)).trim() : '',
-                    VALOR_FACTURA: colMap.valorFactura !== -1 ? getNum(colMap.valorFactura) : 0,
+                    VALOR_FACTURA: colMap.valorFactura !== -1 ? getMoney(colMap.valorFactura) : 0,
                     FOTO_FACTURA: colMap.fotoFactura !== -1 ? String(getVal(colMap.fotoFactura)).trim() : '',
                     TIPO_SOPORTE: tipoSopVal,
                     FOTO_SOPORTE: fotoSopVal,
@@ -1635,9 +1642,9 @@
                 const provClean = homologarProveedorCliente(rawProv);
                 const matClean = homologarMateriaCliente(matRaw);
                 const kg = Number(r.totalKilos) || 0;
-                let precio = Number(r.precio) || 0;
+                let precio = typeof r.precio === 'number' ? r.precio : parseMonedaTextoCliente(r.precio || 0);
                 if (precio > 0 && precio < 20) precio = Math.round(precio * 1000);
-                let val = Number(r.valor) || 0;
+                let val = typeof r.valor === 'number' ? r.valor : parseMonedaTextoCliente(r.valor || 0);
                 if ((!val || val < kg * 50) && kg > 0 && precio > 0) val = kg * precio;
 
                 let obsVal = String(r.observaciones || '').trim();
@@ -1665,7 +1672,7 @@
                     CONDUCTOR: String(r.conductor || '').trim(),
                     OBSERVACIONES: obsVal,
                     NUMERO_FACTURA: String(r.numeroFactura || '').trim(),
-                    VALOR_FACTURA: Number(r.valorFactura) || 0,
+                    VALOR_FACTURA: typeof r.valorFactura === 'number' ? r.valorFactura : parseMonedaTextoCliente(r.valorFactura || 0),
                     FOTO_FACTURA: String(r.fotoFactura || '').trim(),
                     TIPO_SOPORTE: tipoSopVal,
                     FOTO_SOPORTE: String(r.fotoSoporte || '').trim(),
@@ -1684,12 +1691,12 @@
             isLoading = false;
             if (btn) { btn.disabled = false; btn.innerHTML = '🔄 Actualizar'; }
             const now = new Date();
-            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.19): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
+            updateStatus(`✅ Conexión establecida con Sheets (${origen} · v1.9.20): ${now.toLocaleTimeString('es-CO')} | ${rawData.length.toLocaleString('es-CO')} registros`, 'success');
         }
 
         async function fetchDataDirecto(btn) {
             if (cargaDatosCompletada && rawData && rawData.length > 500) return;
-            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.19)...', 'normal');
+            updateStatus('🌐 Conectando directamente con Google Sheets (Modo Anti-Filtros v1.9.20)...', 'normal');
 
             const sheetId = '1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU';
             const exportTsvUrl = 'https:' + '/' + '/docs.google.com/spreadsheets/d/' + sheetId + '/export?format=tsv&sheet=Recolecciones&_t=' + Date.now();
@@ -1848,7 +1855,7 @@
                 btn.innerHTML = '⏳ Cargando...';
             }
             
-            updateStatus('Conectando directamente con Google Sheets (v1.9.19 · Modo Anti-Filtros)...', 'normal');
+            updateStatus('Conectando directamente con Google Sheets (v1.9.20 · Modo Anti-Filtros)...', 'normal');
 
             // 0. Sincronizar en paralelo el catálogo maestro desde Puntos_Rutas y pestaña Productos
             cargarCatalogoMaestroPuntosRutas();
@@ -4483,8 +4490,7 @@
             return isNaN(n) ? 0 : n;
         }
 
-        function getExcelCellMoney(cell) {
-            const v = getExcelCellVal(cell);
+        function parseMonedaTextoCliente(v) {
             if (typeof v === 'number') return isNaN(v) ? 0 : v;
             if (!v || v instanceof Date) return 0;
             let s = String(v).replace(/[$]/g, '').replace(/cop/gi, '').replace(/\s+/g, '');
@@ -4511,6 +4517,10 @@
             }
             const n = parseFloat(s);
             return isNaN(n) ? 0 : n;
+        }
+
+        function getExcelCellMoney(cell) {
+            return parseMonedaTextoCliente(getExcelCellVal(cell));
         }
 
         function detectarMesDeTexto(texto) {
@@ -5720,12 +5730,15 @@
             mostrarToastNotificacion(`⏳ Eliminando ${prodOrig} (${kgOrig} Kg) en Google Sheets...`, 'info');
             try {
                 const resp = await enviarNovedadesConciliacionASheets([opElim]);
-                if (!resp || resp.result !== 'success') {
-                    throw new Error((resp && resp.error) || 'Error al eliminar en Sheets');
+                const vRes = validarDetallesRespuestaSheets(resp, 'eliminar línea');
+                if (!vRes.ok) {
+                    const detalleErr = vRes.noEnc.map(d => `${d.producto || prodOrig} [${d.id || 's/ID'}]`).join(', ');
+                    alert(`⚠️ Google Sheets no encontró la fila para eliminar (${detalleErr}). Se refrescará la base en vivo.`);
+                } else {
+                    actualizarEstadoLocalTrasSincronizacion([opElim], resp);
+                    applyFilters();
+                    mostrarToastNotificacion(`✅ Fila eliminada en Sheets. Verificando en vivo...`, 'success');
                 }
-                actualizarEstadoLocalTrasSincronizacion([opElim], resp);
-                applyFilters();
-                mostrarToastNotificacion(`✅ Fila eliminada en Sheets. Verificando en vivo...`, 'success');
                 await new Promise(r => setTimeout(r, 400));
                 await sincronizarSheetsYReconciliarEnVivo('Eliminación de Línea');
             } catch (err) {
@@ -6162,8 +6175,17 @@
             return await responseGet.json();
         }
 
+        function validarDetallesRespuestaSheets(resp, contextoTexto = 'aplicar cambios') {
+            if (!resp || resp.result !== 'success') {
+                throw new Error((resp && resp.error) || `Respuesta inválida de Google Sheets al ${contextoTexto}`);
+            }
+            const detalles = Array.isArray(resp.detalles) ? resp.detalles : [];
+            const noEnc = detalles.filter(d => String(d.accion || '').startsWith('NO_ENCONTRADO'));
+            return { ok: noEnc.length === 0, noEnc, detalles };
+        }
+
         // =========================================================================
-        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.19)
+        // MOTOR INTERACTIVO DE CORRECCIÓN DIRECTA EN MODO FACTURA (CARIBE v1.9.20)
         // Permite Igualar a Proveedor, Reclasificar, Editar Kg/N° Factura, Registrar
         // Faltantes y Eliminar sin salir del Conciliador, sincronizando en vivo.
         // =========================================================================
@@ -6376,6 +6398,52 @@
             }
         }
 
+        async function guardarFechaYSucursalGrupoFactura(uid) {
+            const nov = mapaNovedadesPorUid[uid];
+            if (!nov) return;
+            const detalles = Array.isArray(nov.detalleSheets) ? nov.detalleSheets : [];
+            const uniqueIds = [...new Set(detalles.map(d => String(d.id || '').trim()).filter(Boolean))];
+            if (uniqueIds.length === 0) {
+                alert('No se encontraron IDs de Google Sheets asociados a este registro.');
+                return;
+            }
+
+            const inpFecha = document.getElementById('inpFechaFac_' + uid);
+            const selSuc = document.getElementById('selSucFac_' + uid);
+            const fechaInputVal = inpFecha ? inpFecha.value.trim() : (nov.fecha || '');
+            const sucNueva = selSuc ? selSuc.value.trim() : (nov.puntoDoc || '');
+
+            const dParsed = parsearFechaCeldaUniversal(fechaInputVal);
+            if (!dParsed) {
+                alert('Formato de fecha inválido. Usa DD/MM/YYYY (ej: 18/11/2026).');
+                if (inpFecha) inpFecha.focus();
+                return;
+            }
+            const fechaFmt = `${String(dParsed.dia).padStart(2, '0')}/${String(dParsed.mes).padStart(2, '0')}/${dParsed.anio} 12:00:00`;
+
+            if (!confirm(`¿Actualizar Fecha y/o Sucursal en ${uniqueIds.length} registro(s) de Google Sheets?\n\n• Nueva Fecha: ${dParsed.fechaStr}\n• Nueva Sucursal: ${sucNueva || '(sin cambio)'}`)) {
+                return;
+            }
+
+            mostrarToastNotificacion(`⏳ Actualizando fecha/sucursal en Google Sheets...`, 'info');
+            try {
+                for (const idT of uniqueIds) {
+                    const fb = detalles.filter(d => d.id === idT);
+                    await enviarUpdateRecoleccionASheets(idT, {
+                        fecha: fechaFmt,
+                        sucursal: sucNueva,
+                        fallbackRows: fb
+                    });
+                }
+                applyFilters();
+                mostrarToastNotificacion(`✅ Fecha y sucursal actualizadas en Sheets. Sincronizando en vivo...`, 'success');
+                await new Promise(r => setTimeout(r, 350));
+                await sincronizarSheetsYReconciliarEnVivo('Cambio Fecha/Sucursal Factura');
+            } catch (err) {
+                alert('Error al actualizar fecha/sucursal: ' + (err.message || err));
+            }
+        }
+
         async function guardarNumFacturaFaltanteEnSheets(uid) {
             const nov = mapaNovedadesPorUid[uid];
             if (!nov || !nov.facturaDoc) return;
@@ -6496,12 +6564,19 @@
             mostrarToastNotificacion(`⏳ Guardando ajuste en Google Sheets (${nuevoProd} · ${nuevoKg} Kg)...`, 'info');
             try {
                 const resp = await enviarNovedadesConciliacionASheets([op]);
-                if (!resp || resp.result !== 'success') {
-                    throw new Error((resp && resp.error) || 'Respuesta inválida de Sheets');
+                const vRes = validarDetallesRespuestaSheets(resp, 'ajustar línea');
+                if (!vRes.ok) {
+                    const detalleErr = vRes.noEnc.map(d => `${d.producto || det.materia} [${d.id || 's/ID'}]`).join(', ');
+                    alert(`⚠️ Google Sheets no encontró la fila para modificar (${detalleErr}). No se aplicaron cambios; se sincronizará la base real.`);
+                    await sincronizarSheetsYReconciliarEnVivo('Verificación (No encontrado)');
+                    return;
                 }
                 actualizarEstadoLocalTrasSincronizacion([op], resp);
                 applyFilters();
-                mostrarToastNotificacion(`✅ Línea actualizada en Sheets. Verificando sincronización en vivo...`, 'success');
+                const msgToast = nov.tipoNovedad === 'SOBRANTE'
+                    ? `✅ Materia/Kg actualizados en Sheets. Para cuadrar este Sobrante, vincula/corrige el N° de Factura arriba o elimínalo si no corresponde.`
+                    : `✅ Línea actualizada en Sheets. Verificando sincronización en vivo...`;
+                mostrarToastNotificacion(msgToast, 'success');
                 await new Promise(r => setTimeout(r, 350));
                 await sincronizarSheetsYReconciliarEnVivo('Ajuste de Línea Factura');
             } catch (err) {
@@ -6533,8 +6608,12 @@
             mostrarToastNotificacion(`⏳ Eliminando ${det.materia} (${det.kg} Kg) en Google Sheets...`, 'info');
             try {
                 const resp = await enviarNovedadesConciliacionASheets([opElim]);
-                if (!resp || resp.result !== 'success') {
-                    throw new Error((resp && resp.error) || 'Error al eliminar en Sheets');
+                const vRes = validarDetallesRespuestaSheets(resp, 'eliminar línea');
+                if (!vRes.ok) {
+                    const detalleErr = vRes.noEnc.map(d => `${d.producto || det.materia} [${d.id || 's/ID'}]`).join(', ');
+                    alert(`⚠️ Google Sheets no encontró la fila para eliminar (${detalleErr}). Se refrescará la base en vivo.`);
+                    await sincronizarSheetsYReconciliarEnVivo('Verificación (No encontrado)');
+                    return;
                 }
                 actualizarEstadoLocalTrasSincronizacion([opElim], resp);
                 applyFilters();
@@ -6562,6 +6641,7 @@
 
             mostrarToastNotificacion(`⏳ Eliminando ${detalles.length} fila(s) en Google Sheets...`, 'info');
             try {
+                const noEncTotal = [];
                 for (let i = 0; i < detalles.length; i++) {
                     const d = detalles[i];
                     const op = {
@@ -6576,13 +6656,17 @@
                         kilos: Number(d.kg) || 0
                     };
                     const resp = await enviarNovedadesConciliacionASheets([op]);
-                    if (!resp || resp.result !== 'success') {
-                        throw new Error((resp && resp.error) || 'Error al eliminar fila en Sheets');
-                    }
-                    actualizarEstadoLocalTrasSincronizacion([op], resp);
+                    const vRes = validarDetallesRespuestaSheets(resp, 'eliminar registro');
+                    if (!vRes.ok) noEncTotal.push(...vRes.noEnc);
+                    else actualizarEstadoLocalTrasSincronizacion([op], resp);
                 }
                 applyFilters();
-                mostrarToastNotificacion(`✅ Registro eliminado de Google Sheets. Sincronizando en vivo...`, 'success');
+                if (noEncTotal.length > 0) {
+                    const descErr = noEncTotal.map(d => `${d.producto || 'fila'} [${d.id || 's/ID'}]`).join(', ');
+                    alert(`⚠️ ${noEncTotal.length} fila(s) no se encontraron en Google Sheets (${descErr}). Se refrescará la base en vivo.`);
+                } else {
+                    mostrarToastNotificacion(`✅ Registro eliminado de Google Sheets. Sincronizando en vivo...`, 'success');
+                }
                 await new Promise(r => setTimeout(r, 350));
                 await sincronizarSheetsYReconciliarEnVivo('Eliminación de Registro');
             } catch (err) {
@@ -7009,18 +7093,21 @@
 
             try {
                 // 1. Eliminar filas duplicadas secuencialmente
+                const noEncPlan = [];
                 for (let i = 0; i < opsEliminar.length; i++) {
                     if (btnSync) btnSync.innerHTML = `<span>⏳ Eliminando duplicado ${i + 1}/${opsEliminar.length}...</span>`;
                     const rDel = await enviarNovedadesConciliacionASheets([opsEliminar[i]]);
-                    if (!rDel || rDel.result !== 'success') throw new Error((rDel && rDel.error) || 'Error al eliminar duplicado');
-                    actualizarEstadoLocalTrasSincronizacion([opsEliminar[i]], rDel);
+                    const vDel = validarDetallesRespuestaSheets(rDel, 'eliminar duplicado');
+                    if (!vDel.ok) noEncPlan.push(...vDel.noEnc);
+                    else actualizarEstadoLocalTrasSincronizacion([opsEliminar[i]], rDel);
                 }
 
                 // 2. Aplicar reclasificaciones y ajustes de peso
                 if (opsAjusteOReclasif.length > 0) {
                     if (btnSync) btnSync.innerHTML = `<span>⏳ Ajustando ${opsAjusteOReclasif.length} línea(s)...</span>`;
                     const rAdj = await enviarNovedadesConciliacionASheets(opsAjusteOReclasif);
-                    if (!rAdj || rAdj.result !== 'success') throw new Error((rAdj && rAdj.error) || 'Error al ajustar pesos/materias');
+                    const vAdj = validarDetallesRespuestaSheets(rAdj, 'ajustar pesos/materias');
+                    if (!vAdj.ok) noEncPlan.push(...vAdj.noEnc);
                     actualizarEstadoLocalTrasSincronizacion(opsAjusteOReclasif, rAdj);
                 }
 
@@ -7037,7 +7124,12 @@
 
                 cerrarModalConfirmarNovedades();
                 applyFilters();
-                mostrarToastNotificacion(`✅ Factura ${nov.facturaDoc} corregida en Google Sheets. Verificando en vivo...`, 'success');
+                if (noEncPlan.length > 0) {
+                    const errDesc = noEncPlan.map(d => `${d.producto || 'fila'} [${d.id || 's/ID'}]`).join(', ');
+                    alert(`⚠️ ${noEncPlan.length} operación(es) no encontraron la fila en Sheets (${errDesc}). Se sincronizará el estado real.`);
+                } else {
+                    mostrarToastNotificacion(`✅ Factura ${nov.facturaDoc} corregida en Google Sheets. Verificando en vivo...`, 'success');
+                }
                 await new Promise(r => setTimeout(r, 400));
                 await sincronizarSheetsYReconciliarEnVivo('Igualar Factura');
             } catch (err) {
@@ -7225,6 +7317,40 @@
                 return true;
             };
 
+            const buscarIndiceLocal = (targetId, prodMatch, nov, kilosRef) => {
+                const idClean = String(targetId || '').trim();
+                const kgRefNum = Number(kilosRef) || 0;
+                const elegirMejor = (indices) => {
+                    if (indices.length === 0) return -1;
+                    if (indices.length === 1 || kgRefNum <= 0) return indices[0];
+                    return indices.slice().sort((ia, ib) =>
+                        Math.abs((Number(rawData[ia].KG) || 0) - kgRefNum) - Math.abs((Number(rawData[ib].KG) || 0) - kgRefNum)
+                    )[0];
+                };
+
+                if (idClean) {
+                    const idMatches = [];
+                    rawData.forEach((r, idx) => {
+                        if (String(r.ID || '').trim() === idClean && (!prodMatch || productosCoinciden(r.MATERIA, prodMatch))) {
+                            idMatches.push(idx);
+                        }
+                    });
+                    if (idMatches.length > 0) return elegirMejor(idMatches);
+                }
+
+                const dNov = parsearFechaCeldaUniversal(nov.fecha);
+                const fbMatches = [];
+                for (let ri = rawData.length - 1; ri >= 0; ri--) {
+                    const r = rawData[ri];
+                    const dR = parsearFechaCeldaUniversal(r.FECHA);
+                    if (dR && dNov && dR.dia === dNov.dia && dR.mes === dNov.mes && dR.anio === dNov.anio &&
+                        (!prodMatch || productosCoinciden(r.MATERIA, prodMatch)) && coincideProvYSucLocal(r, nov)) {
+                        fbMatches.push(ri);
+                    }
+                }
+                return elegirMejor(fbMatches);
+            };
+
             novedadesAplicadas.forEach(nov => {
                 const det = detallesPorUid[nov._uid] || {};
                 if (String(det.accion || '').startsWith('NO_ENCONTRADO')) return;
@@ -7253,80 +7379,30 @@
                     });
                 } else if (nov.tipoNovedad === 'DESVIACION') {
                     const kgTarget = Number(det.kgNuevo !== undefined ? det.kgNuevo : nov.kilosProveedor);
-                    const targetId = det.id || nov.id;
-                    let encontrado = false;
-                    if (targetId) {
-                        const recExistente = rawData.find(r => r.ID === targetId && (productosCoinciden(r.MATERIA, nov.producto) || !nov.producto));
-                        if (recExistente) {
-                            recExistente.KG = kgTarget;
-                            if (recExistente.PRECIO > 0) recExistente.VALOR = kgTarget * recExistente.PRECIO;
-                            encontrado = true;
-                        }
-                    }
-                    if (!encontrado) {
-                        const dNov = parsearFechaCeldaUniversal(nov.fecha);
-                        const recExistente = rawData.find(r => {
-                            const dR = parsearFechaCeldaUniversal(r.FECHA);
-                            return dR && dNov && dR.dia === dNov.dia && dR.mes === dNov.mes && dR.anio === dNov.anio &&
-                                productosCoinciden(r.MATERIA, nov.producto) && coincideProvYSucLocal(r, nov);
-                        });
-                        if (recExistente) {
-                            recExistente.KG = kgTarget;
-                            if (recExistente.PRECIO > 0) recExistente.VALOR = kgTarget * recExistente.PRECIO;
-                        }
+                    const idxDesv = buscarIndiceLocal(det.id || nov.id, nov.producto, nov, nov.kilosSistema);
+                    if (idxDesv !== -1) {
+                        const recExistente = rawData[idxDesv];
+                        recExistente.KG = kgTarget;
+                        if (recExistente.PRECIO > 0) recExistente.VALOR = kgTarget * recExistente.PRECIO;
                     }
                 } else if (nov.tipoNovedad === 'RECLASIFICAR') {
                     const prodNuevo = homologarMateriaCliente(det.productoNuevo || nov.productoNuevo);
                     const precioFinal = Number(det.precio !== undefined && det.precio !== '' ? det.precio : (det.nuevoPrecio || 0));
-                    const targetId = det.id || nov.id;
-                    let encontrado = false;
-                    if (targetId) {
-                        const recExistente = rawData.find(r => r.ID === targetId && (productosCoinciden(r.MATERIA, nov.productoAnterior || nov.producto) || !nov.productoAnterior));
-                        if (recExistente) {
-                            recExistente.MATERIA = prodNuevo;
-                            if (precioFinal > 0) {
-                                recExistente.PRECIO = precioFinal;
-                                recExistente.VALOR = (recExistente.KG || 0) * precioFinal;
-                            }
-                            encontrado = true;
-                        }
+                    const kgFinal = Number(det.kg !== undefined && det.kg !== '' ? det.kg : (nov.kilos || 0));
+                    const idxRec = buscarIndiceLocal(det.id || nov.id, nov.productoAnterior || nov.producto, nov, nov.kilosSistema);
+                    if (idxRec !== -1) {
+                        const recExistente = rawData[idxRec];
+                        recExistente.MATERIA = prodNuevo;
+                        if (kgFinal > 0) recExistente.KG = kgFinal;
+                        const precioUsado = precioFinal > 0 ? precioFinal : (Number(recExistente.PRECIO) || 0);
+                        if (precioFinal > 0) recExistente.PRECIO = precioFinal;
+                        if (precioUsado > 0) recExistente.VALOR = (Number(recExistente.KG) || 0) * precioUsado;
                     }
-                    if (!encontrado) {
-                        const dNov = parsearFechaCeldaUniversal(nov.fecha);
-                        const recExistente = rawData.find(r => {
-                            const dR = parsearFechaCeldaUniversal(r.FECHA);
-                            return dR && dNov && dR.dia === dNov.dia && dR.mes === dNov.mes && dR.anio === dNov.anio &&
-                                productosCoinciden(r.MATERIA, nov.productoAnterior || nov.producto) && coincideProvYSucLocal(r, nov);
-                        });
-                        if (recExistente) {
-                            recExistente.MATERIA = prodNuevo;
-                            if (precioFinal > 0) {
-                                recExistente.PRECIO = precioFinal;
-                                recExistente.VALOR = (recExistente.KG || 0) * precioFinal;
-                            }
-                        }
-                    }
-                } else if (nov.tipoNovedad === 'ELIMINAR') {
+                } else if (nov.tipoNovedad === 'ELIMINAR' || nov.tipoNovedad === 'ELIMINAR_SOBRANTE') {
                     const targetProd = nov.producto || nov.materia;
-                    const targetId = det.id || nov.id;
-                    let idx = -1;
-                    if (targetId) {
-                        idx = rawData.findIndex(r => r.ID === targetId && (!targetProd || productosCoinciden(r.MATERIA, targetProd)));
-                    }
-                    if (idx === -1) {
-                        const dNov = parsearFechaCeldaUniversal(nov.fecha);
-                        for (let ri = rawData.length - 1; ri >= 0; ri--) {
-                            const r = rawData[ri];
-                            const dR = parsearFechaCeldaUniversal(r.FECHA);
-                            if (dR && dNov && dR.dia === dNov.dia && dR.mes === dNov.mes && dR.anio === dNov.anio &&
-                                (!targetProd || productosCoinciden(r.MATERIA, targetProd)) && coincideProvYSucLocal(r, nov)) {
-                                idx = ri;
-                                break;
-                            }
-                        }
-                    }
-                    if (idx !== -1) {
-                        rawData.splice(idx, 1);
+                    const idxDel = buscarIndiceLocal(det.id || nov.id, targetProd, nov, nov.kilosSistema || nov.kilos);
+                    if (idxDel !== -1) {
+                        rawData.splice(idxDel, 1);
                     }
                 }
             });
@@ -9649,21 +9725,47 @@
                         ? `<div style="font-size:0.76em; color:#b91c1c; font-weight:700; margin-top:2px;">⚠️ Posible doble captura (${it.cantRegistrosId || 2} registros ID)</div>`
                         : '';
 
-                    // Construir botones interactivos de corrección directa en Sheets (v1.9.19)
+                    // Construir botones interactivos de corrección directa en Sheets (v1.9.20)
                     let accionesFacHtml = '';
                     if (it._uid) {
                         const detalles = Array.isArray(it.detalleSheets) ? it.detalleSheets : [];
                         const construirPanelEdicionLineas = () => {
                             const facActual = (it.facturaDoc && it.facturaDoc !== '(Sin N° Factura)') ? it.facturaDoc : ((detalles[0] && detalles[0].numeroFactura) || '');
-                            const valFacActual = vProv > 0 ? Math.round(vProv) : Math.round(it.valorFacturaDigitado || vSis || 0);
+                            const valDigConfiable = (it.valorFacturaDigitado > 0 && (vSis < 5000 || it.valorFacturaDigitado >= 500))
+                                ? it.valorFacturaDigitado
+                                : 0;
+                            const valFacActual = vProv > 0 ? Math.round(vProv) : Math.round(valDigConfiable || vSis || 0);
                             const pendientesOpts = (conciliacionData.faltantes || []).map(f =>
                                 `<option value="${escapeHtml(f.facturaDoc || '')}||${Math.round(f.valor_proveedor || 0)}">${escapeHtml(f.facturaDoc || '')} — $${Math.round(f.valor_proveedor || 0).toLocaleString('es-CO')} (${escapeHtml(f.fecha || '')})</option>`
                             ).join('');
-                            const selectorPendientesHtml = (it.tipoNovedad === 'SOBRANTE' && pendientesOpts)
-                                ? `<select onchange="seleccionarFacturaPendienteEnSobrante('${it._uid}', this.value)" style="padding:3px 6px; font-size:0.78em; border:1px solid #94a3b8; border-radius:4px; background:#fffbeb; font-weight:600;" title="Emparejar con una factura pendiente del proveedor">
-                                       <option value="">⚡ Vincular a factura pendiente...</option>
-                                       ${pendientesOpts}
+                            const desviacionesOpts = (conciliacionData.desviaciones || []).filter(dv => dv.facturaDoc && dv.facturaDoc !== facActual).map(dv =>
+                                `<option value="${escapeHtml(dv.facturaDoc || '')}||${Math.round(dv.valor_proveedor || 0)}">${escapeHtml(dv.facturaDoc || '')} — Prov: $${Math.round(dv.valor_proveedor || 0).toLocaleString('es-CO')} / Sheets: $${Math.round(dv.valor_recoleccion || 0).toLocaleString('es-CO')}</option>`
+                            ).join('');
+                            const gruposVinculacionHtml = [
+                                pendientesOpts ? `<optgroup label="🟠 Facturas Pendientes (Sin registro en Sheets)">${pendientesOpts}</optgroup>` : '',
+                                desviacionesOpts ? `<optgroup label="🟡 Facturas con Desviación (Unir / Reasignar)">${desviacionesOpts}</optgroup>` : ''
+                            ].filter(Boolean).join('');
+                            const selectorPendientesHtml = (it.tipoNovedad === 'SOBRANTE' && gruposVinculacionHtml)
+                                ? `<select onchange="seleccionarFacturaPendienteEnSobrante('${it._uid}', this.value)" style="padding:3px 6px; font-size:0.78em; border:1px solid #94a3b8; border-radius:4px; background:#fffbeb; font-weight:600; max-width:260px;" title="Emparejar con una factura del proveedor (Pendiente o Desviación)">
+                                       <option value="">⚡ Vincular a factura del proveedor...</option>
+                                       ${gruposVinculacionHtml}
                                    </select>`
+                                : '';
+                            const sedesFacDisp = obtenerSucursalesDisponiblesModoFactura(it.proveedor || currentProveedorDisplayName);
+                            const sucFacAct = (detalles[0] && detalles[0].punto) || it.puntoDoc || '';
+                            if (sucFacAct && !sedesFacDisp.includes(sucFacAct)) sedesFacDisp.unshift(sucFacAct);
+                            const sedesFacOpts = sedesFacDisp.map(s => `<option value="${escapeHtml(s)}" ${s === sucFacAct ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+                            const tieneIdFac = detalles.some(d => Boolean(d.id));
+                            const filaFechaSedeFacHtml = tieneIdFac
+                                ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
+                                       <span style="font-size:0.78em; font-weight:700; color:#334155;">📅 Fecha / Sede:</span>
+                                       <input type="text" id="inpFechaFac_${it._uid}" value="${escapeHtml(it.fecha || '')}" placeholder="DD/MM/YYYY" style="width:94px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:700;">
+                                       <select id="selSucFac_${it._uid}" style="padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-weight:600;">${sedesFacOpts}</select>
+                                       <button type="button" onclick="guardarFechaYSucursalGrupoFactura('${it._uid}')" style="background:#0f766e; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;" title="Mover fecha y/o cambiar sucursal en Google Sheets">💾 Mover Fecha/Sede</button>
+                                   </div>`
+                                : '';
+                            const guiaSobranteHtml = it.tipoNovedad === 'SOBRANTE'
+                                ? `<div style="font-size:0.76em; color:#1e40af; background:#dbeafe; border:1px solid #93c5fd; border-radius:4px; padding:5px 8px; margin-bottom:7px;">💡 <strong>Nota:</strong> Cambiar materia o kilos actualiza Google Sheets, pero este registro seguirá como <strong>🔵 Sobrante</strong> hasta que vincules o corrijas su <strong>N° de Factura</strong> arriba (si pertenece a otra factura del proveedor), muevas su <strong>Fecha/Sede</strong> o lo <strong>Elimines</strong> si es un registro sobrante.</div>`
                                 : '';
 
                             const lineasHtml = detalles.map((det, idx) => {
@@ -9690,6 +9792,7 @@
 
                             return `
                                 <div id="panelDetalleFac_${it._uid}" style="display:none; margin-top:6px; padding:8px; background:#ffffff; border:1px solid #cbd5e1; border-radius:6px;">
+                                    ${guiaSobranteHtml}
                                     <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e1;">
                                         <span style="font-size:0.78em; font-weight:700; color:#334155;">🧾 N° Factura:</span>
                                         <input type="text" id="inpNumFac_${it._uid}" value="${escapeHtml(facActual)}" placeholder="Ej: 09FF15413" style="width:115px; padding:3px 6px; font-size:0.80em; border:1px solid #94a3b8; border-radius:4px; font-family:monospace; font-weight:700;">
@@ -9697,6 +9800,7 @@
                                         ${selectorPendientesHtml}
                                         <button type="button" onclick="guardarCambioNumFacturaGrupo('${it._uid}')" style="background:#0f766e; color:#fff; border:none; padding:3px 8px; border-radius:4px; font-size:0.76em; font-weight:700; cursor:pointer;">💾 Guardar N° Factura</button>
                                     </div>
+                                    ${filaFechaSedeFacHtml}
                                     <div style="display:flex; flex-direction:column; gap:5px;">
                                         ${lineasHtml}
                                     </div>

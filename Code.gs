@@ -422,9 +422,11 @@ function obtenerRecoleccionesHttp(ss, fechaFiltro, rutaFiltro) {
       }
 
       var rawPrecio = row.length > 10 ? row[10] : 0;
-      var numPrecio = typeof rawPrecio === 'number' ? rawPrecio : (parseFloat(String(rawPrecio).replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0);
+      var numPrecio = typeof rawPrecio === 'number' ? rawPrecio : (parsePrecioMoneda(rawPrecio) || 0);
       var rawValor = row.length > 11 ? row[11] : 0;
-      var numValor = typeof rawValor === 'number' ? rawValor : (parseFloat(String(rawValor).replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0);
+      var numValor = typeof rawValor === 'number' ? rawValor : (parsePrecioMoneda(rawValor) || 0);
+      var rawValFac = row.length > 15 ? row[15] : '';
+      var numValFac = (rawValFac !== '' && rawValFac !== null && rawValFac !== undefined) ? (parsePrecioMoneda(rawValFac) || 0) : 0;
 
       resultado.push({
         id: String(row[0] || ''),
@@ -439,7 +441,7 @@ function obtenerRecoleccionesHttp(ss, fechaFiltro, rutaFiltro) {
         precio: numPrecio,
         valor: numValor,
         numeroFactura: row.length > 14 ? String(row[14] || '').trim() : '',
-        valorFactura: row.length > 15 && row[15] !== '' ? (parseFloat(String(row[15]).replace(/[^0-9.,-]/g, '').replace(',', '.')) || 0) : 0,
+        valorFactura: numValFac,
         fotoFactura: row.length > 16 ? String(row[16] || '').trim() : '',
         tipoSoporte: row.length > 17 ? String(row[17] || '').trim() : '',
         fotoSoporte: row.length > 18 ? String(row[18] || '').trim() : '',
@@ -1160,6 +1162,71 @@ function actualizarRecoleccionSheet(ss, rawPayload) {
 // Soporta Opción 1 (1-clic individual) y Opción 2 (Sincronización masiva con lote)
 // Acciones: INSERTAR_FALTANTE (crea nueva fila en Recolecciones) y AJUSTAR_PESO (actualiza Kg y Valor)
 // ==============================================================================
+/**
+ * Localiza una fila objetivo en allData priorizando ID normalizado + producto y desempatando por kilos.
+ */
+function buscarFilaObjetivoConciliacion(allData, idRowIndexMap, opts) {
+  var idClean = String(opts.id || '').trim();
+  var prodMatch = String(opts.producto || '').trim();
+  var kilosRef = parseKilosNumero(opts.kilosRef || 0);
+  var fecha = opts.fecha || '';
+  var prov = opts.proveedor || '';
+  var punto = opts.punto || '';
+  var permitirSingleFallback = Boolean(opts.permitirSingleFallback);
+
+  if (idClean && idRowIndexMap[idClean]) {
+    var matchedRows = idRowIndexMap[idClean];
+    var candidates = [];
+    for (var m = 0; m < matchedRows.length; m++) {
+      var rIdx = matchedRows[m];
+      var rowArray = allData[rIdx - 2];
+      var pHoja = String(rowArray[6] || '').trim();
+      if (!prodMatch || productosCoinciden(pHoja, prodMatch)) {
+        candidates.push({ rowNum: rIdx, arrIdx: rIdx - 2, kg: parseKilosNumero(rowArray[7]) });
+      }
+    }
+    if (candidates.length === 0 && permitirSingleFallback && matchedRows.length === 1) {
+      var onlyIdx = matchedRows[0];
+      candidates.push({ rowNum: onlyIdx, arrIdx: onlyIdx - 2, kg: parseKilosNumero(allData[onlyIdx - 2][7]) });
+    }
+    if (candidates.length > 0) {
+      if (candidates.length > 1 && kilosRef > 0) {
+        candidates.sort(function(a, b) { return Math.abs(a.kg - kilosRef) - Math.abs(b.kg - kilosRef); });
+      }
+      return candidates[0];
+    }
+  }
+
+  if (fecha && allData.length > 0) {
+    var targetDateNorm = normalizarFechaDia(fecha);
+    var targetProvNorm = normalizarTexto(prov);
+    var targetPuntoNorm = normalizarTexto(punto);
+    var fallbackCands = [];
+    for (var ar = allData.length - 1; ar >= 0; ar--) {
+      var fHoja = normalizarFechaDia(allData[ar][1]);
+      var prHoja = normalizarTexto(allData[ar][4]);
+      var ptHoja = normalizarTexto(allData[ar][5]);
+      var pdHoja = String(allData[ar][6] || '').trim();
+
+      if (fHoja === targetDateNorm && (!prodMatch || productosCoinciden(pdHoja, prodMatch))) {
+        if (!targetProvNorm || prHoja.indexOf(targetProvNorm) !== -1 || targetProvNorm.indexOf(prHoja) !== -1) {
+          if (!targetPuntoNorm || ptHoja.indexOf(targetPuntoNorm) !== -1 || targetPuntoNorm.indexOf(ptHoja) !== -1) {
+            fallbackCands.push({ rowNum: ar + 2, arrIdx: ar, kg: parseKilosNumero(allData[ar][7]) });
+          }
+        }
+      }
+    }
+    if (fallbackCands.length > 0) {
+      if (fallbackCands.length > 1 && kilosRef > 0) {
+        fallbackCands.sort(function(a, b) { return Math.abs(a.kg - kilosRef) - Math.abs(b.kg - kilosRef); });
+      }
+      return fallbackCands[0];
+    }
+  }
+
+  return null;
+}
+
 function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
   var lock = LockService.getScriptLock();
   var lockAcquired = false;
@@ -1252,46 +1319,18 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
       var numFactura = String(nov.factura || nov.numeroFactura || nov.numero_factura || '').trim();
 
       if (tipo === 'AJUSTAR_PESO' || tipo === 'DESVIACION') {
-        // Buscar fila existente para actualizar peso
-        var rowToUpdate = -1;
-        var rowArrIndex = -1;
-
-        if (nov.id && idRowIndexMap[nov.id]) {
-          var matchedRows = idRowIndexMap[nov.id];
-          for (var m = 0; m < matchedRows.length; m++) {
-            var rIdx = matchedRows[m];
-            var rowArray = allData[rIdx - 2];
-            var pHoja = String(rowArray[6] || '').trim();
-            if (productosCoinciden(pHoja, prodNombre) || matchedRows.length === 1) {
-              rowToUpdate = rIdx;
-              rowArrIndex = rIdx - 2;
-              break;
-            }
-          }
-        }
-
-        // Si no se ubicó por ID, buscar por Fecha + Proveedor + Producto
-        if (rowToUpdate === -1 && nov.fecha && allData.length > 0) {
-          var targetDateNorm = normalizarFechaDia(nov.fecha);
-          var targetProvNorm = normalizarTexto(prov);
-          var targetPuntoNorm = normalizarTexto(punto);
-          for (var ar = allData.length - 1; ar >= 0; ar--) {
-            var fHoja = normalizarFechaDia(allData[ar][1]);
-            var prHoja = normalizarTexto(allData[ar][4]);
-            var ptHoja = normalizarTexto(allData[ar][5]);
-            var pdHoja = String(allData[ar][6] || '').trim();
-
-            if (fHoja === targetDateNorm && productosCoinciden(pdHoja, prodNombre)) {
-              if (!targetProvNorm || prHoja.indexOf(targetProvNorm) !== -1 || targetProvNorm.indexOf(prHoja) !== -1) {
-                if (!targetPuntoNorm || ptHoja.indexOf(targetPuntoNorm) !== -1 || targetPuntoNorm.indexOf(ptHoja) !== -1) {
-                  rowToUpdate = ar + 2;
-                  rowArrIndex = ar;
-                  break;
-                }
-              }
-            }
-          }
-        }
+        var kgRefAdj = parseKilosNumero(nov.kilosSistema !== undefined ? nov.kilosSistema : 0);
+        var matchAdj = buscarFilaObjetivoConciliacion(allData, idRowIndexMap, {
+          id: nov.id,
+          producto: prodNombre,
+          kilosRef: kgRefAdj,
+          fecha: nov.fecha,
+          proveedor: prov,
+          punto: punto,
+          permitirSingleFallback: true
+        });
+        var rowToUpdate = matchAdj ? matchAdj.rowNum : -1;
+        var rowArrIndex = matchAdj ? matchAdj.arrIdx : -1;
 
         if (rowToUpdate !== -1) {
           var rowData = allData[rowArrIndex];
@@ -1370,44 +1409,18 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
       } else if (tipo === 'RECLASIFICAR' || tipo === 'CAMBIAR_PRODUCTO') {
         var prodAnterior = String(nov.productoAnterior || nov.producto || '').trim();
         var prodNuevo = String(nov.productoNuevo || nov.nuevoProducto || '').trim();
-        var rowToUpdate = -1;
-        var rowArrIndex = -1;
-
-        if (nov.id && idRowIndexMap[nov.id]) {
-          var matchedRows = idRowIndexMap[nov.id];
-          for (var m = 0; m < matchedRows.length; m++) {
-            var rIdx = matchedRows[m];
-            var rowArray = allData[rIdx - 2];
-            var pHoja = String(rowArray[6] || '').trim();
-            if (productosCoinciden(pHoja, prodAnterior) || matchedRows.length === 1) {
-              rowToUpdate = rIdx;
-              rowArrIndex = rIdx - 2;
-              break;
-            }
-          }
-        }
-
-        if (rowToUpdate === -1 && nov.fecha && allData.length > 0) {
-          var targetDateNorm = normalizarFechaDia(nov.fecha);
-          var targetProvNorm = normalizarTexto(prov);
-          var targetPuntoNorm = normalizarTexto(punto);
-          for (var ar = allData.length - 1; ar >= 0; ar--) {
-            var fHoja = normalizarFechaDia(allData[ar][1]);
-            var prHoja = normalizarTexto(allData[ar][4]);
-            var ptHoja = normalizarTexto(allData[ar][5]);
-            var pdHoja = String(allData[ar][6] || '').trim();
-
-            if (fHoja === targetDateNorm && productosCoinciden(pdHoja, prodAnterior)) {
-              if (!targetProvNorm || prHoja.indexOf(targetProvNorm) !== -1 || targetProvNorm.indexOf(prHoja) !== -1) {
-                if (!targetPuntoNorm || ptHoja.indexOf(targetPuntoNorm) !== -1 || targetPuntoNorm.indexOf(ptHoja) !== -1) {
-                  rowToUpdate = ar + 2;
-                  rowArrIndex = ar;
-                  break;
-                }
-              }
-            }
-          }
-        }
+        var kgRefRec = parseKilosNumero(nov.kilosSistema !== undefined ? nov.kilosSistema : 0);
+        var matchRec = buscarFilaObjetivoConciliacion(allData, idRowIndexMap, {
+          id: nov.id,
+          producto: prodAnterior,
+          kilosRef: kgRefRec,
+          fecha: nov.fecha,
+          proveedor: prov,
+          punto: punto,
+          permitirSingleFallback: true
+        });
+        var rowToUpdate = matchRec ? matchRec.rowNum : -1;
+        var rowArrIndex = matchRec ? matchRec.arrIdx : -1;
 
         if (rowToUpdate !== -1) {
           var rowData = allData[rowArrIndex];
@@ -1460,44 +1473,18 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
           });
         }
       } else if (tipo === 'ELIMINAR' || tipo === 'ELIMINAR_SOBRANTE') {
-        var rowToDelete = -1;
-        var rowArrIndex = -1;
-
-        if (nov.id && idRowIndexMap[nov.id]) {
-          var matchedRows = idRowIndexMap[nov.id];
-          for (var m = 0; m < matchedRows.length; m++) {
-            var rIdx = matchedRows[m];
-            var rowArray = allData[rIdx - 2];
-            var pHoja = String(rowArray[6] || '').trim();
-            if (!prodNombre || productosCoinciden(pHoja, prodNombre) || matchedRows.length === 1) {
-              rowToDelete = rIdx;
-              rowArrIndex = rIdx - 2;
-              break;
-            }
-          }
-        }
-
-        if (rowToDelete === -1 && nov.fecha && allData.length > 0) {
-          var targetDateNorm = normalizarFechaDia(nov.fecha);
-          var targetProvNorm = normalizarTexto(prov);
-          var targetPuntoNorm = normalizarTexto(punto);
-          for (var ar = allData.length - 1; ar >= 0; ar--) {
-            var fHoja = normalizarFechaDia(allData[ar][1]);
-            var prHoja = normalizarTexto(allData[ar][4]);
-            var ptHoja = normalizarTexto(allData[ar][5]);
-            var pdHoja = String(allData[ar][6] || '').trim();
-
-            if (fHoja === targetDateNorm && (!prodNombre || productosCoinciden(pdHoja, prodNombre))) {
-              if (!targetProvNorm || prHoja.indexOf(targetProvNorm) !== -1 || targetProvNorm.indexOf(prHoja) !== -1) {
-                if (!targetPuntoNorm || ptHoja.indexOf(targetPuntoNorm) !== -1 || targetPuntoNorm.indexOf(ptHoja) !== -1) {
-                  rowToDelete = ar + 2;
-                  rowArrIndex = ar;
-                  break;
-                }
-              }
-            }
-          }
-        }
+        var kgRefDel = parseKilosNumero(nov.kilosSistema !== undefined ? nov.kilosSistema : (nov.kilos || 0));
+        var matchDel = buscarFilaObjetivoConciliacion(allData, idRowIndexMap, {
+          id: nov.id,
+          producto: prodNombre,
+          kilosRef: kgRefDel,
+          fecha: nov.fecha,
+          proveedor: prov,
+          punto: punto,
+          permitirSingleFallback: true
+        });
+        var rowToDelete = matchDel ? matchDel.rowNum : -1;
+        var rowArrIndex = matchDel ? matchDel.arrIdx : -1;
 
         if (rowToDelete !== -1) {
           var idBorrado = allData[rowArrIndex][0];
@@ -2126,7 +2113,7 @@ function parsePrecioMoneda(val) {
   if (typeof val === 'number') {
     return val > 0 ? val : null;
   }
-  var s = String(val).trim().replace(/\$/g, '').replace(/\s+/g, '');
+  var s = String(val).trim().replace(/\$/g, '').replace(/cop/gi, '').replace(/\s+/g, '');
   if (!s) return null;
 
   // Formato con punto y coma (ej. 1.800,50 o 1,800.50)

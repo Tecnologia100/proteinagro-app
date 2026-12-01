@@ -1241,3 +1241,12 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
 - **Editor Completo en Modo Matriz (`DESVIACION` y `SOBRANTE`):** Al pulsar `🔄 Reclasificar` se despliega un editor por cada fila real de Sheets con cambio de **Materia**, edición de **Kilos** y botón **`⚖️ Cuadrar`**, **`✓ Guardar`**, **`💲 Tarifa`**, eliminación selectiva **`🗑️`**, reasignación de **Fecha / Sucursal** (`💾 Mover Fecha/Sede`) y totalizador en tiempo real.
 - **Seguridad Multi-Fila y Faltantes Editables:** `reclasificarNovedadInmediata` procesa cada fila de `filasSistema` por separado; `PASADA 0C` (lotes) incorpora `filasSistema`; los faltantes añaden `✏️ Editar` junto a `➕ Registrar en Sheets`; y `autodetectarProveedorYPeriodo` limpia guiones bajos antes de detectar meses (`Alejandro_Garay_Octubre.xlsx` ➔ `ALEJANDRO GARAY`).
 - **QA:** `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), ambos con salida `0`.
+
+---
+
+### 57. Blindaje de Reclasificación, Moneda `Valor_Factura` y Vinculación de Sobrantes (`CONCILIADOR.html v1.9.20` & `Code.gs` - 01/12/2026)
+- **Validación Real de Escritura:** `validarDetallesRespuestaSheets()` detecta `NO_ENCONTRADO*` de `Code.gs` y alerta sin mostrar falsos éxitos ni corromper `rawData`.
+- **Actualización Completa de `RECLASIFICAR`:** `actualizarEstadoLocalTrasSincronizacion` ahora actualiza `KG` además de `MATERIA`, `PRECIO` y `VALOR`, con desempate por cercanía de kilos.
+- **Moneda Sin Truncamiento (`$24.000` ➔ `24000`):** `obtenerRecoleccionesHttp` en `Code.gs` y `procesarTablaGviz` / `procesarRecoleccionesWebhook` en `CONCILIADOR.html` usan `parsePrecioMoneda()` / `parseMonedaTextoCliente()` sobre precios, valores y `VALOR_FACTURA`.
+- **Resolución Completa de `🔵 Sobrantes`:** Prellenado seguro de `inpValFac_`, selector de vinculación unificado (`🟠 Pendientes` + `🟡 Desviaciones`), edición directa de **Fecha / Sede** (`guardarFechaYSucursalGrupoFactura`), banner orientador y búsqueda unificada `buscarFilaObjetivoConciliacion()` en `Code.gs`.
+- **QA:** `test_reclasificar_sobrante_v1920.js` (`6/6 PASS`), `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), salida `0`.

@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.19)  
+> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.20)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -937,6 +937,18 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **Autodetección de Nombres con Guion Bajo:** `autodetectarProveedorYPeriodo` normaliza `_` y `-` a espacios antes de limpiar nombres de meses (ej. `Alejandro_Garay_Octubre.xlsx` ➔ `ALEJANDRO GARAY`).
   - **Sincronización Inmediata:** Todas las mutaciones actualizan `applyFilters()` en memoria y re-verifican vía Webhook `action=getRecolecciones` (`sincronizarSheetsYReconciliarEnVivo`).
 - **QA:** Suites E2E `test_matriz_otros_proveedores_v1919.js` (`6/6 flujos PASS`) + `test_caribe_interactive_v1918.js` (`9/9 PASS`), ambas con salida `0`.
+
+### 57. Blindaje de Reclasificación, Lectura de Moneda `Valor_Factura` y Vinculación de Sobrantes (`CONCILIADOR.html v1.9.20` & `Code.gs` - 01/12/2026)
+- **Diagnóstico Forense (Caso `08FG47377` — Caribe Dorado, `18/11/2026`):**
+  1. Un registro en **`🔵 Sobrante en Plataforma`** (`VALOR PROV: —`) no existe en la relación del proveedor bajo ese número de factura; reclasificar materia o kilos actualiza Google Sheets, pero el registro continúa como `Sobrante` hasta vincular/corregir el **N° de Factura**, mover **Fecha/Sede** o eliminarlo.
+  2. `guardarEdicionLineaFactura`, `eliminarLineaIndividualFactura`, `confirmarYEliminarGrupoFactura`, `ejecutarPlanIgualarFactura` y `eliminarLineaIndividualMatriz` mostraban `✅` aunque `Code.gs` respondiera `actualizados: 0` (`NO_ENCONTRADO*`).
+  3. `actualizarEstadoLocalTrasSincronizacion` (`RECLASIFICAR`) no actualizaba `recExistente.KG` al modificar materia y kilos en el mismo paso.
+  4. `obtenerRecoleccionesHttp` en `Code.gs` (`row[15]`) y `procesarTablaGviz` en `CONCILIADOR.html` truncaban separadores de miles colombianos en texto (`"$24.000"` ➔ `24`, `"$3.000"` ➔ `3`), y el panel prellenaba `24` en `inpValFac_` en lugar de `$122.365`.
+  5. El selector `⚡ Vincular a factura...` en *Sobrantes* solo listaba `🟠 Pendientes`, ocultándose cuando la factura destino ya figuraba en `🟡 Desviaciones`.
+- **Solución Aplicada:**
+  - **`Code.gs`:** `obtenerRecoleccionesHttp` usa `parsePrecioMoneda()` en `precio`, `valor` y `valorFactura`; `parsePrecioMoneda` limpia el prefijo `COP`; y `buscarFilaObjetivoConciliacion()` unifica la búsqueda con `ID.trim()`, `productosCoinciden` y desempate por `kilosSistema` entre `DESVIACION`, `RECLASIFICAR` y `ELIMINAR`.
+  - **`CONCILIADOR.html` (`v1.9.20`):** Validación estricta `validarDetallesRespuestaSheets()` contra `NO_ENCONTRADO*`, actualización de `KG` + `VALOR` en `RECLASIFICAR`, parser compartido `parseMonedaTextoCliente()` en GViz y Webhook, prellenado inteligente de `inpValFac_` (`$122.365` si `valorFacturaDigitado < 500`), selector de vinculación agrupado (`🟠 Pendientes` + `🟡 Desviaciones`), edición de **Fecha / Sede** (`guardarFechaYSucursalGrupoFactura`) y guía contextual en paneles de *Sobrantes*.
+- **QA:** `test_reclasificar_sobrante_v1920.js` (`6/6 PASS`), `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), todos con salida `0`.
 
 ---
 
