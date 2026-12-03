@@ -1257,3 +1257,10 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
 - **Precio Unitario Editable (`$/Kg`):** Inputs numéricos editables por línea en Modo Factura (`inpPreDet_`), Modal `Igualar a Proveedor` (`inpPreModalFac_`) y Modo Matriz (`inpPreRow_`), con soporte directo en `Code.gs` (`DESVIACION` / `RECLASIFICAR`) sin alterar Kilos cuando solo cambia el precio.
 - **Confirmación Idempotente de Recolección Real (`✅ Confirmar Real (Error Prov.)`):** Disponible en *Sobrantes* y *Desviaciones* (Factura y Matriz); guarda `[VALIDADO_REAL]` en `Observaciones` vía `CONFIRMAR_REAL` / `REVERTIR_REAL` sin alterar Kg ni tarifas y mueve el ítem a **`🟢 Validado Real (Error Prov.)`** en `Conciliados` (con botón `↩️ Revertir Validación`).
 - **QA:** `test_real_and_price_v1921.js` (`6/6 PASS`) + regresiones `v1.9.18`–`v1.9.20` (`21/21 PASS`), salida `0`.
+
+---
+
+### 59. Depuración Quirúrgica del Menú `📊 Conciliador` en Google Sheets (`Code.gs v1.9.22` - 03/12/2026)
+- **Menú Limpio en `onOpen()` (`Code.gs`):** Eliminadas únicamente las 3 opciones solicitadas (`Abrir aquí en Sheets (Ventana Flotante)`, `Cargar Lista de Precios 23/Nov/2026 (Idempotente)` y `Cargar Lista de Precios 2 (23/Nov/2026)`), dejando intactos los 6 ítems operativos (`Conciliar Proveedor con Excel`, `Habilitar Columnas de Soporte`, `Liquidar Precios Vacíos`, `Abrir Conciliador (Ventana Aparte)`, `Descargar Plantilla Oficial` y `Configurar URL del Web App`).
+- **Compatibilidad Garantizada:** Conservadas las funciones internas (`abrirConciliadorFlotante()` invocada por `recargarVersionConciliador()`, `ejecutarAplicarListaPreciosNov23_()`, `ejecutarAplicarListaPrecios2Nov23_()` y `doPost`).
+- **QA:** `verify_menu_v1922.js` + `test_real_and_price_v1921.js` (`6/6 PASS`), salida `0`.

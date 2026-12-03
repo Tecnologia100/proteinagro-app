@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 01 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.21)  
+> **Última Actualización:** 03 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.21 · Webhook v1.9.22)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -961,6 +961,14 @@ i.fecha), consolidándose directamente en la fila de ese día.
     - Botón **`✅ Confirmar Real (Error Prov.)`** en *Sobrantes* y *Desviaciones* (ambos modos), clasificando las filas confirmadas en `Conciliados` bajo el estado **`🟢 Validado Real (Error Prov.)`** y con botón **`↩️ Revertir Validación`** de 1 clic.
     - `recMeta[key].filas` en Modo Matriz preserva `observaciones` para que `esGrupoValidadoReal()` funcione de forma idéntica en todos los proveedores.
 - **QA:** `test_real_and_price_v1921.js` (`6/6 PASS`), `test_reclasificar_sobrante_v1920.js` (`6/6 PASS`), `test_matriz_otros_proveedores_v1919.js` (`6/6 PASS`) y `test_caribe_interactive_v1918.js` (`9/9 PASS`), todos con salida `0`.
+
+### 59. Depuración Quirúrgica del Menú `📊 Conciliador` en Google Sheets (`Code.gs v1.9.22` - 03/12/2026)
+- **Alcance:** Retiradas exclusivamente las 3 entradas de menú en desuso dentro de `onOpen()` en `Code.gs`:
+  1. `🗔 Abrir aquí en Sheets (Ventana Flotante)` (`abrirConciliadorFlotante`)
+  2. `📅 Cargar Lista de Precios 23/Nov/2026 (Idempotente)` (`menuAplicarListaPreciosNov23`)
+  3. `📅 Cargar Lista de Precios 2 (23/Nov/2026)` (`menuAplicarListaPrecios2Nov23`)
+- **Preservación de Integridad:** Se mantienen intactas las funciones internas (`abrirConciliadorFlotante()` usada por `CONCILIADOR.html` en `recargarVersionConciliador()`, `ejecutarAplicarListaPreciosNov23_()`, `ejecutarAplicarListaPrecios2Nov23_()`, `doPost`, `abrirConciliacionDirectaFlotante`, `abrirConciliadorNuevaVentana` y demás 6 ítems del menú).
+- **QA:** `verify_menu_v1922.js` (`SYNTAX_OK` + `MENU_VERIFY_OK`: 6 ítems activos, 3 separadores, 0 ítems prohibidos, funciones internas intactas) + `test_real_and_price_v1921.js` (`6/6 PASS`), salida `0`.
 
 ---
 

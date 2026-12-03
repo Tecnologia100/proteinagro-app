@@ -3014,13 +3014,10 @@ function onOpen() {
     
     // 1. Menú Oficial del Conciliador (Operación Diaria)
     ui.createMenu('📊 Conciliador')
-      .addItem('🗔 Abrir aquí en Sheets (Ventana Flotante)', 'abrirConciliadorFlotante')
       .addItem('⚖️ Conciliar Proveedor con Excel (Directo)', 'abrirConciliacionDirectaFlotante')
       .addSeparator()
       .addItem('📷 Habilitar Columnas de Soporte (R:T)', 'menuHabilitarColumnasSoporte')
       .addItem('💰 Liquidar Precios Vacíos en Recolecciones', 'menuLiquidarPreciosVacios')
-      .addItem('📅 Cargar Lista de Precios 23/Nov/2026 (Idempotente)', 'menuAplicarListaPreciosNov23')
-      .addItem('📅 Cargar Lista de Precios 2 (23/Nov/2026)', 'menuAplicarListaPrecios2Nov23')
       .addSeparator()
       .addItem('🚀 Abrir Conciliador (Ventana Aparte)', 'abrirConciliadorNuevaVentana')
       .addItem('📋 Descargar Plantilla Oficial (.xlsx)', 'abrirDescargaPlantillaSheets')
