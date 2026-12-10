@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 10 de Diciembre 2026 (PWA v1.9.16 · Conciliador v1.9.21 · Webhook v1.9.22)  
+> **Última Actualización:** 10 de Diciembre 2026 (PWA v1.9.17 · Conciliador v1.9.21 · Webhook v1.9.22)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -978,6 +978,16 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **Guarda de Coherencia Bidireccional (`validarCoherenciaRutaProveedorPunto`):** Bloquea en `#recoleccion-form` (`submit`) y `#btn-abrir-modal-novedad` (`click`) cualquier combinación conocida que pertenezca a otra ruta (incluso escrita vía `OTRO` / `OTRA_SUCURSAL`), informando la ruta correcta.
   - **Cero Regresión en Admin y Cache PWA (`sw.js`, `index.html`, `app.js`):** Consultas de Admin sin ruta (`ruta === ''`) conservan vista global multi-sede; Service Worker y assets actualizados a `proteinagro-v1.9.16`.
 - **QA:** `node -c app.js` / `node -c sw.js` (exit `0`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
+
+### 61. Modo `Tester` Aislado: Solo Google Sheets, Sin Nube ni Pendientes (`PWA v1.9.17` - 10/12/2026)
+- **Problema Resuelto:** Los ensayos realizados con el conductor **`Tester`** se guardaban también en **Firebase Firestore**, **Firebase Storage** y `recolecciones_backup` (`localStorage`). Al borrar las filas de prueba de Google Sheets, Auto-Sync (cada 5 min) y el botón **"🔄 Re-sincronizar Sheets"** volvían a marcarlos como registros pendientes por sincronizar.
+- **Solución Implementada (`app.js`, `index.html`, `sw.js` — sin cambios en `Code.gs`):**
+  - **Detector Centralizado `esConductorTester(nombre)` (`app.js`):** Normaliza Unicode/diacríticos y espacios para reconocer `Tester` / `TESTER`.
+  - **Badge Diferenciador (`#conductor-session-badge`):** Al iniciar sesión como `Tester`, muestra `🧪 Modo Pruebas (Solo Sheets)` en estilo ámbar; al cerrar sesión o entrar como conductor productivo restablece `🔒 Sesión Activa`.
+  - **Persistencia Exclusiva en Google Sheets:** En `ejecutarGuardadoRecoleccion()` y en el envío del modal de Novedades (`initNovedadesModal()`), cuando `esModoTester === true` se omiten Firebase Storage, Firebase Firestore y `recolecciones_backup` (`localStorage`), enviando únicamente por Webhook a Google Sheets (`enviarAGoogleSheets`) y mostrando el Comprobante Digital en pantalla.
+  - **Exclusión en Motores de Sincronización:** `sincronizarPendientesAGoogleSheets()` y `resincronizarTodoAGoogleSheets()` excluyen cualquier registro con `esConductorTester(item.conductor)`, evitando que ensayos previos en Firestore o `localStorage` reaparezcan como pendientes.
+  - **Caché PWA:** Service Worker y etiquetas actualizados a `proteinagro-v1.9.17`.
+- **QA:** `node -c app.js` / `node -c sw.js` (exit `0`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
 
 ---
 

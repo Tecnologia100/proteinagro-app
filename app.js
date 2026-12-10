@@ -521,6 +521,16 @@ const entrarComoAdmin = () => {
     loadAdminData();
 };
 
+// Identifica si el conductor activo corresponde al usuario de pruebas aislado ("Tester")
+function esConductorTester(nombre) {
+    const norm = String(nombre || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+    return norm === 'tester';
+}
+
 // Función para ingresar como Conductor (fijando y bloqueando el nombre)
 const entrarComoConductor = (nombre = null) => {
     loginOverlay.style.display = 'none';
@@ -564,9 +574,22 @@ const entrarComoConductor = (nombre = null) => {
             select.classList.add('driver-locked');
         }
 
-        // Mostrar badges visuales de sesión activa
+        // Mostrar badges visuales de sesión activa (diferenciando modo pruebas Tester)
         const sessionBadge = document.getElementById('conductor-session-badge');
-        if (sessionBadge) sessionBadge.style.display = 'inline-flex';
+        if (sessionBadge) {
+            if (esConductorTester(cleanNombre)) {
+                sessionBadge.textContent = '🧪 Modo Pruebas (Solo Sheets)';
+                sessionBadge.style.background = '#fef3c7';
+                sessionBadge.style.color = '#92400e';
+                sessionBadge.style.borderColor = '#fcd34d';
+            } else {
+                sessionBadge.textContent = '🔒 Sesión Activa';
+                sessionBadge.style.background = '#ecfdf5';
+                sessionBadge.style.color = '#059669';
+                sessionBadge.style.borderColor = '#a7f3d0';
+            }
+            sessionBadge.style.display = 'inline-flex';
+        }
 
         const headerBadge = document.getElementById('driver-header-badge');
         const headerName = document.getElementById('driver-header-name');
@@ -772,7 +795,13 @@ const logout = () => {
         select.classList.remove('driver-locked');
     }
     const sessionBadge = document.getElementById('conductor-session-badge');
-    if (sessionBadge) sessionBadge.style.display = 'none';
+    if (sessionBadge) {
+        sessionBadge.textContent = '🔒 Sesión Activa';
+        sessionBadge.style.background = '#ecfdf5';
+        sessionBadge.style.color = '#059669';
+        sessionBadge.style.borderColor = '#a7f3d0';
+        sessionBadge.style.display = 'none';
+    }
     const headerBadge = document.getElementById('driver-header-badge');
     if (headerBadge) headerBadge.style.display = 'none';
 };
@@ -3880,17 +3909,20 @@ async function ejecutarGuardadoRecoleccion(dataParams, nombreEntregado) {
         estado: navigator.onLine ? 'Sincronizado' : 'Offline'
     };
 
+    const esModoTester = esConductorTester(data.conductor);
+
     try {
         // 0.1 Intentar subir firma, foto de evidencia de pesaje y foto de factura a Firebase Storage
+        // En modo Tester se omite Storage para no consumir almacenamiento en la nube
         let firmaURL = data.firma;
-        if (navigator.onLine && data.firma) {
+        if (!esModoTester && navigator.onLine && data.firma) {
             firmaURL = await subirFirmaAStorage(data.firma, recordId);
         }
         data.firma = firmaURL;
 
         let fotoSoporteFinal = '';
         if (capturedSoportePhoto) {
-            if (navigator.onLine) {
+            if (!esModoTester && navigator.onLine) {
                 fotoSoporteFinal = await subirFotoSoporteAStorage(capturedSoportePhoto, recordId);
             } else {
                 fotoSoporteFinal = capturedSoportePhoto;
@@ -3900,7 +3932,7 @@ async function ejecutarGuardadoRecoleccion(dataParams, nombreEntregado) {
 
         let fotoFacturaFinal = '';
         if (dataParams.requiereFacturaCaribe && capturedFacturaPhoto) {
-            if (navigator.onLine) {
+            if (!esModoTester && navigator.onLine) {
                 fotoFacturaFinal = await subirFotoFacturaAStorage(capturedFacturaPhoto, recordId);
             } else {
                 fotoFacturaFinal = capturedFacturaPhoto;
@@ -3908,68 +3940,80 @@ async function ejecutarGuardadoRecoleccion(dataParams, nombreEntregado) {
         }
         data.fotoFactura = fotoFacturaFinal || '';
 
-        // 1. Guardar en respaldo local (LocalStorage) de forma segura y tolerante a fallos de cuota
-        try {
-            let savedBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
-            const dataForBackup = { 
-                ...data, 
-                firma: firmaURL, 
-                id: recordId,
-                sync_sheets: false,
-                sync_sheets_at: null
-            };
-            savedBackup.unshift(dataForBackup);
-            if (savedBackup.length > 50) savedBackup = savedBackup.slice(0, 50);
+        // 1. Guardar en respaldo local (LocalStorage) solo para conductores productivos
+        if (!esModoTester) {
             try {
-                localStorage.setItem('recolecciones_backup', JSON.stringify(savedBackup));
-            } catch (quotaErr) {
-                console.warn("⚠️ QuotaExceeded en LocalStorage. Purgando fotos pesadas para liberar espacio:", quotaErr);
-                savedBackup = savedBackup.slice(0, 25).map(item => {
-                    const cleanItem = { ...item };
-                    if (cleanItem.fotoFactura && cleanItem.fotoFactura.startsWith('data:image')) {
-                        cleanItem.fotoFactura = 'Foto Factura Registrada';
-                    }
-                    if (cleanItem.fotoSoporte && cleanItem.fotoSoporte.startsWith('data:image')) {
-                        cleanItem.fotoSoporte = 'Foto Soporte Registrada';
-                    }
-                    if (cleanItem.firma && cleanItem.firma.startsWith('data:image') && cleanItem.firma.length > 500) {
-                        cleanItem.firma = '';
-                    }
-                    return cleanItem;
-                });
-                try { localStorage.setItem('recolecciones_backup', JSON.stringify(savedBackup)); } catch(e2) {}
+                let savedBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
+                const dataForBackup = { 
+                    ...data, 
+                    firma: firmaURL, 
+                    id: recordId,
+                    sync_sheets: false,
+                    sync_sheets_at: null
+                };
+                savedBackup.unshift(dataForBackup);
+                if (savedBackup.length > 50) savedBackup = savedBackup.slice(0, 50);
+                try {
+                    localStorage.setItem('recolecciones_backup', JSON.stringify(savedBackup));
+                } catch (quotaErr) {
+                    console.warn("⚠️ QuotaExceeded en LocalStorage. Purgando fotos pesadas para liberar espacio:", quotaErr);
+                    savedBackup = savedBackup.slice(0, 25).map(item => {
+                        const cleanItem = { ...item };
+                        if (cleanItem.fotoFactura && cleanItem.fotoFactura.startsWith('data:image')) {
+                            cleanItem.fotoFactura = 'Foto Factura Registrada';
+                        }
+                        if (cleanItem.fotoSoporte && cleanItem.fotoSoporte.startsWith('data:image')) {
+                            cleanItem.fotoSoporte = 'Foto Soporte Registrada';
+                        }
+                        if (cleanItem.firma && cleanItem.firma.startsWith('data:image') && cleanItem.firma.length > 500) {
+                            cleanItem.firma = '';
+                        }
+                        return cleanItem;
+                    });
+                    try { localStorage.setItem('recolecciones_backup', JSON.stringify(savedBackup)); } catch(e2) {}
+                }
+            } catch (backupErr) {
+                console.warn("⚠️ Aviso al respaldar localmente:", backupErr);
             }
-        } catch (backupErr) {
-            console.warn("⚠️ Aviso al respaldar localmente:", backupErr);
         }
 
         // 2. Sincronizar inmediatamente con Google Sheets (vía webhook sin bloquear)
         if (GOOGLE_SHEETS_WEBHOOK_URL && GOOGLE_SHEETS_WEBHOOK_URL.trim() !== "") {
-            enviarAGoogleSheets({ ...data, firma: firmaURL, id: recordId }).then(ok => {
-                if (ok) {
-                    try {
-                        let curBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
-                        const idx = curBackup.findIndex(r => r.id === recordId);
-                        if (idx !== -1) {
-                            curBackup[idx].sync_sheets = true;
-                            curBackup[idx].sync_sheets_at = Date.now();
-                            curBackup[idx].estado = 'Sincronizado';
-                            localStorage.setItem('recolecciones_backup', JSON.stringify(curBackup));
-                        }
-                    } catch(e) {}
-                }
-            }).catch(e => console.warn("Error en envío inmediato a Sheets (se reintentará en auto-sync):", e));
+            if (esModoTester) {
+                enviarAGoogleSheets({ ...data, firma: firmaURL, id: recordId })
+                    .then(() => {
+                        console.log("🧪 [Modo Tester] Registro enviado solo a Google Sheets (omitido de Firestore, Storage y cola local).");
+                    })
+                    .catch(e => console.warn("🧪 [Modo Tester] Error enviando prueba a Sheets:", e));
+            } else {
+                enviarAGoogleSheets({ ...data, firma: firmaURL, id: recordId }).then(ok => {
+                    if (ok) {
+                        try {
+                            let curBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
+                            const idx = curBackup.findIndex(r => r.id === recordId);
+                            if (idx !== -1) {
+                                curBackup[idx].sync_sheets = true;
+                                curBackup[idx].sync_sheets_at = Date.now();
+                                curBackup[idx].estado = 'Sincronizado';
+                                localStorage.setItem('recolecciones_backup', JSON.stringify(curBackup));
+                            }
+                        } catch(e) {}
+                    }
+                }).catch(e => console.warn("Error en envío inmediato a Sheets (se reintentará en auto-sync):", e));
+            }
         }
 
-        // 3. Guardar en Firebase de forma idempotente con doc(recordId).set() y tiempo límite de 4 segundos
-        try {
-            const firestorePromise = db.collection('recolecciones').doc(recordId).set({ ...data, firma: firmaURL });
-            const timeoutPromise = new Promise((_, reject) => 
-                setTimeout(() => reject(new Error("Timeout de conexión a Firebase")), 4000)
-            );
-            await Promise.race([firestorePromise, timeoutPromise]);
-        } catch (fsErr) {
-            console.warn("⚠️ Firebase no respondió a tiempo, pero los datos se guardaron localmente y en Google Sheets:", fsErr);
+        // 3. Guardar en Firebase solo para conductores productivos (omitido en Modo Tester)
+        if (!esModoTester) {
+            try {
+                const firestorePromise = db.collection('recolecciones').doc(recordId).set({ ...data, firma: firmaURL });
+                const timeoutPromise = new Promise((_, reject) => 
+                    setTimeout(() => reject(new Error("Timeout de conexión a Firebase")), 4000)
+                );
+                await Promise.race([firestorePromise, timeoutPromise]);
+            } catch (fsErr) {
+                console.warn("⚠️ Firebase no respondió a tiempo, pero los datos se guardaron localmente y en Google Sheets:", fsErr);
+            }
         }
 
         // Limpiar form conservando el nombre del conductor fijado y bloqueado
@@ -4521,6 +4565,7 @@ async function sincronizarPendientesAGoogleSheets(silent = true) {
     // 3. O no tiene sync_sheets definido y no está marcado explícitamente como 'Sincronizado'
     const pendingIndices = [];
     backupList.forEach((item, idx) => {
+        if (!item || esConductorTester(item.conductor)) return;
         const isSynced = (item.sync_sheets === true) || (item.estado === 'Sincronizado' && item.sync_sheets !== false);
         if (!isSynced) {
             pendingIndices.push(idx);
@@ -4666,13 +4711,15 @@ async function resincronizarTodoAGoogleSheets() {
             }
         }
 
-        // 3. Unificar registros sin duplicados
+        // 3. Unificar registros sin duplicados (excluyendo ensayos de Tester)
         const combinedMap = new Map();
         localBackup.forEach(item => { 
+            if (!item || esConductorTester(item.conductor)) return;
             const id = item.id || item._docId;
             if (id) combinedMap.set(String(id), item); 
         });
         cloudRecords.forEach(item => { 
+            if (!item || esConductorTester(item.conductor)) return;
             const id = item.id || item._docId;
             if (id && !combinedMap.has(String(id))) {
                 combinedMap.set(String(id), item);
@@ -4745,9 +4792,10 @@ async function resincronizarTodoAGoogleSheets() {
                 return !existingIdsInSheets.has(id);
             });
         } else {
-            // Si ambas capas fallaron (sin red), filtrar únicamente pendientes locales explícitos
+            // Si ambas capas fallaron (sin red), filtrar únicamente pendientes locales explícitos (excluyendo Tester)
             faltantes = localBackup.filter(item => {
-                return item && (item.sync_sheets === false || item.estado === 'Offline');
+                if (!item || esConductorTester(item.conductor)) return false;
+                return item.sync_sheets === false || item.estado === 'Offline';
             });
             if (faltantes.length === 0) {
                 alert("⚠️ No fue posible verificar la base de datos de Google Sheets en vivo.\n\nPor favor compruebe su conexión a Internet e intente de nuevo.");
@@ -6030,7 +6078,7 @@ document.getElementById('btn-close-receipt')?.addEventListener('click', () => {
     if (typeof pendingAppReloadAfterSave !== 'undefined' && pendingAppReloadAfterSave) {
         if (typeof tieneCapturaActivaSinGuardar !== 'function' || !tieneCapturaActivaSinGuardar()) {
             pendingAppReloadAfterSave = false;
-            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.16&t=' + Date.now();
+            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.17&t=' + Date.now();
         }
     }
 });
@@ -6106,7 +6154,7 @@ window.forzarActualizacionApp = async function() {
     } catch (err) {
         console.warn('Error limpiando caché:', err);
     }
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.16&t=' + Date.now();
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.17&t=' + Date.now();
 };
 
 // ==============================================================================
@@ -7314,9 +7362,11 @@ function initNovedadesModal() {
                 return d + '/' + m + '/' + y + ' ' + hh + ':' + mm + ':' + ss;
             })();
 
-            // Subir evidencia a Firebase Storage si hay foto e internet
+            const esModoTester = esConductorTester(conductorName);
+
+            // Subir evidencia a Firebase Storage si hay foto e internet (omitido en Modo Tester)
             let fotoURL = capturedNovedadPhoto || '';
-            if (capturedNovedadPhoto && navigator.onLine) {
+            if (!esModoTester && capturedNovedadPhoto && navigator.onLine) {
                 try {
                     fotoURL = await subirEvidenciaNovedadAStorage(capturedNovedadPhoto, recordId);
                 } catch (eStorage) {
@@ -7350,44 +7400,56 @@ function initNovedadesModal() {
                 estado: navigator.onLine ? estadoNovedad : 'Offline'
             };
 
-            // 1. Guardar en respaldo local (LocalStorage)
-            let savedBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
-            const dataNovedadBackup = {
-                ...dataNovedad,
-                sync_sheets: false,
-                sync_sheets_at: null
-            };
-            savedBackup.unshift(dataNovedadBackup);
-            localStorage.setItem('recolecciones_backup', JSON.stringify(savedBackup));
+            // 1. Guardar en respaldo local (LocalStorage) solo para conductores productivos
+            if (!esModoTester) {
+                let savedBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
+                const dataNovedadBackup = {
+                    ...dataNovedad,
+                    sync_sheets: false,
+                    sync_sheets_at: null
+                };
+                savedBackup.unshift(dataNovedadBackup);
+                localStorage.setItem('recolecciones_backup', JSON.stringify(savedBackup));
+            }
 
             // 2. Enviar a Google Sheets vía webhook en segundo plano
             if (GOOGLE_SHEETS_WEBHOOK_URL && GOOGLE_SHEETS_WEBHOOK_URL.trim() !== '') {
-                enviarAGoogleSheets({ ...dataNovedad }).then(ok => {
-                    if (ok) {
-                        try {
-                            let curBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
-                            const idx = curBackup.findIndex(r => r.id === dataNovedad.id);
-                            if (idx !== -1) {
-                                curBackup[idx].sync_sheets = true;
-                                curBackup[idx].sync_sheets_at = Date.now();
-                                curBackup[idx].estado = estadoNovedad;
-                                localStorage.setItem('recolecciones_backup', JSON.stringify(curBackup));
-                            }
-                        } catch(e) {}
-                    }
-                }).catch(e => console.warn("Error enviando novedad a Sheets (se reintentará en auto-sync):", e));
+                if (esModoTester) {
+                    enviarAGoogleSheets({ ...dataNovedad })
+                        .then(() => {
+                            console.log("🧪 [Modo Tester] Novedad enviada solo a Google Sheets (omitida de Firestore, Storage y cola local).");
+                        })
+                        .catch(e => console.warn("🧪 [Modo Tester] Error enviando novedad de prueba a Sheets:", e));
+                } else {
+                    enviarAGoogleSheets({ ...dataNovedad }).then(ok => {
+                        if (ok) {
+                            try {
+                                let curBackup = JSON.parse(localStorage.getItem('recolecciones_backup') || '[]');
+                                const idx = curBackup.findIndex(r => r.id === dataNovedad.id);
+                                if (idx !== -1) {
+                                    curBackup[idx].sync_sheets = true;
+                                    curBackup[idx].sync_sheets_at = Date.now();
+                                    curBackup[idx].estado = estadoNovedad;
+                                    localStorage.setItem('recolecciones_backup', JSON.stringify(curBackup));
+                                }
+                            } catch(e) {}
+                        }
+                    }).catch(e => console.warn("Error enviando novedad a Sheets (se reintentará en auto-sync):", e));
+                }
             }
 
-            // 3. Guardar en Firestore de forma idempotente con doc(recordId).set() y timeout de 4 segundos
-            try {
-                const firestorePromise = db.collection('recolecciones').doc(recordId).set({ ...dataNovedad });
-                const timeoutPromise = new Promise((_, reject) => 
-                    setTimeout(() => reject(new Error("Timeout guardando novedad en Firebase")), 4000)
-                );
-                await Promise.race([firestorePromise, timeoutPromise]);
-                console.log("✅ Novedad guardada exitosamente en Firestore");
-            } catch (fsErr) {
-                console.warn("⚠️ Firestore demoró o falló, novedad respaldada en local y Sheets:", fsErr);
+            // 3. Guardar en Firestore solo para conductores productivos (omitido en Modo Tester)
+            if (!esModoTester) {
+                try {
+                    const firestorePromise = db.collection('recolecciones').doc(recordId).set({ ...dataNovedad });
+                    const timeoutPromise = new Promise((_, reject) => 
+                        setTimeout(() => reject(new Error("Timeout guardando novedad en Firebase")), 4000)
+                    );
+                    await Promise.race([firestorePromise, timeoutPromise]);
+                    console.log("✅ Novedad guardada exitosamente en Firestore");
+                } catch (fsErr) {
+                    console.warn("⚠️ Firestore demoró o falló, novedad respaldada en local y Sheets:", fsErr);
+                }
             }
 
             // Cerrar modal de novedad y limpiar borrador
@@ -7942,8 +8004,8 @@ function solicitarRecargaSeguraApp(motivo) {
         }
         return false;
     }
-    console.log(`🔄 Aplicando actualización v1.9.16 (${motivo})...`);
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.16&t=' + Date.now();
+    console.log(`🔄 Aplicando actualización v1.9.17 (${motivo})...`);
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.17&t=' + Date.now();
     return true;
 }
 
@@ -7952,9 +8014,9 @@ function inicializarServiceWorkerPWA() {
         let refreshing = false;
 
         const registrarSW = () => {
-            navigator.serviceWorker.register('/sw.js?v=1.9.16')
+            navigator.serviceWorker.register('/sw.js?v=1.9.17')
                 .then(reg => {
-                    console.log('✅ Service Worker v1.9.16 activo (PWA instalable):', reg.scope);
+                    console.log('✅ Service Worker v1.9.17 activo (PWA instalable):', reg.scope);
                     reg.update();
                     
                     reg.onupdatefound = () => {

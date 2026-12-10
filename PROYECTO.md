@@ -1276,3 +1276,14 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - Nueva validación `validarCoherenciaRutaProveedorPunto()` en `#recoleccion-form` (`submit`) y `#btn-abrir-modal-novedad` (`click`), además de protección contra re-inyección de borradores inconsistentes (`restaurarBorradorRecoleccionEnCurso()`).
   - Caché PWA y etiquetas actualizadas a `v1.9.16` (`proteinagro-v1.9.16`).
 - **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
+
+---
+
+### 61. Modo `Tester` Aislado: Solo Google Sheets, Sin Nube ni Pendientes (`PWA v1.9.17` - 10/12/2026)
+- **Necesidad Operativa:** Permitir realizar pruebas reales con el conductor **`Tester`** enviando directamente a Google Sheets (`Recolecciones`) sin almacenar copias en Firestore, Firebase Storage ni `recolecciones_backup`, evitando falsos "pendientes por sincronizar" al borrar las filas de ensayo en la hoja.
+- **Cambios (`app.js`, `index.html`, `sw.js`):**
+  - Helper `esConductorTester(nombre)` insensible a tildes/mayúsculas y badge `#conductor-session-badge` con texto `🧪 Modo Pruebas (Solo Sheets)`.
+  - Bypass en `ejecutarGuardadoRecoleccion()` e `initNovedadesModal()`: omite Storage, `recolecciones_backup` y Firestore para `Tester`, manteniendo el envío a Google Sheets y el Comprobante Digital en pantalla.
+  - Filtro de exclusión en `sincronizarPendientesAGoogleSheets()` y `resincronizarTodoAGoogleSheets()` para ignorar también registros históricos de `Tester` ya guardados en la nube o memoria local.
+  - Versión PWA actualizada a `v1.9.17` (`proteinagro-v1.9.17`).
+- **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`).
