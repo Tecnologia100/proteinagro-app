@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 03 de Diciembre 2026 (PWA v1.9.15 · Conciliador v1.9.21 · Webhook v1.9.22)  
+> **Última Actualización:** 10 de Diciembre 2026 (PWA v1.9.16 · Conciliador v1.9.21 · Webhook v1.9.22)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -969,6 +969,15 @@ i.fecha), consolidándose directamente en la fila de ese día.
   3. `📅 Cargar Lista de Precios 2 (23/Nov/2026)` (`menuAplicarListaPrecios2Nov23`)
 - **Preservación de Integridad:** Se mantienen intactas las funciones internas (`abrirConciliadorFlotante()` usada por `CONCILIADOR.html` en `recargarVersionConciliador()`, `ejecutarAplicarListaPreciosNov23_()`, `ejecutarAplicarListaPrecios2Nov23_()`, `doPost`, `abrirConciliacionDirectaFlotante`, `abrirConciliadorNuevaVentana` y demás 6 ítems del menú).
 - **QA:** `verify_menu_v1922.js` (`SYNTAX_OK` + `MENU_VERIFY_OK`: 6 ítems activos, 3 separadores, 0 ítems prohibidos, funciones internas intactas) + `test_real_and_price_v1921.js` (`6/6 PASS`), salida `0`.
+
+### 60. Filtrado Estricto de Proveedores y Puntos por Ruta + Agrupación Diaria (`PWA v1.9.16` - 10/12/2026)
+- **Problema Diagnosticado (Caso Emer):** Al seleccionar otra ruta en campo (ej. entrar a `RUTA 1` haciendo realmente `RUTA 6`), la PWA mostraba todos los proveedores del catálogo bajo `🏬 OTROS PROVEEDORES DEL CATÁLOGO`, permitía un fallback cruzado en `getPuntosParaProveedor` (Pase 3), conservaba `valorPrevio` entre cambios de ruta y no validaba coherencia al enviar recolección o abrir novedades (permitiendo registrar `Alberto Millán` de `RUTA 4` o `La Montaña Pasoancho` de `RUTA 6` dentro de `RUTA 1`).
+- **Solución Implementada:**
+  - **Bloqueo Inicial y Agrupación Diaria de Rutas (`index.html`, `app.js`):** `#proveedor` y `#sucursal` permanecen `disabled` hasta seleccionar ruta; `rutaProgramadaParaHoy()` y `renderDynamicRoutes()` agrupan `#ruta` con `📅 RUTAS PROGRAMADAS PARA HOY` arriba y `🗺️ OTRAS RUTAS (OTROS DÍAS)` debajo (conservando libertad de selección para reemplazos).
+  - **Filtrado Estricto por Ruta (`app.js`):** `populardropdownProveedoresPorRuta()` elimina `OTROS PROVEEDORES DEL CATÁLOGO` y activa `{ estrictoPorRuta: true }` en `getProveedoresParaRuta()` y `getPuntosParaProveedor()`, suprimiendo el cruce de rutas hermanas, el Pase 3 global y la re-inyección automática de `optExtra` o borradores inconsistentes (`asignarValorSelectConRespaldo(..., false)`). Cambiar de ruta limpia proveedor y bloquea sucursal.
+  - **Guarda de Coherencia Bidireccional (`validarCoherenciaRutaProveedorPunto`):** Bloquea en `#recoleccion-form` (`submit`) y `#btn-abrir-modal-novedad` (`click`) cualquier combinación conocida que pertenezca a otra ruta (incluso escrita vía `OTRO` / `OTRA_SUCURSAL`), informando la ruta correcta.
+  - **Cero Regresión en Admin y Cache PWA (`sw.js`, `index.html`, `app.js`):** Consultas de Admin sin ruta (`ruta === ''`) conservan vista global multi-sede; Service Worker y assets actualizados a `proteinagro-v1.9.16`.
+- **QA:** `node -c app.js` / `node -c sw.js` (exit `0`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
 
 ---
 

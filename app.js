@@ -738,7 +738,9 @@ const logout = () => {
         if (typeof ctx !== 'undefined' && ctx && typeof canvas !== 'undefined' && canvas) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
         }
-        if (typeof resetearDropdownSucursal === 'function') {
+        if (typeof resetearDropdownProveedor === 'function') {
+            resetearDropdownProveedor('Primero seleccione una ruta');
+        } else if (typeof resetearDropdownSucursal === 'function') {
             resetearDropdownSucursal('Primero seleccione un proveedor');
         }
     } catch(e) {} finally {
@@ -2176,17 +2178,54 @@ function obtenerEtiquetaRutaVisible(r, routes) {
     return r;
 }
 
+function rutaProgramadaParaHoy(rutaStr) {
+    if (!rutaStr || rutaStr === 'OTRA') return false;
+    if (!Array.isArray(MATRIZ_PUNTOS_RUTAS) || MATRIZ_PUNTOS_RUTAS.length === 0) return false;
+    if (typeof puntoAplicaParaDia !== 'function') return false;
+    const hoyIdx = new Date().getDay();
+    return MATRIZ_PUNTOS_RUTAS.some(it =>
+        it && it.estado !== 'Inactivo' &&
+        rutasCoinciden(it.ruta, rutaStr) &&
+        puntoAplicaParaDia(it.frecuencia, hoyIdx)
+    );
+}
+
 function renderDynamicRoutes(routes) {
     const select = document.getElementById('ruta');
     if (!select) return;
     const currentVal = select.value || '';
     select.innerHTML = '<option value="" disabled selected>Seleccione la ruta</option>';
-    routes.forEach(r => {
+
+    const diasSemana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const nombreDiaHoy = diasSemana[new Date().getDay()] || 'Hoy';
+    const rutasHoy = [];
+    const rutasOtrosDias = [];
+    (Array.isArray(routes) ? routes : []).forEach(r => {
+        if (rutaProgramadaParaHoy(r)) rutasHoy.push(r);
+        else rutasOtrosDias.push(r);
+    });
+
+    const appendRutaOpt = (container, r) => {
         const opt = document.createElement('option');
         opt.value = r;
         opt.textContent = obtenerEtiquetaRutaVisible(r, routes);
-        select.appendChild(opt);
-    });
+        container.appendChild(opt);
+    };
+
+    if (rutasHoy.length > 0 && rutasOtrosDias.length > 0) {
+        const grpHoy = document.createElement('optgroup');
+        grpHoy.label = `📅 RUTAS PROGRAMADAS PARA HOY (${nombreDiaHoy.toUpperCase()})`;
+        rutasHoy.forEach(r => appendRutaOpt(grpHoy, r));
+        select.appendChild(grpHoy);
+
+        const grpOtras = document.createElement('optgroup');
+        grpOtras.label = '🗺️ OTRAS RUTAS (OTROS DÍAS)';
+        rutasOtrosDias.forEach(r => appendRutaOpt(grpOtras, r));
+        select.appendChild(grpOtras);
+    } else {
+        (Array.isArray(routes) ? routes : []).forEach(r => appendRutaOpt(select, r));
+    }
+
     const optOtra = document.createElement('option');
     optOtra.value = 'OTRA';
     optOtra.textContent = '➕ Otra / Nueva Ruta...';
@@ -2211,6 +2250,7 @@ function renderDynamicRoutes(routes) {
             select.value = currentVal;
         }
     }
+    populardropdownProveedoresPorRuta(select.value || '', true);
     const activeProv = document.getElementById('proveedor')?.value || '';
     if (activeProv && activeProv !== 'OTRO' && activeProv !== 'TODOS') {
         populardropdownSucursales(activeProv, true);
@@ -2283,7 +2323,7 @@ function procesarPuntosRutasDinamicos(puntosArray) {
         });
     }
     const activeRuta = selectRutaEl?.value || '';
-    populardropdownProveedoresPorRuta(activeRuta);
+    populardropdownProveedoresPorRuta(activeRuta, true);
     const activeProv = document.getElementById('proveedor')?.value || '';
     if (activeProv && activeProv !== 'OTRO' && activeProv !== 'TODOS') {
         populardropdownSucursales(activeProv, true);
@@ -3516,6 +3556,15 @@ document.getElementById('recoleccion-form').addEventListener('submit', async (e)
         return;
     }
     const sucursalName = obtenerPuntoSeleccionado();
+
+    // 4.1 Validación estricta de coherencia Ruta <-> Proveedor <-> Punto (v1.9.16)
+    const esProvManual = proveedorSel.value === 'OTRO';
+    const esSucManual = document.getElementById('sucursal')?.value === 'OTRA_SUCURSAL';
+    const checkCoherencia = validarCoherenciaRutaProveedorPunto(rutaName, proveedorName, sucursalName, esProvManual, esSucManual);
+    if (!checkCoherencia.ok) {
+        alert(checkCoherencia.mensaje);
+        return;
+    }
     
     // Auto-registrar cualquier producto que el usuario haya seleccionado y colocado cantidad pero no haya hecho clic en +
     const kilosPending = parseKilosFloat(kilosInput?.value);
@@ -3947,7 +3996,11 @@ async function ejecutarGuardadoRecoleccion(dataParams, nombreEntregado) {
         if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
         hasSignatureDrawn = false;
         
-        resetearDropdownSucursal("Primero seleccione un proveedor");
+        if (typeof resetearDropdownProveedor === 'function') {
+            resetearDropdownProveedor("Primero seleccione una ruta");
+        } else {
+            resetearDropdownSucursal("Primero seleccione un proveedor");
+        }
         limpiarCamposFacturaCaribe();
         actualizarVisibilidadFacturaCaribe();
         limpiarFotoEvidenciaPesaje();
@@ -5101,10 +5154,9 @@ function initRutasYProveedores() {
     if (rutaSelect.dataset.listenersAttached) return;
     rutaSelect.dataset.listenersAttached = 'true';
 
-    // Inicializar proveedores y puntos por defecto activados desde el inicio
+    // Inicializar proveedores y puntos bloqueados hasta seleccionar una ruta
     const initialRuta = rutaSelect.value || '';
-    populardropdownProveedoresPorRuta(initialRuta);
-    resetearDropdownSucursal("Primero seleccione un proveedor");
+    populardropdownProveedoresPorRuta(initialRuta, false);
 
     // Event listener al cambiar la Ruta
     rutaSelect.addEventListener('change', () => {
@@ -5120,8 +5172,8 @@ function initRutasYProveedores() {
         document.getElementById('custom-proveedor').required = false;
         if (document.getElementById('custom-sucursal')) document.getElementById('custom-sucursal').required = false;
 
-        // Poblar proveedores correspondientes a la ruta seleccionada
-        populardropdownProveedoresPorRuta(selectedRuta);
+        // Poblar únicamente proveedores correspondientes a la ruta seleccionada (sin heredar proveedor de ruta previa)
+        populardropdownProveedoresPorRuta(selectedRuta, false);
 
         // Resetear el selector de sucursal para que espere al proveedor
         resetearDropdownSucursal("Primero seleccione un proveedor");
@@ -5271,12 +5323,23 @@ function resetearDropdownSucursal(mensaje = "Primero seleccione un proveedor") {
     if (errorMsg) errorMsg.style.display = 'none';
 }
 
-function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
+function resetearDropdownProveedor(mensaje = "Primero seleccione una ruta") {
+    const proveedorSelect = document.getElementById('proveedor');
+    if (proveedorSelect) {
+        proveedorSelect.disabled = true;
+        proveedorSelect.innerHTML = `<option value="" disabled selected>${mensaje}</option>`;
+        proveedorSelect.classList.remove('input-error');
+    }
+    resetearDropdownSucursal("Primero seleccione un proveedor");
+}
+
+function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado, opciones = {}) {
     if (!proveedorSeleccionado || proveedorSeleccionado === 'TODOS' || proveedorSeleccionado === 'OTRO') {
         return [];
     }
 
-    const cleanStr = str => (str || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+    const estrictoPorRuta = Boolean(opciones && opciones.estrictoPorRuta && rutaSeleccionada && rutaSeleccionada !== 'OTRA');
+    const cleanStr = str => (str || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     const normRuta = cleanStr(rutaSeleccionada);
     const normProv = cleanStr(proveedorSeleccionado);
     const matchNum = rutaSeleccionada ? rutaSeleccionada.match(/RUTA\s*(\d+)/i) : null;
@@ -5288,7 +5351,7 @@ function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
     };
 
     const rutaCoincideHermana = (itRutaStr) => {
-        if (!normRuta || normRuta === 'otra' || !rutaNum) return false;
+        if (estrictoPorRuta || !normRuta || normRuta === 'otra' || !rutaNum) return false;
         return !rutaCoincideExacta(itRutaStr) && getNumeroRuta(itRutaStr) === rutaNum;
     };
 
@@ -5297,7 +5360,7 @@ function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
         const puntosSubRuta = [];
         const puntosHermana = [];
 
-        // Pase 1: Coincidencia EXACTA del nombre del proveedor en la sub-ruta seleccionada (y hermanas del mismo número después)
+        // Pase 1: Coincidencia EXACTA del nombre del proveedor en la ruta seleccionada
         for (const it of MATRIZ_PUNTOS_RUTAS) {
             if (it.estado === 'Inactivo') continue;
             const itProv = cleanStr(it.proveedor);
@@ -5311,7 +5374,7 @@ function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
             }
         }
 
-        // Pase 2: Coincidencia flexible (substring) si no hubo exacta en la ruta
+        // Pase 2: Coincidencia flexible (substring) si no hubo exacta en la ruta (respetando estrictoPorRuta)
         if (puntosSubRuta.length === 0 && puntosHermana.length === 0) {
             for (const it of MATRIZ_PUNTOS_RUTAS) {
                 if (it.estado === 'Inactivo') continue;
@@ -5333,7 +5396,12 @@ function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
             return [...puntosSubRuta, ...extrasHermana];
         }
 
-        // Pase 3: Fallback si el proveedor está registrado en la matriz pero en otra ruta
+        // En modo estricto por ruta NO caer al Pase 3 de otras rutas
+        if (estrictoPorRuta) {
+            return [];
+        }
+
+        // Pase 3 (solo modo abierto Admin sin ruta): Fallback si el proveedor está registrado en la matriz pero en otra ruta
         const puntosFallback = [];
         for (const it of MATRIZ_PUNTOS_RUTAS) {
             if (it.estado === 'Inactivo') continue;
@@ -5351,7 +5419,11 @@ function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
         }
     }
 
-    // 2. Fallback con mapas existentes (PUNTO_TO_PROVEEDOR_MAP y PUNTOS_POR_RUTA)
+    if (estrictoPorRuta) {
+        return [];
+    }
+
+    // 2. Fallback con mapas existentes (PUNTO_TO_PROVEEDOR_MAP y PUNTOS_POR_RUTA) solo cuando no es estricto por ruta
     const puntosBase = (rutaSeleccionada && rutaSeleccionada !== 'OTRA') ? getPuntosParaRuta(rutaSeleccionada) : Object.keys(PUNTO_TO_PROVEEDOR_MAP);
     const puntosMap = puntosBase.filter(punto => {
         const provs = (typeof PUNTO_TO_PROVEEDORES_SET !== 'undefined' && PUNTO_TO_PROVEEDORES_SET[punto]) ? PUNTO_TO_PROVEEDORES_SET[punto] : (PUNTO_TO_PROVEEDOR_MAP[punto] ? [PUNTO_TO_PROVEEDOR_MAP[punto]] : []);
@@ -5362,6 +5434,54 @@ function getPuntosParaProveedor(rutaSeleccionada, proveedorSeleccionado) {
     });
 
     return puntosMap.sort((a, b) => a.localeCompare(b));
+}
+
+function validarCoherenciaRutaProveedorPunto(rutaName, proveedorName, sucursalName, esProveedorManual = false, esSucursalManual = false) {
+    if (!rutaName || rutaName === 'OTRA') return { ok: true };
+    if (!Array.isArray(MATRIZ_PUNTOS_RUTAS) || MATRIZ_PUNTOS_RUTAS.length === 0) return { ok: true };
+
+    const norm = s => normalizarClaveTarifa(s || '');
+    const normProv = norm(homologarNombreProveedor(proveedorName));
+    const normSuc = norm(homologarNombrePunto(sucursalName));
+    const activos = MATRIZ_PUNTOS_RUTAS.filter(it => it && it.estado !== 'Inactivo');
+
+    const enEstaRuta = activos.filter(it => rutasCoinciden(it.ruta, rutaName));
+    const provEnEstaRuta = enEstaRuta.filter(it => norm(it.proveedor) === normProv);
+    const parEnEstaRuta = provEnEstaRuta.filter(it => norm(it.punto) === normSuc);
+
+    if (!esProveedorManual && !esSucursalManual) {
+        if (parEnEstaRuta.length > 0) return { ok: true };
+        if (normSuc === 'sedeprincipalgeneral' && provEnEstaRuta.length > 0) return { ok: true };
+    } else if (!esProveedorManual && esSucursalManual) {
+        const sucEnOtrasRutas = activos.filter(it => !rutasCoinciden(it.ruta, rutaName) && norm(it.punto) === normSuc);
+        if (provEnEstaRuta.length > 0 && sucEnOtrasRutas.length === 0) return { ok: true };
+    } else {
+        const provEnCatalogo = activos.filter(it => norm(it.proveedor) === normProv);
+        const sucEnOtrasRutas = activos.filter(it => !rutasCoinciden(it.ruta, rutaName) && norm(it.punto) === normSuc);
+        if ((provEnCatalogo.length === 0 && sucEnOtrasRutas.length === 0) || parEnEstaRuta.length > 0 || (provEnEstaRuta.length > 0 && esSucursalManual && sucEnOtrasRutas.length === 0)) {
+            return { ok: true };
+        }
+    }
+
+    const rutasCorrectas = [];
+    activos.forEach(it => {
+        if (rutasCoinciden(it.ruta, rutaName)) return;
+        const matchProvExacto = normProv && norm(it.proveedor) === normProv;
+        const matchSucExacto = normSuc && norm(it.punto) === normSuc;
+        if ((matchProvExacto && matchSucExacto) || (provEnEstaRuta.length === 0 && matchProvExacto) || (provEnEstaRuta.length > 0 && matchSucExacto)) {
+            const rLabel = String(it.ruta || '').trim();
+            if (rLabel && !rutasCorrectas.includes(rLabel)) rutasCorrectas.push(rLabel);
+        }
+    });
+
+    const detalleUbicacion = rutasCorrectas.length > 0
+        ? `\n\n📍 Este registro pertenece a: ${rutasCorrectas.join(' / ')}`
+        : '';
+    return {
+        ok: false,
+        rutasCorrectas,
+        mensaje: `⛔ PROVEEDOR / PUNTO NO PERTENECE A ESTA RUTA:\n\n"${proveedorName} (${sucursalName})" no está asignado a "${rutaName}".${detalleUbicacion}\n\nPor favor seleccione primero la ruta correcta antes de registrar.`
+    };
 }
 
 function getPuntosParaRuta(rutaSeleccionada) {
@@ -5455,11 +5575,12 @@ function getProveedoresOficialesSheets() {
     return getTodosLosProveedores();
 }
 
-function getProveedoresParaRuta(rutaSeleccionada) {
+function getProveedoresParaRuta(rutaSeleccionada, opciones = {}) {
     if (!rutaSeleccionada || rutaSeleccionada === 'OTRA' || rutaSeleccionada.includes('Pendiente por definir')) {
         return getTodosLosProveedores();
     }
 
+    const estrictoPorRuta = Boolean(opciones && opciones.estrictoPorRuta);
     const provsSet = new Set();
 
     // 1. Si MATRIZ_PUNTOS_RUTAS está disponible, extraer directamente los proveedores únicos de esa ruta (respetando sub-rutas Norte/Sur)
@@ -5492,6 +5613,7 @@ function getProveedoresParaRuta(rutaSeleccionada) {
     }
 
     const resultado = Array.from(provsSet).filter(p => p && p.trim() !== '').sort((a, b) => a.localeCompare(b));
+    if (estrictoPorRuta) return resultado;
     return resultado.length > 0 ? resultado : getTodosLosProveedores();
 }
 
@@ -5539,7 +5661,8 @@ function populardropdownSucursales(proveedorSeleccionado, preservarSeleccionPrev
 
     sucursalSelect.disabled = false;
     const rutaSel = document.getElementById('ruta')?.value || '';
-    const listaSucursales = getPuntosParaProveedor(rutaSel, proveedorSeleccionado);
+    const esEstricto = Boolean(rutaSel && rutaSel !== 'OTRA');
+    const listaSucursales = getPuntosParaProveedor(rutaSel, proveedorSeleccionado, { estrictoPorRuta: esEstricto });
 
     sucursalSelect.innerHTML = '<option value="" disabled selected>Seleccione el punto de recolección</option>';
 
@@ -5552,7 +5675,7 @@ function populardropdownSucursales(proveedorSeleccionado, preservarSeleccionPrev
             sucursalSelect.appendChild(opt);
         });
 
-        // Si el proveedor tiene exactamente 1 punto registrado, preseleccionarlo automáticamente para ahorrar tiempo al conductor
+        // Si el proveedor tiene exactamente 1 punto registrado en esta ruta, preseleccionarlo automáticamente
         if (listaSucursales.length === 1) {
             sucursalSelect.value = homologarNombrePunto(listaSucursales[0]);
             sucursalSelect.classList.remove('input-error');
@@ -5592,7 +5715,7 @@ function populardropdownSucursales(proveedorSeleccionado, preservarSeleccionPrev
                 }
             }
         }
-        if (!restored) {
+        if (!restored && !esEstricto) {
             const optExtra = document.createElement('option');
             optExtra.value = valorPrevioSucursal;
             optExtra.textContent = valorPrevioSucursal;
@@ -5676,57 +5799,45 @@ function renderizarCronogramaRuta(rutaSeleccionada) {
     });
 }
 
-function populardropdownProveedoresPorRuta(rutaSeleccionada, mostrandoTodos = false) {
+function populardropdownProveedoresPorRuta(rutaSeleccionada, preservarSiPertenece = false) {
     const proveedorSelect = document.getElementById('proveedor');
     if (!proveedorSelect) return;
 
-    const valorPrevio = proveedorSelect.value;
+    if (!rutaSeleccionada) {
+        resetearDropdownProveedor("Primero seleccione una ruta");
+        return;
+    }
+
+    const valorPrevio = preservarSiPertenece ? (proveedorSelect.value || '') : '';
+    const norm = s => (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
     proveedorSelect.disabled = false;
+    proveedorSelect.classList.remove('input-error');
     proveedorSelect.innerHTML = '<option value="" disabled selected>Seleccione el proveedor</option>';
 
-    const todosLosProveedores = getTodosLosProveedores();
-    const proveedoresEnRuta = (rutaSeleccionada && rutaSeleccionada !== 'OTRA') 
-        ? getProveedoresParaRuta(rutaSeleccionada) 
-        : [];
-
-    const norm = s => (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
-    const setEnRuta = new Set(proveedoresEnRuta.map(p => norm(p)));
-    const otrosProveedores = todosLosProveedores.filter(p => !setEnRuta.has(norm(p)));
-
-    if (proveedoresEnRuta.length > 0) {
-        // 1. Grupo: Proveedores programados en la ruta actual
-        const grpRuta = document.createElement('optgroup');
-        grpRuta.label = `📍 EN TU RUTA PROGRAMADA (${proveedoresEnRuta.length})`;
-        proveedoresEnRuta.forEach(provRaw => {
-            const provLimpio = removerEmojisDecorativos(provRaw);
-            const opt = document.createElement('option');
-            opt.value = provLimpio; // Valor puro para la base de datos
-            opt.textContent = `⭐ ${provLimpio}`; // Presentación visual en la TWA
-            grpRuta.appendChild(opt);
-        });
-        proveedorSelect.appendChild(grpRuta);
-
-        // 2. Grupo: Todos los demás proveedores del sistema (Acceso libre total)
-        if (otrosProveedores.length > 0) {
-            const grpOtros = document.createElement('optgroup');
-            grpOtros.label = `🏬 OTROS PROVEEDORES DEL CATÁLOGO (${otrosProveedores.length})`;
-            otrosProveedores.forEach(provRaw => {
-                const provLimpio = removerEmojisDecorativos(provRaw);
-                const opt = document.createElement('option');
-                opt.value = provLimpio;
-                opt.textContent = provLimpio;
-                grpOtros.appendChild(opt);
-            });
-            proveedorSelect.appendChild(grpOtros);
-        }
-    } else {
-        // Si no hay ruta seleccionada o es "OTRA", listado completo alfabético
+    if (rutaSeleccionada === 'OTRA') {
+        const todosLosProveedores = getTodosLosProveedores();
         todosLosProveedores.forEach(prov => {
             const opt = document.createElement('option');
             opt.value = prov;
             opt.textContent = prov;
             proveedorSelect.appendChild(opt);
         });
+    } else {
+        // MODO ESTRICTO POR RUTA (v1.9.16): mostrar ÚNICAMENTE proveedores asignados a esta ruta
+        const proveedoresEnRuta = getProveedoresParaRuta(rutaSeleccionada, { estrictoPorRuta: true });
+        if (proveedoresEnRuta.length > 0) {
+            const grpRuta = document.createElement('optgroup');
+            grpRuta.label = `📍 PROVEEDORES DE ESTA RUTA (${proveedoresEnRuta.length})`;
+            proveedoresEnRuta.forEach(provRaw => {
+                const provLimpio = removerEmojisDecorativos(provRaw);
+                const opt = document.createElement('option');
+                opt.value = provLimpio;
+                opt.textContent = `⭐ ${provLimpio}`;
+                grpRuta.appendChild(opt);
+            });
+            proveedorSelect.appendChild(grpRuta);
+        }
     }
 
     // Opción manual para proveedor no registrado
@@ -5735,8 +5846,8 @@ function populardropdownProveedoresPorRuta(rutaSeleccionada, mostrandoTodos = fa
     optOtro.textContent = '➕ Otro Proveedor No Listado...';
     proveedorSelect.appendChild(optOtro);
 
-    // Restaurar valor previo si aún es válido (con respaldo normalizado para sincronizaciones asíncronas)
-    if (valorPrevio && valorPrevio !== 'TODOS') {
+    // Conservar proveedor previo ÚNICAMENTE si pertenece a la ruta actual (o es OTRO)
+    if (preservarSiPertenece && valorPrevio && valorPrevio !== 'TODOS') {
         let matched = false;
         for (let i = 0; i < proveedorSelect.options.length; i++) {
             if (proveedorSelect.options[i].value === valorPrevio) {
@@ -5756,20 +5867,13 @@ function populardropdownProveedoresPorRuta(rutaSeleccionada, mostrandoTodos = fa
                 }
             }
         }
-        if (!matched) {
-            const optExtra = document.createElement('option');
-            optExtra.value = valorPrevio;
-            optExtra.textContent = valorPrevio;
-            proveedorSelect.insertBefore(optExtra, optOtro);
-            proveedorSelect.value = valorPrevio;
-        }
     }
 }
 
 // Alias de compatibilidad
 function populardropdownProveedores(proveedoresList, mostrandoTodos) {
     const rutaActual = document.getElementById('ruta')?.value || '';
-    populardropdownProveedoresPorRuta(rutaActual, mostrandoTodos);
+    populardropdownProveedoresPorRuta(rutaActual, Boolean(mostrandoTodos));
 }
 
 // Carga en segundo plano desde el backend si hay actualización de rutas
@@ -5926,7 +6030,7 @@ document.getElementById('btn-close-receipt')?.addEventListener('click', () => {
     if (typeof pendingAppReloadAfterSave !== 'undefined' && pendingAppReloadAfterSave) {
         if (typeof tieneCapturaActivaSinGuardar !== 'function' || !tieneCapturaActivaSinGuardar()) {
             pendingAppReloadAfterSave = false;
-            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.15&t=' + Date.now();
+            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.16&t=' + Date.now();
         }
     }
 });
@@ -6002,7 +6106,7 @@ window.forzarActualizacionApp = async function() {
     } catch (err) {
         console.warn('Error limpiando caché:', err);
     }
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.15&t=' + Date.now();
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.16&t=' + Date.now();
 };
 
 // ==============================================================================
@@ -7042,6 +7146,15 @@ function initNovedadesModal() {
         }
         const puntoName = obtenerPuntoSeleccionado();
 
+        // 4.1 Validación estricta de coherencia Ruta <-> Proveedor <-> Punto (v1.9.16)
+        const esProvManualNov = provSel.value === 'OTRO';
+        const esSucManualNov = document.getElementById('sucursal')?.value === 'OTRA_SUCURSAL';
+        const checkCoherenciaNov = validarCoherenciaRutaProveedorPunto(rutaName, provName, puntoName, esProvManualNov, esSucManualNov);
+        if (!checkCoherenciaNov.ok) {
+            alert(checkCoherenciaNov.mensaje);
+            return;
+        }
+
         // Rellenar resumen en el modal
         if (resumenProv) resumenProv.textContent = provName;
         if (resumenPunto) resumenPunto.textContent = puntoName;
@@ -7447,7 +7560,7 @@ function guardarBorradorRecoleccionEnCurso(cameraTarget = '') {
     }
 }
 
-function asignarValorSelectConRespaldo(selectEl, targetVal, normFn, insertarAntesDeVal) {
+function asignarValorSelectConRespaldo(selectEl, targetVal, normFn, insertarAntesDeVal, permitirInyectarSiFalta = true) {
     if (!selectEl || !targetVal) return false;
     for (let i = 0; i < selectEl.options.length; i++) {
         if (selectEl.options[i].value === targetVal) {
@@ -7465,6 +7578,7 @@ function asignarValorSelectConRespaldo(selectEl, targetVal, normFn, insertarAnte
             }
         }
     }
+    if (!permitirInyectarSiFalta) return false;
     const opt = document.createElement('option');
     opt.value = targetVal;
     opt.textContent = targetVal;
@@ -7522,8 +7636,8 @@ function restaurarBorradorRecoleccionEnCurso() {
 
         // 1. Restaurar Ruta
         if (rutaEl && draft.ruta) {
-            asignarValorSelectConRespaldo(rutaEl, draft.ruta, normalizarClaveRuta, 'OTRA');
-            populardropdownProveedoresPorRuta(rutaEl.value);
+            asignarValorSelectConRespaldo(rutaEl, draft.ruta, normalizarClaveRuta, 'OTRA', true);
+            populardropdownProveedoresPorRuta(rutaEl.value, false);
             renderizarCronogramaRuta(rutaEl.value);
             if (draft.ruta === 'OTRA') {
                 if (customRutaGrp) customRutaGrp.style.display = 'block';
@@ -7534,10 +7648,18 @@ function restaurarBorradorRecoleccionEnCurso() {
             }
         }
 
-        // 2. Restaurar Proveedor
+        const esRutaEspecifica = Boolean(rutaEl && rutaEl.value && rutaEl.value !== 'OTRA');
+        let proveedorRestaurado = false;
+
+        // 2. Restaurar Proveedor (solo si pertenece a la ruta seleccionada)
         if (provEl && draft.proveedor && draft.proveedor !== 'TODOS') {
-            asignarValorSelectConRespaldo(provEl, draft.proveedor, normalizarClaveTarifa, 'OTRO');
-            if (draft.proveedor === 'OTRO') {
+            const permiteManual = draft.proveedor === 'OTRO'
+                ? (!esRutaEspecifica || validarCoherenciaRutaProveedorPunto(rutaEl.value, draft.customProveedor || '', draft.customSucursal || '', true, draft.sucursal === 'OTRA_SUCURSAL').ok)
+                : false;
+            if (draft.proveedor !== 'OTRO' || permiteManual) {
+                proveedorRestaurado = asignarValorSelectConRespaldo(provEl, draft.proveedor, normalizarClaveTarifa, 'OTRO', !esRutaEspecifica);
+            }
+            if (proveedorRestaurado && provEl.value === 'OTRO') {
                 if (customProvGrp) customProvGrp.style.display = 'block';
                 if (customProvInp) {
                     customProvInp.required = true;
@@ -7552,22 +7674,27 @@ function restaurarBorradorRecoleccionEnCurso() {
                     customSucInp.required = true;
                     customSucInp.value = draft.customSucursal || '';
                 }
-            } else {
+            } else if (proveedorRestaurado) {
                 if (customProvGrp) customProvGrp.style.display = 'none';
                 if (customProvInp) customProvInp.required = false;
                 populardropdownSucursales(provEl.value, false);
             }
         }
 
-        // 3. Restaurar Punto / Sucursal
-        if (sucEl && draft.sucursal) {
+        // 3. Restaurar Punto / Sucursal (solo si pertenece al proveedor en esa ruta)
+        if (proveedorRestaurado && sucEl && draft.sucursal) {
             sucEl.disabled = false;
-            asignarValorSelectConRespaldo(sucEl, draft.sucursal, normalizarClaveTarifa, 'OTRA_SUCURSAL');
-            if (draft.sucursal === 'OTRA_SUCURSAL') {
-                if (customSucGrp) customSucGrp.style.display = 'block';
-                if (customSucInp) {
-                    customSucInp.required = true;
-                    customSucInp.value = draft.customSucursal || '';
+            const sucManualValida = draft.sucursal === 'OTRA_SUCURSAL'
+                ? (!esRutaEspecifica || validarCoherenciaRutaProveedorPunto(rutaEl.value, provEl.value === 'OTRO' ? (draft.customProveedor || '') : provEl.value, draft.customSucursal || '', provEl.value === 'OTRO', true).ok)
+                : false;
+            if (draft.sucursal !== 'OTRA_SUCURSAL' || sucManualValida) {
+                const sucRestaurada = asignarValorSelectConRespaldo(sucEl, draft.sucursal, normalizarClaveTarifa, 'OTRA_SUCURSAL', !esRutaEspecifica);
+                if (sucRestaurada && sucEl.value === 'OTRA_SUCURSAL') {
+                    if (customSucGrp) customSucGrp.style.display = 'block';
+                    if (customSucInp) {
+                        customSucInp.required = true;
+                        customSucInp.value = draft.customSucursal || '';
+                    }
                 }
             }
         }
@@ -7815,8 +7942,8 @@ function solicitarRecargaSeguraApp(motivo) {
         }
         return false;
     }
-    console.log(`🔄 Aplicando actualización v1.9.15 (${motivo})...`);
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.15&t=' + Date.now();
+    console.log(`🔄 Aplicando actualización v1.9.16 (${motivo})...`);
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.16&t=' + Date.now();
     return true;
 }
 
@@ -7825,9 +7952,9 @@ function inicializarServiceWorkerPWA() {
         let refreshing = false;
 
         const registrarSW = () => {
-            navigator.serviceWorker.register('/sw.js?v=1.9.15')
+            navigator.serviceWorker.register('/sw.js?v=1.9.16')
                 .then(reg => {
-                    console.log('✅ Service Worker v1.9.15 activo (PWA instalable):', reg.scope);
+                    console.log('✅ Service Worker v1.9.16 activo (PWA instalable):', reg.scope);
                     reg.update();
                     
                     reg.onupdatefound = () => {

@@ -1264,3 +1264,15 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
 - **Menú Limpio en `onOpen()` (`Code.gs`):** Eliminadas únicamente las 3 opciones solicitadas (`Abrir aquí en Sheets (Ventana Flotante)`, `Cargar Lista de Precios 23/Nov/2026 (Idempotente)` y `Cargar Lista de Precios 2 (23/Nov/2026)`), dejando intactos los 6 ítems operativos (`Conciliar Proveedor con Excel`, `Habilitar Columnas de Soporte`, `Liquidar Precios Vacíos`, `Abrir Conciliador (Ventana Aparte)`, `Descargar Plantilla Oficial` y `Configurar URL del Web App`).
 - **Compatibilidad Garantizada:** Conservadas las funciones internas (`abrirConciliadorFlotante()` invocada por `recargarVersionConciliador()`, `ejecutarAplicarListaPreciosNov23_()`, `ejecutarAplicarListaPrecios2Nov23_()` y `doPost`).
 - **QA:** `verify_menu_v1922.js` + `test_real_and_price_v1921.js` (`6/6 PASS`), salida `0`.
+
+---
+
+### 60. Filtrado Estricto de Proveedores y Puntos por Ruta + Agrupación Diaria (`PWA v1.9.16` - 10/12/2026)
+- **Problema Resuelto:** Evita que conductores puedan seleccionar o enviar proveedores y sucursales de otras rutas (ej. `Alberto Millán` de `RUTA 4` o `Migan Capital - La Montaña Pasoancho` de `RUTA 6` estando seleccionada `RUTA 1`).
+- **Cambios Principales (`app.js`, `index.html`, `sw.js`):**
+  - `#proveedor` y `#sucursal` inician deshabilitados y se limpian/bloquean ante cambio de ruta o cierre/guardado mediante `resetearDropdownProveedor()` y `resetearDropdownSucursal()`.
+  - `renderDynamicRoutes()` + `rutaProgramadaParaHoy()` agrupan `#ruta` priorizando las rutas programadas para el día actual sin bloquear sustituciones.
+  - Modo estricto `{ estrictoPorRuta: true }` en `getProveedoresParaRuta()`, `getPuntosParaProveedor()`, `populardropdownProveedoresPorRuta()` y `populardropdownSucursales()` (sin `OTROS PROVEEDORES DEL CATÁLOGO` ni fallback global de sucursales), manteniendo acceso multi-sede intacto para el Administrador (`ruta === ''`).
+  - Nueva validación `validarCoherenciaRutaProveedorPunto()` en `#recoleccion-form` (`submit`) y `#btn-abrir-modal-novedad` (`click`), además de protección contra re-inyección de borradores inconsistentes (`restaurarBorradorRecoleccionEnCurso()`).
+  - Caché PWA y etiquetas actualizadas a `v1.9.16` (`proteinagro-v1.9.16`).
+- **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
