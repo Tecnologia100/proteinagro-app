@@ -1,7 +1,7 @@
 # 🌿 Sistema Digital de Recolección Materia Prima - ProteinAgro
 > **Documento Integral del Proyecto en Markdown**  
-> **Versión Actual:** `v=1.9.14` (PWA) · `v=1.9.16` (Conciliador)  
-> **Última Actualización:** 30 de Noviembre 2026  
+> **Versión Actual:** `v=1.9.17` (PWA) · `v=1.9.22` (Conciliador) · `v=1.9.23` (Webhook)  
+> **Última Actualización:** 15 de Diciembre 2026  
 > **Despliegue de Producción:** [https://proteinagro-app.vercel.app](https://proteinagro-app.vercel.app)  
 > **Repositorio GitHub:** [https://github.com/Tecnologia100/proteinagro-app](https://github.com/Tecnologia100/proteinagro-app)  
 
@@ -1287,3 +1287,12 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - Filtro de exclusión en `sincronizarPendientesAGoogleSheets()` y `resincronizarTodoAGoogleSheets()` para ignorar también registros históricos de `Tester` ya guardados en la nube o memoria local.
   - Versión PWA actualizada a `v1.9.17` (`proteinagro-v1.9.17`).
 - **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`).
+
+---
+
+### 62. Blindaje Anti-`Sin Ruta Asignada` y Conductor Vacío + Saneamiento Retroactivo (`Code.gs v1.9.23` & `CONCILIADOR.html v1.9.22` - 15/12/2026)
+- **Causa Raíz:** `actualizarRecoleccionSheet` en `Code.gs` no preservaba `ruta`, `conductor` ni `punto` en `prevMeta`, borrando esos datos al editar registros desde el Conciliador; además `INSERTAR_FALTANTE` no resolvía la ruta desde `Puntos_Rutas` ni asignaba conductor por defecto.
+- **Solución Aplicada:**
+  - `Code.gs` (`v1.9.23`): Preservación obligatoria de `ruta`, `conductor` y `punto` en `actualizarRecoleccionSheet`; auto-resolución de ruta oficial desde `Puntos_Rutas` (`cargarMapaPuntosARuta_` / `resolverRutaOficial_`); bloqueo de conductor vacío en capturas de campo y `Conciliación Admin` en inserciones del Conciliador; herramienta de saneamiento retroactivo `repararFilasSinRutaYConductor` (`action=repararSinRutaYConductor`) con backup previo automático.
+  - `CONCILIADOR.html` (`v1.9.22`): `enviarUpdateRecoleccionASheets` preserva `ruta` y `conductor` válidos de todas las filas del ID y resuelve ruta desde `rawData`.
+- **QA:** `test_blindaje_ruta_v1923.js` (`ALL TESTS PASSED`).

@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 10 de Diciembre 2026 (PWA v1.9.17 · Conciliador v1.9.21 · Webhook v1.9.22)  
+> **Última Actualización:** 15 de Diciembre 2026 (PWA v1.9.17 · Conciliador v1.9.22 · Webhook v1.9.23)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -988,6 +988,20 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **Exclusión en Motores de Sincronización:** `sincronizarPendientesAGoogleSheets()` y `resincronizarTodoAGoogleSheets()` excluyen cualquier registro con `esConductorTester(item.conductor)`, evitando que ensayos previos en Firestore o `localStorage` reaparezcan como pendientes.
   - **Caché PWA:** Service Worker y etiquetas actualizados a `proteinagro-v1.9.17`.
 - **QA:** `node -c app.js` / `node -c sw.js` (exit `0`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
+
+### 62. Blindaje Anti-`Sin Ruta Asignada` y Conductor Vacío + Saneamiento Retroactivo (`Code.gs v1.9.23` & `CONCILIADOR.html v1.9.22` - 15/12/2026)
+- **Diagnóstico y Causa Raíz:**
+  1. `actualizarRecoleccionSheet` en `Code.gs` preservaba en `prevMeta` fecha, proveedor, GPS, factura y soporte, pero **no preservaba `ruta` (`row[2]`), `conductor` (`row[3]`) ni `punto` (`row[5]`)**. Al actualizar registros desde el Conciliador (`action=updateRecoleccion`) sin esos campos completos, `Code.gs` borraba las filas y reinsertaba el registro con `Sin Ruta Asignada` y `Conductor` vacío (explicando los registros reales del 12/11 y 18/11).
+  2. `INSERTAR_FALTANTE` en `aplicarNovedadesConciliacionSheet` (`Code.gs`) insertaba `homologarRuta('') -> 'Sin Ruta Asignada'` y `conductor: ''` al registrar faltantes (`12:00:00`) sin consultar `Puntos_Rutas`.
+  3. `guardarRecoleccionSheet` aceptaba filas sin conductor y sin auto-resolución de ruta.
+- **Solución Implementada:**
+  - **`Code.gs` (`v1.9.23`):**
+    - `prevMeta` en `actualizarRecoleccionSheet` ahora preserva siempre `ruta`, `conductor` y `punto` válidos antes de reemplazar las filas.
+    - Helpers `cargarMapaPuntosARuta_(ss)` y `resolverRutaOficial_(mapa, proveedor, punto)` para auto-resolver la ruta oficial desde `Puntos_Rutas` en `guardarRecoleccionSheet`, `actualizarRecoleccionSheet` e `INSERTAR_FALTANTE`.
+    - `guardarRecoleccionSheet` rechaza capturas de campo sin conductor (`Conductor obligatorio`) y asigna `Conciliación Admin` únicamente a registros originados en el Conciliador.
+    - Función de saneamiento `repararFilasSinRutaYConductor(ss)` (y endpoint `action=repararSinRutaYConductor`) con respaldo previo automático `Recolecciones_Backup_PreRepRuta_YYYYMMDD`, recuperando rutas desde `Puntos_Rutas` y conductores reales del mismo día/ruta en `Recolecciones` (o `Conciliación Admin` para faltantes de conciliación).
+  - **`CONCILIADOR.html` (`v1.9.22`):** `enviarUpdateRecoleccionASheets` recopila `ruta` y `conductor` válidos de cualquiera de las filas del ID y resuelve la ruta desde el historial en `rawData` antes de enviar `updateRecoleccion`.
+- **QA:** `test_blindaje_ruta_v1923.js` (`Code.gs` + `CONCILIADOR.html` sintaxis OK, `resolverRutaOficial_`, `repararFilasSinRutaYConductor` y bloqueo de conductor vacío: `ALL TESTS PASSED`).
 
 ---
 

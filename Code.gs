@@ -106,6 +106,9 @@ function doGet(e) {
     if (e && e.parameter && e.parameter.action === 'aplicarListaPrecios2Nov23') {
       return aplicarListaPrecios2Nov23Sheet_(ss);
     }
+    if (e && e.parameter && e.parameter.action === 'repararSinRutaYConductor') {
+      return repararFilasSinRutaYConductorHttp_(ss);
+    }
 
     // 1. Obtener Productos (filtrando Inactivos)
     var sheetProductos = ss.getSheetByName("Productos");
@@ -532,10 +535,26 @@ function guardarRecoleccionSheet(ss, rawPayload, skipLock) {
     }
 
     var fecha = data.fecha ? String(data.fecha) : new Date().toLocaleString();
-    var ruta = data.ruta || '';
-    var conductor = data.conductor || '';
+    var ruta = String(data.ruta || '').trim();
+    var conductor = String(data.conductor || '').trim();
     var proveedor = removerEmojisDecorativos(data.proveedor || '');
     var punto = data.punto || data.sucursal || '';
+
+    // Blindaje v1.9.23: Nunca permitir 'Sin Ruta Asignada' ni Conductor vacío
+    if (!ruta || normalizarTexto(ruta) === 'sin ruta asignada') {
+      var rutaResueltaSave = resolverRutaOficial_(cargarMapaPuntosARuta_(ss), proveedor, punto);
+      if (rutaResueltaSave) ruta = rutaResueltaSave;
+    }
+    var esOrigenConciliador = String(data.ubicacionGps || '').indexOf('Conciliador') !== -1 ||
+      String(data.observaciones || '').indexOf('Conciliación') !== -1 ||
+      String(data.observaciones || '').indexOf('Conciliacion') !== -1;
+    if (!conductor) {
+      if (esOrigenConciliador || skipLock) {
+        conductor = 'Conciliación Admin';
+      } else {
+        throw new Error("Conductor obligatorio: no se permite guardar registros sin conductor asignado.");
+      }
+    }
     var entregadoPor = String(data.entregadoPor || data.entregado_por || '').trim();
     var tipoSoporte = String(data.tipoSoporte || data.tipo_soporte || '').trim();
     var fotoSoporte = String(data.fotoSoporte || data.foto_soporte || '').trim();
@@ -1039,7 +1058,10 @@ function actualizarRecoleccionSheet(ss, rawPayload) {
     var preciosHistoricosPorProd = {};
     var prevMeta = {
       fecha: '',
+      ruta: '',
+      conductor: '',
       proveedor: '',
+      punto: '',
       ubicacionGps: '',
       numeroFactura: '',
       valorFactura: '',
@@ -1072,8 +1094,22 @@ function actualizarRecoleccionSheet(ss, rawPayload) {
               ? Utilities.formatDate(row[1], "GMT-5", "d/M/yyyy HH:mm:ss")
               : String(row[1]).trim();
           }
+          if (!prevMeta.ruta && colsToRead > 2 && row[2]) {
+            var rPrevVal = String(row[2]).trim();
+            if (rPrevVal && normalizarTexto(rPrevVal) !== 'sin ruta asignada') {
+              prevMeta.ruta = rPrevVal;
+            }
+          }
+          if (!prevMeta.conductor && colsToRead > 3 && row[3]) {
+            var cPrevVal = String(row[3]).trim();
+            if (cPrevVal) prevMeta.conductor = cPrevVal;
+          }
           if (!prevMeta.proveedor && colsToRead > 4 && row[4]) {
             prevMeta.proveedor = String(row[4]).trim();
+          }
+          if (!prevMeta.punto && colsToRead > 5 && row[5]) {
+            var ptPrevVal = String(row[5]).trim();
+            if (ptPrevVal) prevMeta.punto = ptPrevVal;
           }
           if (colsToRead > 9) {
             var gpsVal = String(row[9] || '').trim();
@@ -1113,8 +1149,26 @@ function actualizarRecoleccionSheet(ss, rawPayload) {
       }
     }
 
-    // Completar metadatos preservados solo si el payload entrante no los envía
+    // Completar metadatos preservados solo si el payload entrante no los envía (Blindaje v1.9.23: Ruta, Conductor y Punto)
     if (!data.fecha && prevMeta.fecha) data.fecha = prevMeta.fecha;
+    var incRuta = String(data.ruta || '').trim();
+    if ((!incRuta || normalizarTexto(incRuta) === 'sin ruta asignada') && prevMeta.ruta) {
+      data.ruta = prevMeta.ruta;
+    }
+    if (!String(data.conductor || '').trim() && prevMeta.conductor) {
+      data.conductor = prevMeta.conductor;
+    }
+    if (!String(data.proveedor || '').trim() && prevMeta.proveedor) {
+      data.proveedor = prevMeta.proveedor;
+    }
+    if (!String(data.punto || data.sucursal || '').trim() && prevMeta.punto) {
+      data.punto = prevMeta.punto;
+      data.sucursal = prevMeta.punto;
+    }
+    if (!String(data.ruta || '').trim() || normalizarTexto(data.ruta) === 'sin ruta asignada') {
+      var rutaResueltaUpd = resolverRutaOficial_(cargarMapaPuntosARuta_(ss), data.proveedor || prevMeta.proveedor, data.punto || data.sucursal || prevMeta.punto);
+      if (rutaResueltaUpd) data.ruta = rutaResueltaUpd;
+    }
     if ((!data.ubicacionGps || String(data.ubicacionGps).trim() === '' || String(data.ubicacionGps).trim() === '0') && prevMeta.ubicacionGps) {
       data.ubicacionGps = prevMeta.ubicacionGps;
     }
@@ -1261,6 +1315,7 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
     var lastRow = sheet.getLastRow();
     var catalogoTarifas = cargarCatalogoTarifas(ss);
     var catalogoHistorico = null;
+    var mapaPuntosRuta = null;
 
     // Indexar filas existentes para búsquedas rápidas por ID o combinación (Fecha + Proveedor + Punto + Producto)
     var idRowIndexMap = {}; // id -> [rowIndex1, rowIndex2, ...]
@@ -1611,8 +1666,13 @@ function aplicarNovedadesConciliacionSheet(ss, rawPayload) {
         }
 
         var obsFaltante = nov.observaciones || ("Conciliación Automática: Faltante de " + (prov || 'Proveedor') + (numFactura ? " (Factura " + numFactura + ")" : ""));
+        if (!ruta || normalizarTexto(ruta) === 'sin ruta asignada') {
+          if (!mapaPuntosRuta) mapaPuntosRuta = cargarMapaPuntosARuta_(ss);
+          var rutaResueltaFalt = resolverRutaOficial_(mapaPuntosRuta, prov, punto);
+          if (rutaResueltaFalt) ruta = rutaResueltaFalt;
+        }
         var rutaFinal = homologarRuta(ruta);
-        var conductorFinal = aNombrePropio(cond);
+        var conductorFinal = aNombrePropio(cond) || 'Conciliación Admin';
         var proveedorFinal = aNombrePropio(homologarProveedor(prov));
         var puntoFinal = aNombrePropio(punto);
         var prodNombreFinal = aNombrePropio(prodNombre);
@@ -2221,6 +2281,190 @@ function parseKilosNumero(val) {
 // ==============================================================================
 // FUNCIONES DE FORMATO DE TEXTO (NOMBRE PROPIO / CAPITALIZACIÓN)
 // ==============================================================================
+
+// ==============================================================================
+// BLINDAJE v1.9.23: AUTO-RESOLUCIÓN DE RUTA DESDE PUNTOS_RUTAS Y SANEAMIENTO
+// ==============================================================================
+function cargarMapaPuntosARuta_(ss) {
+  var mapa = { porProvPunto: {}, porPunto: {}, porProv: {} };
+  try {
+    if (!ss) ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sh = ss.getSheetByName("Puntos_Rutas");
+    if (!sh || sh.getLastRow() <= 1) return mapa;
+    var vals = sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues();
+    var rutasPorPuntoTmp = {};
+    var rutasPorProvTmp = {};
+    for (var i = 0; i < vals.length; i++) {
+      var rRaw = String(vals[i][0] || '').trim();
+      var pProv = String(vals[i][1] || '').trim();
+      var pPunto = String(vals[i][2] || '').trim();
+      var pEst = String(vals[i][7] || 'Activo').trim().toLowerCase();
+      if (!rRaw || pEst === 'inactivo') continue;
+      var rHom = homologarRuta(rRaw);
+      if (!rHom || normalizarTexto(rHom) === 'sin ruta asignada') continue;
+
+      var nProv = normalizarTexto(pProv);
+      var nPunto = normalizarTexto(pPunto);
+      if (nProv && nPunto) {
+        mapa.porProvPunto[nProv + '|' + nPunto] = rHom;
+      }
+      if (nPunto) {
+        if (!rutasPorPuntoTmp[nPunto]) rutasPorPuntoTmp[nPunto] = {};
+        rutasPorPuntoTmp[nPunto][rHom] = true;
+      }
+      if (nProv) {
+        if (!rutasPorProvTmp[nProv]) rutasPorProvTmp[nProv] = {};
+        rutasPorProvTmp[nProv][rHom] = true;
+      }
+    }
+    for (var kPt in rutasPorPuntoTmp) {
+      var rsPt = Object.keys(rutasPorPuntoTmp[kPt]);
+      if (rsPt.length === 1) mapa.porPunto[kPt] = rsPt[0];
+    }
+    for (var kPr in rutasPorProvTmp) {
+      var rsPr = Object.keys(rutasPorProvTmp[kPr]);
+      if (rsPr.length === 1) mapa.porProv[kPr] = rsPr[0];
+    }
+  } catch (e) {
+    Logger.log("Aviso cargarMapaPuntosARuta_: " + e.toString());
+  }
+  return mapa;
+}
+
+function resolverRutaOficial_(mapa, proveedor, punto) {
+  if (!mapa) return '';
+  var nProv = normalizarTexto(proveedor);
+  var nPunto = normalizarTexto(punto);
+  if (nProv && nPunto && mapa.porProvPunto[nProv + '|' + nPunto]) {
+    return mapa.porProvPunto[nProv + '|' + nPunto];
+  }
+  if (nPunto && mapa.porPunto[nPunto]) {
+    return mapa.porPunto[nPunto];
+  }
+  if (nProv && mapa.porProv[nProv]) {
+    return mapa.porProv[nProv];
+  }
+  if (nProv && nPunto) {
+    for (var k in mapa.porProvPunto) {
+      var parts = k.split('|');
+      if (parts[0] === nProv && (parts[1].indexOf(nPunto) !== -1 || nPunto.indexOf(parts[1]) !== -1)) {
+        return mapa.porProvPunto[k];
+      }
+    }
+  }
+  return '';
+}
+
+function repararFilasSinRutaYConductor(ss) {
+  if (!ss) ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("Recolecciones");
+  if (!sheet) throw new Error("No existe la hoja Recolecciones.");
+
+  var fechaTag = Utilities.formatDate(new Date(), "GMT-5", "yyyyMMdd");
+  var backupName = "Recolecciones_Backup_PreRepRuta_" + fechaTag;
+  if (!ss.getSheetByName(backupName)) {
+    sheet.copyTo(ss).setName(backupName);
+  }
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return { reparadasRuta: 0, reparadasConductor: 0, totalRevisadas: 0 };
+
+  var mapaPR = cargarMapaPuntosARuta_(ss);
+  var data = sheet.getRange(2, 1, lastRow - 1, Math.min(sheet.getLastColumn(), 10)).getValues();
+
+  var rutaHistPorProvPunto = {};
+  var conductoresPorFechaRuta = {};
+  for (var i = 0; i < data.length; i++) {
+    var fDia = normalizarFechaDia(data[i][1]);
+    var rStr = String(data[i][2] || '').trim();
+    var cStr = String(data[i][3] || '').trim();
+    var prNorm = normalizarTexto(data[i][4]);
+    var ptNorm = normalizarTexto(data[i][5]);
+    var rutaValida = rStr && normalizarTexto(rStr) !== 'sin ruta asignada';
+    if (rutaValida && prNorm && ptNorm) {
+      rutaHistPorProvPunto[prNorm + '|' + ptNorm] = homologarRuta(rStr);
+    }
+    if (rutaValida && cStr && fDia && normalizarTexto(cStr) !== 'conciliacion admin') {
+      var frKey = fDia + '|' + normalizarTexto(homologarRuta(rStr));
+      if (!conductoresPorFechaRuta[frKey]) conductoresPorFechaRuta[frKey] = {};
+      conductoresPorFechaRuta[frKey][cStr] = (conductoresPorFechaRuta[frKey][cStr] || 0) + 1;
+    }
+  }
+
+  var reparadasRuta = 0;
+  var reparadasConductor = 0;
+  var colRutaOut = [];
+  var colCondOut = [];
+  var huboCambio = false;
+
+  for (var j = 0; j < data.length; j++) {
+    var rCur = String(data[j][2] || '').trim();
+    var cCur = String(data[j][3] || '').trim();
+    var provCur = String(data[j][4] || '').trim();
+    var puntoCur = String(data[j][5] || '').trim();
+    var obsCur = String(data[j][8] || '').trim();
+    var gpsCur = data[j].length > 9 ? String(data[j][9] || '').trim() : '';
+    var fechaCur = data[j][1];
+    var fDiaCur = normalizarFechaDia(fechaCur);
+
+    var rFinal = rCur;
+    if (!rCur || normalizarTexto(rCur) === 'sin ruta asignada') {
+      var rFound = resolverRutaOficial_(mapaPR, provCur, puntoCur) ||
+        rutaHistPorProvPunto[normalizarTexto(provCur) + '|' + normalizarTexto(puntoCur)] || '';
+      if (rFound) {
+        rFinal = rFound;
+        reparadasRuta++;
+        huboCambio = true;
+      }
+    }
+
+    var cFinal = cCur;
+    if (!cCur) {
+      var esConcil = gpsCur.indexOf('Conciliador') !== -1 || obsCur.indexOf('Conciliación') !== -1 || obsCur.indexOf('Conciliacion') !== -1 || String(fechaCur).indexOf('12:00:00') !== -1 || String(fechaCur).indexOf('0:00:00') !== -1;
+      if (!esConcil && fDiaCur && rFinal && normalizarTexto(rFinal) !== 'sin ruta asignada') {
+        var frKeyCur = fDiaCur + '|' + normalizarTexto(homologarRuta(rFinal));
+        var mapConds = conductoresPorFechaRuta[frKeyCur];
+        if (mapConds) {
+          var mejorC = '';
+          var maxCnt = 0;
+          for (var ck in mapConds) {
+            if (mapConds[ck] > maxCnt) { maxCnt = mapConds[ck]; mejorC = ck; }
+          }
+          if (mejorC) cFinal = mejorC;
+        }
+      }
+      if (!cFinal) cFinal = 'Conciliación Admin';
+      reparadasConductor++;
+      huboCambio = true;
+    }
+
+    colRutaOut.push([rFinal]);
+    colCondOut.push([cFinal]);
+  }
+
+  if (huboCambio) {
+    sheet.getRange(2, 3, colRutaOut.length, 1).setValues(colRutaOut);
+    sheet.getRange(2, 4, colCondOut.length, 1).setValues(colCondOut);
+    SpreadsheetApp.flush();
+  }
+
+  return {
+    result: 'success',
+    backupCreado: backupName,
+    reparadasRuta: reparadasRuta,
+    reparadasConductor: reparadasConductor,
+    totalRevisadas: data.length
+  };
+}
+
+function repararFilasSinRutaYConductorHttp_(ss) {
+  try {
+    var res = repararFilasSinRutaYConductor(ss);
+    return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ result: 'error', error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
 
 // ==============================================================================
 // HOMOLOGACIÓN ESTÁNDAR DE RUTAS (v1.5.6)
