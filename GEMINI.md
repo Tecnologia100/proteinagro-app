@@ -1023,6 +1023,12 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **`CONCILIADOR.html` (`v1.9.23`):** Actualizados los 8 puntos de normalización de precio/valor (`procesarTablaGviz`, `procesarRespuestaWebhook`, `fetchData`, `preciosPlataforma`, `MATRIX`, `VERTICAL`, `recPreciosDia`) cambiando el umbral `< 20` a `< 10` (preservando la corrección de decimales tipo `1.8 -> 1800`, `2 -> 2000`) y el umbral `kg * 50` a `kg * Math.min(precio * 0.5, 50)` con redondeo a 2 decimales.
   - **`Code.gs` (`v1.9.25`):** Misma corrección en `obtenerDatosParaConciliador()` para que el envío inicial en servidor respete tarifas desde `$10/Kg`.
 - **QA:** Validación sintáctica `vm.Script` en los 8 bloques `<script>` de `CONCILIADOR.html` y en `Code.gs`, más pruebas unitarias verificando `10 -> 10` (`217.6 Kg -> $2.176`), `1.8 -> 1800` y `2 -> 2000` (`ALL PASSED`).
+- **Ejecución y Saneamiento en Vivo (`17/12/2026`):**
+  - Aplicadas vía Webhook (`action=actualizarTarifasMasivo`, vigencia `2026-12-01`, `Todas las sedes`, rango `2026-12-01` a `2026-12-17`) las tarifas oficiales: `DESPERDICIO $10`, `PIEL POLLO $10`, `HUESO BLANCO $200`, `GORDANA $1.800`, `SEBO EN RAMA $900`, `HUESO DE CERDO $150`:
+    - `Supertienda Cañaveral` (`27` destinos): `130` nuevas, `32` actualizadas, `48` recolecciones reliquidadas (`$1.667.694` ➔ `$914.451`).
+    - `Supertienda Cañaveral - Frigorivalle` (`2` destinos): `7` nuevas, `5` actualizadas, `51` recolecciones reliquidadas (`$27.505.450` ➔ `$23.504.270`).
+  - Respaldos generados en Sheets: `Tarifas_Backup_20261217` y `Recolecciones_Backup_PreReliq_20261217`.
+  - Verificación en vivo post-cierre: `105` filas de diciembre en `Recolecciones` con `0` descuadres (`Precio` vs `Valor`), fila corrupta `Visita Fallida` eliminada de `Tarifas` (`749` filas totales, `0` corruptas via `action=getTarifas`) y `Code.gs v1.9.25` desplegado en Apps Script.
 
 ---
 
