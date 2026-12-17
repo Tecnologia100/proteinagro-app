@@ -3580,13 +3580,13 @@ function getDashboardDataRaw() {
       var precio = 0;
       if (typeof rawPrecio === 'number') precio = rawPrecio;
       else if (rawPrecio) precio = parseFloat(String(rawPrecio).replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
-      if (precio > 0 && precio < 20) precio = Math.round(precio * 1000);
+      if (precio > 0 && precio < 10) precio = Math.round(precio * 1000);
 
       var rawVal = colMap.valor !== -1 ? row[colMap.valor] : 0;
       var valor = 0;
       if (typeof rawVal === 'number') valor = rawVal;
       else if (rawVal) valor = parseFloat(String(rawVal).replace(/[^0-9.,]/g, '').replace(',', '.')) || 0;
-      if ((!valor || valor < kg * 50) && kg > 0 && precio > 0) valor = kg * precio;
+      if ((!valor || valor < kg * Math.min(precio * 0.5, 50)) && kg > 0 && precio > 0) valor = Math.round(kg * precio * 100) / 100;
 
       if (provClean) proveedoresSet[provClean] = true;
 

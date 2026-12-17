@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 17 de Diciembre 2026 (PWA v1.9.19 · Conciliador v1.9.22 · Webhook v1.9.24)  
+> **Última Actualización:** 17 de Diciembre 2026 (PWA v1.9.19 · Conciliador v1.9.23 · Webhook v1.9.25)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -1014,6 +1014,15 @@ i.fecha), consolidándose directamente en la fila de ese día.
   - **`Code.gs` (`v1.9.24`):** Helper `esProductoValidoCatalogo_()` filtrando tanto la hoja `Productos` como la hoja `Tarifas` en `doGet`.
   - **`index.html` & `sw.js`:** Cache y referencias actualizadas a `proteinagro-v1.9.19`.
 - **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_catalogo_productos_tarifas.js` (`5/5 PASS`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
+
+### 64. Soporte de Tarifas de $10/Kg sin Multiplicación por 1.000 (`Conciliador v1.9.23` & `Code.gs v1.9.25` - 17/12/2026)
+- **Problema Diagnosticado:**
+  - Con la entrada de las nuevas tarifas de **Supertienda Cañaveral** vigentes desde el `2026-12-01` (`DESPERDICIO $10/Kg` y `PIEL POLLO $10/Kg`), la heurística heredada `if (precio > 0 && precio < 20) precio = Math.round(precio * 1000)` y `if ((!val || val < kg * 50) ...)` multiplicaba el precio real de `$10` por `1.000` convirtiéndolo en `$10.000/Kg` y sobrescribía el `VALOR` total al leer los datos en el Conciliador y Apps Script.
+  - Adicionalmente, al usar el Gestor de Tarifas en modo por defecto (`Solo desde fecha de vigencia`), no se reliquidaban las recolecciones ya registradas desde el `01/12/2026`, lo que dejó 86 filas de diciembre en `Recolecciones` con `Precio` actualizado manualmente en columna K pero con `Valor` anterior en columna L, y filas de `Tarifas` sin cobertura general (`2026-12-01`) para todas las sedes.
+- **Solución Implementada:**
+  - **`CONCILIADOR.html` (`v1.9.23`):** Actualizados los 8 puntos de normalización de precio/valor (`procesarTablaGviz`, `procesarRespuestaWebhook`, `fetchData`, `preciosPlataforma`, `MATRIX`, `VERTICAL`, `recPreciosDia`) cambiando el umbral `< 20` a `< 10` (preservando la corrección de decimales tipo `1.8 -> 1800`, `2 -> 2000`) y el umbral `kg * 50` a `kg * Math.min(precio * 0.5, 50)` con redondeo a 2 decimales.
+  - **`Code.gs` (`v1.9.25`):** Misma corrección en `obtenerDatosParaConciliador()` para que el envío inicial en servidor respete tarifas desde `$10/Kg`.
+- **QA:** Validación sintáctica `vm.Script` en los 8 bloques `<script>` de `CONCILIADOR.html` y en `Code.gs`, más pruebas unitarias verificando `10 -> 10` (`217.6 Kg -> $2.176`), `1.8 -> 1800` y `2 -> 2000` (`ALL PASSED`).
 
 ---
 

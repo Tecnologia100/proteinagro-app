@@ -1306,3 +1306,10 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - Unión en `getProductosPorProveedor()` entre tarifas generales del proveedor (`MAPA_PROVEEDOR_PRODUCTOS_GENERALES`) y tarifas puntuales de sede, manteniendo el aislamiento estricto de `cavasa`, `santaelena`, `sevillanasantaelena` y `canaveralmatadero`.
   - Versión PWA actualizada a `v1.9.19` (`proteinagro-v1.9.19`).
 - **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_catalogo_productos_tarifas.js` (`5/5 PASS`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`).
+
+---
+
+### 64. Soporte de Tarifas de $10/Kg sin Multiplicación por 1.000 (`CONCILIADOR.html v1.9.23` & `Code.gs v1.9.25` - 17/12/2026)
+- **Problema Resuelto:** La regla heredada `precio < 20` y `val < kg * 50` inflaba precios reales de `$10/Kg` (nuevas tarifas de `DESPERDICIO` y `PIEL POLLO` en Cañaveral) a `$10.000/Kg` al cargar datos en el Conciliador y Apps Script.
+- **Cambios (`CONCILIADOR.html`, `Code.gs`):** Ajustado el umbral a `< 10` y `kg * Math.min(precio * 0.5, 50)` en los 8 puntos de `CONCILIADOR.html` (`v1.9.23`) y en `obtenerDatosParaConciliador()` de `Code.gs` (`v1.9.25`).
+- **QA:** `vm.Script` OK en `CONCILIADOR.html` y `Code.gs` + pruebas unitarias `ALL PASSED`.
