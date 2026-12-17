@@ -157,18 +157,59 @@ async function subirFotoSoporteAStorage(dataUrl, recordId) {
 
 let ULTIMA_UBICACION_GPS = "0";
 
+// Actualiza visualmente el badge de estado GPS en el formulario de recolección
+function actualizarBadgeGpsFormulario(estado, texto) {
+    const badge = document.getElementById('recoleccion-gps-badge');
+    if (!badge) return;
+    if (estado === 'ok') {
+        badge.textContent = texto || '📍 GPS listo';
+        badge.style.color = '#059669';
+        badge.style.background = '#ecfdf5';
+        badge.style.borderColor = '#a7f3d0';
+    } else if (estado === 'warn') {
+        badge.textContent = texto || '⚠️ Sin permiso GPS';
+        badge.style.color = '#b45309';
+        badge.style.background = '#fef3c7';
+        badge.style.borderColor = '#fde68a';
+    } else {
+        badge.textContent = texto || '🔄 Verificando GPS...';
+        badge.style.color = '#0284c7';
+        badge.style.background = '#e0f2fe';
+        badge.style.borderColor = '#bae6fd';
+    }
+}
+
 // Captura GPS en segundo plano totalmente asíncrona (0 milisegundos de bloqueo)
-function capturarGpsEnSegundoPlano() {
-    if (!navigator.geolocation) return;
+function capturarGpsEnSegundoPlano(forzarAltaPrecision = false) {
+    if (!navigator.geolocation) {
+        actualizarBadgeGpsFormulario('warn', '⚠️ GPS no disponible');
+        return;
+    }
     try {
+        if (forzarAltaPrecision) {
+            actualizarBadgeGpsFormulario('loading', '🔄 Actualizando GPS...');
+        }
         navigator.geolocation.getCurrentPosition(
             (pos) => {
                 if (pos && pos.coords) {
                     ULTIMA_UBICACION_GPS = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+                    actualizarBadgeGpsFormulario('ok', '📍 GPS listo');
                 }
             },
-            () => {},
-            { enableHighAccuracy: false, timeout: 5000, maximumAge: 300000 }
+            (err) => {
+                if (err && err.code === 1) {
+                    actualizarBadgeGpsFormulario('warn', '⚠️ Permiso GPS bloqueado');
+                } else if (ULTIMA_UBICACION_GPS && ULTIMA_UBICACION_GPS !== '0') {
+                    actualizarBadgeGpsFormulario('ok', '📍 GPS reciente');
+                } else {
+                    actualizarBadgeGpsFormulario('warn', '⚠️ GPS sin señal');
+                }
+            },
+            {
+                enableHighAccuracy: Boolean(forzarAltaPrecision),
+                timeout: forzarAltaPrecision ? 6000 : 5000,
+                maximumAge: forzarAltaPrecision ? 30000 : 120000
+            }
         );
     } catch(e) {}
 }
@@ -178,6 +219,7 @@ try { capturarGpsEnSegundoPlano(); } catch(e) {}
 function obtenerUbicacionGpsActual() {
     return new Promise((resolve) => {
         if (!navigator.geolocation) {
+            actualizarBadgeGpsFormulario('warn', '⚠️ GPS no disponible');
             resolve(ULTIMA_UBICACION_GPS || "0");
             return;
         }
@@ -187,13 +229,19 @@ function obtenerUbicacionGpsActual() {
                 clearTimeout(timeoutId);
                 const coords = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
                 ULTIMA_UBICACION_GPS = coords;
+                actualizarBadgeGpsFormulario('ok', '📍 GPS listo');
                 resolve(coords);
             },
-            () => {
+            (err) => {
                 clearTimeout(timeoutId);
+                if (err && err.code === 1) {
+                    actualizarBadgeGpsFormulario('warn', '⚠️ Permiso GPS bloqueado');
+                } else if (!ULTIMA_UBICACION_GPS || ULTIMA_UBICACION_GPS === '0') {
+                    actualizarBadgeGpsFormulario('warn', '⚠️ GPS sin señal');
+                }
                 resolve(ULTIMA_UBICACION_GPS || "0");
             },
-            { enableHighAccuracy: true, timeout: 3000, maximumAge: 60000 }
+            { enableHighAccuracy: true, timeout: 3000, maximumAge: 30000 }
         );
     });
 }
@@ -1717,18 +1765,90 @@ function normalizarClaveTarifa(str) {
     return String(str).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
 }
 
+// Filtra cadenas no productivas (novedades / visitas fallidas) para que nunca entren al catálogo de materias primas
+function esProductoValidoCatalogo(prod) {
+    const raw = String(prod || "").trim();
+    if (!raw) return false;
+    const norm = raw
+        .toUpperCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\s+/g, " ");
+    if (
+        norm.includes("VISITA FALLIDA") ||
+        norm.includes("SERVICIO CANCELADO") ||
+        norm.includes("CLIENTE CANCELA") ||
+        norm.includes("SIN MATERIA PRIMA") ||
+        norm.includes("NOVEDAD") ||
+        norm.includes("(0 KG)") ||
+        norm.includes("(0KG)")
+    ) {
+        return false;
+    }
+    return true;
+}
+
+function limpiarListaProductosCatalogo(lista) {
+    if (!Array.isArray(lista)) return [];
+    const out = [];
+    const seen = new Set();
+    lista.forEach(p => {
+        const clean = String(p || "").trim().toUpperCase();
+        if (!clean || !esProductoValidoCatalogo(clean)) return;
+        if (!seen.has(clean)) {
+            seen.add(clean);
+            out.push(clean);
+        }
+    });
+    return out;
+}
+
+const PUNTOS_CATALOGO_INDEPENDIENTE = new Set([
+    "cavasa",
+    "santaelena",
+    "sevillanasantaelena",
+    "canaveralmatadero"
+]);
+
+let MAPA_PROVEEDOR_PRODUCTOS_GENERALES = (function() {
+    const gen = {};
+    Object.keys(CATALOGO_TARIFAS_PROVEEDORES_DEFAULT).forEach(k => {
+        if (!k.includes("|")) {
+            gen[k] = limpiarListaProductosCatalogo(CATALOGO_TARIFAS_PROVEEDORES_DEFAULT[k]);
+        }
+    });
+    return gen;
+})();
+
 let MAPA_PROVEEDOR_PRODUCTOS = (function() {
+    const merged = Object.assign({}, CATALOGO_TARIFAS_PROVEEDORES_DEFAULT);
+    let huboPurgados = false;
     try {
         const stored = localStorage.getItem("proteinagro_proveedor_productos");
         if (stored) {
             const parsed = JSON.parse(stored);
             if (parsed && typeof parsed === "object") {
-                return Object.assign({}, CATALOGO_TARIFAS_PROVEEDORES_DEFAULT, parsed);
+                Object.assign(merged, parsed);
             }
         }
     } catch (e) {}
-    return Object.assign({}, CATALOGO_TARIFAS_PROVEEDORES_DEFAULT);
+
+    Object.keys(merged).forEach(k => {
+        const orig = Array.isArray(merged[k]) ? merged[k] : [];
+        const clean = limpiarListaProductosCatalogo(orig);
+        if (clean.length !== orig.length) huboPurgados = true;
+        merged[k] = clean;
+    });
+
+    if (huboPurgados) {
+        try {
+            localStorage.setItem("proteinagro_proveedor_productos", JSON.stringify(merged));
+        } catch (e) {}
+    }
+    return merged;
 })();
+
+productosOficialesSheets = limpiarListaProductosCatalogo(productosOficialesSheets);
 
 let MOSTRAR_TODOS_LOS_PRODUCTOS = false;
 
@@ -1736,22 +1856,33 @@ function getProductosPorProveedor(provRaw, puntoRaw) {
     if (!provRaw || provRaw === "TODOS" || provRaw === "OTRO") return null;
     const kProv = normalizarClaveTarifa(provRaw);
     const kPunto = normalizarClaveTarifa(puntoRaw);
-    
-    if (kProv && kPunto && MAPA_PROVEEDOR_PRODUCTOS[kProv + "|" + kPunto] && MAPA_PROVEEDOR_PRODUCTOS[kProv + "|" + kPunto].length > 0) {
-        return MAPA_PROVEEDOR_PRODUCTOS[kProv + "|" + kPunto];
+
+    const puntoProds = (kProv && kPunto) ? limpiarListaProductosCatalogo(MAPA_PROVEEDOR_PRODUCTOS[kProv + "|" + kPunto]) : [];
+    const generalesProds = kProv ? limpiarListaProductosCatalogo(MAPA_PROVEEDOR_PRODUCTOS_GENERALES[kProv] || []) : [];
+    const provProds = kProv ? limpiarListaProductosCatalogo(MAPA_PROVEEDOR_PRODUCTOS[kProv]) : [];
+    const fallbackPuntoProds = kPunto ? limpiarListaProductosCatalogo(MAPA_PROVEEDOR_PRODUCTOS[kPunto]) : [];
+
+    // Sedes con tarifario/catálogo dedicado no heredan otros puntos ni globales
+    if (kPunto && PUNTOS_CATALOGO_INDEPENDIENTE.has(kPunto) && puntoProds.length > 0) {
+        return puntoProds;
     }
-    if (kProv && MAPA_PROVEEDOR_PRODUCTOS[kProv] && MAPA_PROVEEDOR_PRODUCTOS[kProv].length > 0) {
-        return MAPA_PROVEEDOR_PRODUCTOS[kProv];
+
+    if (puntoProds.length > 0 || generalesProds.length > 0 || provProds.length > 0) {
+        const baseList = generalesProds.length > 0 ? generalesProds : provProds;
+        const combinados = limpiarListaProductosCatalogo([...baseList, ...puntoProds]);
+        if (combinados.length > 0) return combinados;
     }
-    if (kPunto && MAPA_PROVEEDOR_PRODUCTOS[kPunto] && MAPA_PROVEEDOR_PRODUCTOS[kPunto].length > 0) {
-        return MAPA_PROVEEDOR_PRODUCTOS[kPunto];
+
+    if (fallbackPuntoProds.length > 0) {
+        return fallbackPuntoProds;
     }
     return null;
 }
 
 function registrarProductoEnMapaLocal(prov, punto, prod) {
-    if (!prod) return;
+    if (!prod || !esProductoValidoCatalogo(prod)) return;
     const cleanProd = String(prod).trim().toUpperCase();
+    productosOficialesSheets = limpiarListaProductosCatalogo(productosOficialesSheets);
     if (!productosOficialesSheets.includes(cleanProd)) {
         productosOficialesSheets.push(cleanProd);
     }
@@ -1789,6 +1920,7 @@ function actualizarCatalogoProductosSegunSeleccion() {
     const toggleBtn = document.getElementById("btn-toggle-todos-productos");
     const prov = (provSel?.value || "").trim();
     const punto = typeof obtenerPuntoSeleccionado === "function" ? obtenerPuntoSeleccionado() : "";
+    productosOficialesSheets = limpiarListaProductosCatalogo(productosOficialesSheets);
     const prodsProveedor = getProductosPorProveedor(prov, punto);
     if (prodsProveedor && prodsProveedor.length > 0) {
         if (headerEl) headerEl.style.display = "flex";
@@ -2046,9 +2178,10 @@ function validarPuntoObligatorio(mostrarAlerta = true) {
 }
 
 function renderDynamicProducts(prods, sonFrecuentes = false, listaFrecuentes = []) {
-    if (Array.isArray(prods) && prods.length > 0) {
-        prods.forEach(p => {
-            const pUpper = String(p || '').trim().toUpperCase();
+    const prodsLimpios = limpiarListaProductosCatalogo(prods);
+    productosOficialesSheets = limpiarListaProductosCatalogo(productosOficialesSheets);
+    if (prodsLimpios.length > 0) {
+        prodsLimpios.forEach(pUpper => {
             if (pUpper && !productosOficialesSheets.includes(pUpper)) {
                 productosOficialesSheets.push(pUpper);
             }
@@ -2058,8 +2191,8 @@ function renderDynamicProducts(prods, sonFrecuentes = false, listaFrecuentes = [
     if (!grid) return;
     grid.innerHTML = '';
 
-    const prodsOrdenados = (Array.isArray(prods) ? prods.slice() : []).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
-    const setFrecuentes = new Set(Array.isArray(listaFrecuentes) ? listaFrecuentes.map(x => String(x || '').trim().toUpperCase()) : []);
+    const prodsOrdenados = prodsLimpios.slice().sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    const setFrecuentes = new Set(limpiarListaProductosCatalogo(listaFrecuentes));
 
     prodsOrdenados.forEach(pName => {
         const btn = document.createElement('button');
@@ -2628,7 +2761,7 @@ async function sincronizarCatalogosDesdeGviz() {
                     const row = parseCSVRowTarifas(lines[i]);
                     const pName = row[0];
                     const pEstado = (row[1] || 'Activo').toLowerCase();
-                    if (pName && pEstado !== 'inactivo') {
+                    if (pName && pEstado !== 'inactivo' && esProductoValidoCatalogo(pName)) {
                         gvizProductos.push(pName);
                     }
                 }
@@ -2682,13 +2815,17 @@ async function sincronizarCatalogosDesdeGviz() {
 
                     if (tProv && tEstado !== 'inactivo') provsTarif.push(tProv);
 
-                    // Solo inyectar al catálogo operativo tarifas activas y ya vigentes hoy (vigenteDesde <= hoyIso)
-                    if (tProv && tProd && tEstado !== 'inactivo' && vigenteDesde <= hoyIso) {
+                    // Solo inyectar al catálogo operativo tarifas activas, válidas (sin novedades) y ya vigentes hoy (vigenteDesde <= hoyIso)
+                    if (tProv && tProd && tEstado !== 'inactivo' && vigenteDesde <= hoyIso && esProductoValidoCatalogo(tProd)) {
                         const kProv = normalizarClaveTarifa(tProv);
                         const kPunto = normalizarClaveTarifa(tPunto);
                         if (kProv) {
                             if (!MAPA_PROVEEDOR_PRODUCTOS[kProv]) MAPA_PROVEEDOR_PRODUCTOS[kProv] = [];
                             if (!MAPA_PROVEEDOR_PRODUCTOS[kProv].includes(tProd)) MAPA_PROVEEDOR_PRODUCTOS[kProv].push(tProd);
+                            if (!kPunto) {
+                                if (!MAPA_PROVEEDOR_PRODUCTOS_GENERALES[kProv]) MAPA_PROVEEDOR_PRODUCTOS_GENERALES[kProv] = [];
+                                if (!MAPA_PROVEEDOR_PRODUCTOS_GENERALES[kProv].includes(tProd)) MAPA_PROVEEDOR_PRODUCTOS_GENERALES[kProv].push(tProd);
+                            }
                         }
                         if (kProv && kPunto) {
                             const keyP = kProv + '|' + kPunto;
@@ -2802,9 +2939,10 @@ async function cargarCatalogosDinamicos() {
                             for (const [k, prods] of Object.entries(data.proveedor_productos)) {
                                 const kNorm = k.includes('|') ? (normalizarClaveTarifa(k.split('|')[0]) + '|' + normalizarClaveTarifa(k.split('|')[1])) : normalizarClaveTarifa(k);
                                 if (!MAPA_PROVEEDOR_PRODUCTOS[kNorm]) MAPA_PROVEEDOR_PRODUCTOS[kNorm] = [];
+                                MAPA_PROVEEDOR_PRODUCTOS[kNorm] = limpiarListaProductosCatalogo(MAPA_PROVEEDOR_PRODUCTOS[kNorm]);
                                 (Array.isArray(prods) ? prods : []).forEach(p => {
                                     const pUpper = String(p).trim().toUpperCase();
-                                    if (pUpper && !MAPA_PROVEEDOR_PRODUCTOS[kNorm].includes(pUpper)) {
+                                    if (pUpper && esProductoValidoCatalogo(pUpper) && !MAPA_PROVEEDOR_PRODUCTOS[kNorm].includes(pUpper)) {
                                         MAPA_PROVEEDOR_PRODUCTOS[kNorm].push(pUpper);
                                     }
                                 });
@@ -3865,7 +4003,7 @@ function inicializarModalVistoBueno() {
 async function ejecutarGuardadoRecoleccion(dataParams, nombreEntregado) {
     const recordId = 'REC-' + Date.now() + '-' + Math.floor(1000 + Math.random() * 9000);
     const tsNow = Date.now();
-    const ubicacionGps = ULTIMA_UBICACION_GPS || "0";
+    const ubicacionGps = await obtenerUbicacionGpsActual();
 
     const nombreEntregadoLimpio = aNombrePropio(nombreEntregado);
     let obsCompleta = dataParams.observacionesVal || '';
@@ -5290,6 +5428,7 @@ function initRutasYProveedores() {
         }
         actualizarVisibilidadFacturaCaribe();
         actualizarCatalogoProductosSegunSeleccion();
+        capturarGpsEnSegundoPlano(true);
     });
 
     document.getElementById('custom-sucursal')?.addEventListener('input', () => {
@@ -6078,7 +6217,7 @@ document.getElementById('btn-close-receipt')?.addEventListener('click', () => {
     if (typeof pendingAppReloadAfterSave !== 'undefined' && pendingAppReloadAfterSave) {
         if (typeof tieneCapturaActivaSinGuardar !== 'function' || !tieneCapturaActivaSinGuardar()) {
             pendingAppReloadAfterSave = false;
-            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.17&t=' + Date.now();
+            window.location.href = window.location.origin + window.location.pathname + '?v=1.9.19&t=' + Date.now();
         }
     }
 });
@@ -6154,7 +6293,7 @@ window.forzarActualizacionApp = async function() {
     } catch (err) {
         console.warn('Error limpiando caché:', err);
     }
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.17&t=' + Date.now();
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.19&t=' + Date.now();
 };
 
 // ==============================================================================
@@ -8004,8 +8143,8 @@ function solicitarRecargaSeguraApp(motivo) {
         }
         return false;
     }
-    console.log(`🔄 Aplicando actualización v1.9.17 (${motivo})...`);
-    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.17&t=' + Date.now();
+    console.log(`🔄 Aplicando actualización v1.9.19 (${motivo})...`);
+    window.location.href = window.location.origin + window.location.pathname + '?v=1.9.19&t=' + Date.now();
     return true;
 }
 
@@ -8014,9 +8153,9 @@ function inicializarServiceWorkerPWA() {
         let refreshing = false;
 
         const registrarSW = () => {
-            navigator.serviceWorker.register('/sw.js?v=1.9.17')
+            navigator.serviceWorker.register('/sw.js?v=1.9.19')
                 .then(reg => {
-                    console.log('✅ Service Worker v1.9.17 activo (PWA instalable):', reg.scope);
+                    console.log('✅ Service Worker v1.9.19 activo (PWA instalable):', reg.scope);
                     reg.update();
                     
                     reg.onupdatefound = () => {

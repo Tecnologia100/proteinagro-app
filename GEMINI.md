@@ -1,7 +1,7 @@
 # MEMORIA DEL PROYECTO: PROTEINAGRO (SISTEMA MATRIZ)
 
 > **Documento de Memoria y Reglas de Trabajo Permanente**  
-> **Última Actualización:** 15 de Diciembre 2026 (PWA v1.9.17 · Conciliador v1.9.22 · Webhook v1.9.23)  
+> **Última Actualización:** 17 de Diciembre 2026 (PWA v1.9.19 · Conciliador v1.9.22 · Webhook v1.9.24)  
 > **Repositorio:** `https://github.com/Tecnologia100/proteinagro-app.git`  
 > **Producción Web:** `https://proteinagro-app.vercel.app`  
 > **Base de Datos Google Sheets:** `https://docs.google.com/spreadsheets/d/1eQSRvG7vWkIoW3AT5e6Ahi7ndWF6P4OG_Alxo2Go0lU/edit?usp=sharing`  
@@ -1002,6 +1002,18 @@ i.fecha), consolidándose directamente en la fila de ese día.
     - Función de saneamiento `repararFilasSinRutaYConductor(ss)` (y endpoint `action=repararSinRutaYConductor`) con respaldo previo automático `Recolecciones_Backup_PreRepRuta_YYYYMMDD`, recuperando rutas desde `Puntos_Rutas` y conductores reales del mismo día/ruta en `Recolecciones` (o `Conciliación Admin` para faltantes de conciliación).
   - **`CONCILIADOR.html` (`v1.9.22`):** `enviarUpdateRecoleccionASheets` recopila `ruta` y `conductor` válidos de cualquiera de las filas del ID y resuelve la ruta desde el historial en `rawData` antes de enviar `updateRecoleccion`.
 - **QA:** `test_blindaje_ruta_v1923.js` (`Code.gs` + `CONCILIADOR.html` sintaxis OK, `resolverRutaOficial_`, `repararFilasSinRutaYConductor` y bloqueo de conductor vacío: `ALL TESTS PASSED`).
+
+### 63. Saneamiento de Catálogo de Materias Primas y Unión de Tarifas Generales por Sede (`PWA v1.9.19` & `Code.gs v1.9.24` - 17/12/2026)
+- **Problema Diagnosticado (`Supertienda Cañaveral -> Cañaveral Villagorgona 2` y sedes hermanas):**
+  1. Existía una fila corrupta en la pestaña en vivo `Tarifas` (`"RUTA 5: Palmira / Villagorgona / Carmelo","Supertienda Cañaveral","Cañaveral Villagorgona 2","Visita Fallida: Sin Materia Prima Disponible (0 Kg)","$0","Activo","","2026-12-01"`) que se inyectaba como botón de materia prima y entraba a `productosOficialesSheets` / `localStorage`.
+  2. `getProductosPorProveedor(provRaw, puntoRaw)` en `app.js` devolvía exclusivamente `MAPA_PROVEEDOR_PRODUCTOS[kProv + "|" + kPunto]` cuando existía al menos una fila puntual por sede, eclipsando por completo las 7 materias generales de `Supertienda Cañaveral` (`CALAMBOMBO DE CERDO`, `DESPERDICIO`, `GORDANA`, `HUESO BLANCO`, `HUESO DE CERDO`, `PIEL POLLO`, `SEBO EN RAMA`) en `Cañaveral Villagorgona 2`, `Villagorgona 1` y más de 15 sucursales más.
+- **Solución Implementada:**
+  - **`app.js` (`v1.9.19`):**
+    - Nuevos filtros `esProductoValidoCatalogo()` y `limpiarListaProductosCatalogo()` que rechazan cadenas no productivas (`VISITA FALLIDA`, `SERVICIO CANCELADO`, `CLIENTE CANCELA`, `SIN MATERIA PRIMA`, `NOVEDAD`, `(0 KG)`) al iniciar `localStorage` (`proteinagro_proveedor_productos`), en `registrarProductoEnMapaLocal()`, `renderDynamicProducts()`, `sincronizarCatalogosDesdeGviz()` y `cargarCatalogosDesdeSheets()`.
+    - Nuevo mapa `MAPA_PROVEEDOR_PRODUCTOS_GENERALES` poblado desde filas sin sede específica (`Punto_Sucursal` vacío) y unión inteligente en `getProductosPorProveedor()` (`baseList + puntoProds`), preservando el aislamiento estricto de `PUNTOS_CATALOGO_INDEPENDIENTE` (`cavasa`, `santaelena`, `sevillanasantaelena`, `canaveralmatadero`).
+  - **`Code.gs` (`v1.9.24`):** Helper `esProductoValidoCatalogo_()` filtrando tanto la hoja `Productos` como la hoja `Tarifas` en `doGet`.
+  - **`index.html` & `sw.js`:** Cache y referencias actualizadas a `proteinagro-v1.9.19`.
+- **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_catalogo_productos_tarifas.js` (`5/5 PASS`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`), todos con salida `0`.
 
 ---
 

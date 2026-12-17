@@ -1296,3 +1296,13 @@ Para forzar la actualización de caché en navegadores de los conductores, incre
   - `Code.gs` (`v1.9.23`): Preservación obligatoria de `ruta`, `conductor` y `punto` en `actualizarRecoleccionSheet`; auto-resolución de ruta oficial desde `Puntos_Rutas` (`cargarMapaPuntosARuta_` / `resolverRutaOficial_`); bloqueo de conductor vacío en capturas de campo y `Conciliación Admin` en inserciones del Conciliador; herramienta de saneamiento retroactivo `repararFilasSinRutaYConductor` (`action=repararSinRutaYConductor`) con backup previo automático.
   - `CONCILIADOR.html` (`v1.9.22`): `enviarUpdateRecoleccionASheets` preserva `ruta` y `conductor` válidos de todas las filas del ID y resuelve ruta desde `rawData`.
 - **QA:** `test_blindaje_ruta_v1923.js` (`ALL TESTS PASSED`).
+
+---
+
+### 63. Saneamiento de Catálogo de Materias Primas y Unión de Tarifas Generales por Sede (`PWA v1.9.19` & `Code.gs v1.9.24` - 17/12/2026)
+- **Problema Resuelto:** En `Supertienda Cañaveral -> Cañaveral Villagorgona 2` solo aparecía `"⚠️ VISITA FALLIDA: SIN MATERIA PRIMA DISPONIBLE (0 KG)"` y desaparecían las materias primas reales; otras sucursales de `Supertienda Cañaveral` mostraban listas incompletas (solo 1 a 3 materias en vez de las 7 generales).
+- **Cambios (`app.js`, `Code.gs`, `index.html`, `sw.js`):**
+  - Filtro `esProductoValidoCatalogo()` / `esProductoValidoCatalogo_()` que bloquea novedades/visitas fallidas en arranque (`localStorage`), Gviz (`Productos`/`Tarifas`), Webhook (`Code.gs`) y renderizado (`renderDynamicProducts`).
+  - Unión en `getProductosPorProveedor()` entre tarifas generales del proveedor (`MAPA_PROVEEDOR_PRODUCTOS_GENERALES`) y tarifas puntuales de sede, manteniendo el aislamiento estricto de `cavasa`, `santaelena`, `sevillanasantaelena` y `canaveralmatadero`.
+  - Versión PWA actualizada a `v1.9.19` (`proteinagro-v1.9.19`).
+- **QA:** `node -c app.js` / `node -c sw.js` (`exit 0`), `qa_e2e_catalogo_productos_tarifas.js` (`5/5 PASS`), `qa_e2e_modo_tester.js` (`6/6 PASS`), `qa_e2e_filtro_estricto_ruta.js` (`9/9 PASS`) y `qa_e2e_blindaje_camara.js` (`7/7 PASS`).

@@ -2,6 +2,25 @@
 // SCRIPT COMPLETO DE GOOGLE APPS SCRIPT PARA PROTEINAGRO (SISTEMA MATRIZ DINÁMICO)
 // ==============================================================================
 
+// Valida que un nombre de producto sea materia prima real y no un texto de novedad / visita fallida
+function esProductoValidoCatalogo_(prod) {
+  var raw = String(prod || '').trim();
+  if (!raw) return false;
+  var norm = normalizarTexto(raw).toUpperCase().replace(/\s+/g, ' ');
+  if (
+    norm.indexOf('VISITA FALLIDA') !== -1 ||
+    norm.indexOf('SERVICIO CANCELADO') !== -1 ||
+    norm.indexOf('CLIENTE CANCELA') !== -1 ||
+    norm.indexOf('SIN MATERIA PRIMA') !== -1 ||
+    norm.indexOf('NOVEDAD') !== -1 ||
+    norm.indexOf('(0 KG)') !== -1 ||
+    norm.indexOf('(0KG)') !== -1
+  ) {
+    return false;
+  }
+  return true;
+}
+
 function doGet(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -110,7 +129,7 @@ function doGet(e) {
       return repararFilasSinRutaYConductorHttp_(ss);
     }
 
-    // 1. Obtener Productos (filtrando Inactivos)
+    // 1. Obtener Productos (filtrando Inactivos y cadenas no productivas como Visita Fallida)
     var sheetProductos = ss.getSheetByName("Productos");
     var productos = [];
     if (sheetProductos && sheetProductos.getLastRow() > 1) {
@@ -118,7 +137,7 @@ function doGet(e) {
       for (var i = 0; i < prodData.length; i++) {
         var nombre = String(prodData[i][0] || '').trim();
         var estado = String(prodData[i][1] || 'Activo').trim().toLowerCase();
-        if (nombre !== '' && estado !== 'inactivo') {
+        if (nombre !== '' && estado !== 'inactivo' && esProductoValidoCatalogo_(nombre)) {
           productos.push(nombre);
         }
       }
@@ -274,7 +293,7 @@ function doGet(e) {
       return a.localeCompare(b, 'es', { sensitivity: 'base' });
     });
 
-    // Mapa dinámico de productos por proveedor desde Tarifas (v2.0.0 con Vigente_Desde)
+        // Mapa dinámico de productos por proveedor desde Tarifas (v2.0.0 con Vigente_Desde)
     var sheetTarifas = ss.getSheetByName("Tarifas");
     var mapaProveedorProductos = {};
     if (sheetTarifas && sheetTarifas.getLastRow() > 1) {
@@ -297,7 +316,7 @@ function doGet(e) {
         var tPunto = homologarPunto(tData[ti][colIdxT.punto]);
         var tProd = String(tData[ti][colIdxT.prod] || '').trim().toUpperCase();
         var tEst = String(tData[ti][colIdxT.estado] || 'Activo').trim().toLowerCase();
-        if (!tProv || !tProd || tEst === 'inactivo') continue;
+        if (!tProv || !tProd || tEst === 'inactivo' || !esProductoValidoCatalogo_(tProd)) continue;
 
         var rawVigT = (colIdxT.vigenteDesde !== -1 && colIdxT.vigenteDesde < tData[ti].length) ? tData[ti][colIdxT.vigenteDesde] : '';
         var tVigIso = normalizarFechaIso_(rawVigT, '2026-01-01');
@@ -441,6 +460,7 @@ function obtenerRecoleccionesHttp(ss, fechaFiltro, rutaFiltro) {
         materia: String(row[6] || ''),
         totalKilos: numKg,
         observaciones: String(row[8] || ''),
+        ubicacionGps: row.length > 9 ? String(row[9] || '').trim() : '',
         precio: numPrecio,
         valor: numValor,
         numeroFactura: row.length > 14 ? String(row[14] || '').trim() : '',
